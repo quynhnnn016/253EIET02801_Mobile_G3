@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand palette -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Primary (deep indigo-blue) -->
+    <color name="primary">#1A237E</color>
+    <color name="primary_dark">#0D1B6E</color>
+    <color name="primary_light">#3949AB</color>
+
+    <!-- Accent (vibrant orange) -->
+    <color name="accent">#FF6D00</color>
+    <color name="accent_light">#FF9E40</color>
+
+    <!-- Gradient top / bottom -->
+    <color name="gradient_start">#0D1B6E</color>
+    <color name="gradient_end">#1565C0</color>
+
+    <!-- Surfaces -->
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_dark">#0A0E2A</color>
+
+    <!-- Text -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B0BEC5</color>
+    <color name="text_dark">#1A237E</color>
+    <color name="text_hint">#90A4AE</color>
+
+    <!-- Input field -->
+    <color name="input_bg">#F0F4FF</color>
+    <color name="input_stroke">#C5CAE9</color>
+    <color name="input_stroke_focused">#3949AB</color>
+
+    <!-- Divider / overlay -->
+    <color name="divider">#E3E8FF</color>
+    <color name="overlay_30">#4D000000</color>
+
+    <!-- Error -->
+    <color name="error">#F44336</color>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lost &amp; Found</string>
+
+    <!-- Login screen -->
+    <string name="login_tagline">Reconnecting people\nwith what matters.</string>
+    <string name="login_welcome">Welcome back</string>
+    <string name="login_subtitle">Sign in to continue</string>
+    <string name="hint_email">Email address</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Sign In</string>
+    <string name="btn_google">Continue with Google</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="no_account">Don\'t have an account?</string>
+    <string name="btn_register">Sign up</string>
+
+    <!-- Validation messages -->
+    <string name="error_email_empty">Please enter your email</string>
+    <string name="error_email_invalid">Enter a valid email address</string>
+    <string name="error_password_empty">Please enter your password</string>
+    <string name="error_password_short">Password must be at least 6 characters</string>
+    <string name="error_login_failed">Login failed. Please try again.</string>
+</resources>

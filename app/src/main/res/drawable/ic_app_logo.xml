@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App logo icon: magnifying glass with a heart inside -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp"
+    android:height="80dp"
+    android:viewportWidth="80"
+    android:viewportHeight="80">
+
+    <!-- Outer glow circle -->
+    <path
+        android:fillColor="#33FFFFFF"
+        android:pathData="M40,40m-38,0a38,38 0,1 1,76 0a38,38 0,1 1,-76 0" />
+
+    <!-- Inner white circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,40m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+
+    <!-- Magnifying glass circle (blue stroke) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1A237E"
+        android:strokeWidth="3"
+        android:pathData="M34,34m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+
+    <!-- Handle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1A237E"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M42,42 L52,52" />
+
+    <!-- Heart inside lens -->
+    <path
+        android:fillColor="#FF6D00"
+        android:pathData="M34,31.5
+            C34,29.6 35.3,28 37,28
+            C38.1,28 39,28.7 39,29.5
+            C39,28.7 39.9,28 41,28
+            C42.7,28 44,29.6 44,31.5
+            C44,33.7 39,38 39,38
+            C39,38 34,33.7 34,31.5Z" />
+</vector>
