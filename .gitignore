@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase — do not commit to public repos
+# Download from Firebase Console → Project Settings → google-services.json
+app/google-services.json
+google-services.json
