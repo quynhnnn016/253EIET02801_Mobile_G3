@@ -28,9 +28,9 @@ public class Post {
     private String category;
 
     /**
-     * Post type: "lost" | "found"
+     * Post type: "LOST" | "FOUND"
      */
-    @SerializedName("type")
+    @SerializedName("post_type")
     private String type;
 
     /**
@@ -39,24 +39,44 @@ public class Post {
     @SerializedName("status")
     private String status;
 
+    public static class Location {
+        @SerializedName("type")
+        private String type;
+        @SerializedName("coordinates")
+        private List<Double> coordinates;
+        @SerializedName("address")
+        private String address;
+
+        public String getType() { return type; }
+        public void setType(String type) { this.type = type; }
+        public List<Double> getCoordinates() { return coordinates; }
+        public void setCoordinates(List<Double> coordinates) { this.coordinates = coordinates; }
+        public String getAddress() { return address; }
+        public void setAddress(String address) { this.address = address; }
+    }
+
     /** Human-readable address or landmark */
     @SerializedName("location")
-    private String location;
+    private Location location;
 
     /** Firebase Storage download URLs for item photos */
-    @SerializedName("imageUrls")
+    @SerializedName("images")
     private List<String> imageUrls;
 
     /** UID of the user who created this post */
-    @SerializedName("authorId")
+    @SerializedName("created_by_user_id")
     private String authorId;
 
+    /** Populated User details of the author from backend response */
+    @SerializedName("author")
+    private User author;
+
     /** ISO-8601 creation timestamp */
-    @SerializedName("createdAt")
+    @SerializedName("created_at")
     private String createdAt;
 
     /** ISO-8601 last-update timestamp */
-    @SerializedName("updatedAt")
+    @SerializedName("updated_at")
     private String updatedAt;
 
     // -------------------------------------------------------------------------
@@ -87,14 +107,17 @@ public class Post {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
+    public Location getLocation() { return location; }
+    public void setLocation(Location location) { this.location = location; }
 
     public List<String> getImageUrls() { return imageUrls; }
     public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }
 
     public String getAuthorId() { return authorId; }
     public void setAuthorId(String authorId) { this.authorId = authorId; }
+
+    public User getAuthor() { return author; }
+    public void setAuthor(User author) { this.author = author; }
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }

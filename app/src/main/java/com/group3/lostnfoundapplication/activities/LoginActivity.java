@@ -3,6 +3,7 @@ package com.group3.lostnfoundapplication.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.Patterns;
 import android.view.View;
 import android.view.WindowManager;
@@ -149,6 +150,15 @@ public class LoginActivity extends AppCompatActivity {
 
         // ── Firebase Auth ──
         setLoading(true);
+
+        // Developer Backdoor Credentials for Offline UI/UX Testing
+        if ("admin@test.com".equals(email) && "123456".equals(password)) {
+            Log.d("LoginActivity", "Bypassing Firebase Auth via developer backdoor credentials.");
+            setLoading(false);
+            navigateToMain();
+            return;
+        }
+
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     setLoading(false);
