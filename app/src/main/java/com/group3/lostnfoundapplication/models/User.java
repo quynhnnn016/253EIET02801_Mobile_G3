@@ -14,7 +14,7 @@ public class User {
     @SerializedName("_id")
     private String uid;
 
-    @SerializedName("displayName")
+    @SerializedName("name")
     private String displayName;
 
     @SerializedName("email")
@@ -27,7 +27,7 @@ public class User {
     private String phone;
 
     /** ISO-8601 timestamp string from REST API; Timestamp used for Firestore direct access */
-    @SerializedName("createdAt")
+    @SerializedName("created_at")
     private String createdAt;
 
     @SerializedName("fcmToken")
