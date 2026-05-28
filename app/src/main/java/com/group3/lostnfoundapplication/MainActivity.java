@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.group3.lostnfoundapplication.activities.PostDetailActivity;
+import com.group3.lostnfoundapplication.activities.CreatePostActivity;
+import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.User;
@@ -36,8 +38,6 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvFeed;
     private ProgressBar pbLoadingMore;
     private PostCardAdapter adapter;
-    private View btnSearch;
-    private View fabAddPost;
 
     private int currentPage = 1;
     private boolean isLoading = false;
@@ -51,23 +51,17 @@ public class MainActivity extends AppCompatActivity {
         // Bind Views
         rvFeed        = findViewById(R.id.rvFeed);
         pbLoadingMore = findViewById(R.id.pbLoadingMore);
-        btnSearch     = findViewById(R.id.btnSearch);
-        fabAddPost    = findViewById(R.id.fabAddPost);
 
-        // Setup Click Listeners
-        if (btnSearch != null) {
-            btnSearch.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, com.group3.lostnfoundapplication.activities.SearchActivity.class);
-                startActivity(intent);
-            });
-        }
+        // Set Click Listeners for navigation
+        findViewById(R.id.btnSearch).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, SearchActivity.class);
+            startActivity(intent);
+        });
 
-        if (fabAddPost != null) {
-            fabAddPost.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, com.group3.lostnfoundapplication.activities.CreatePostActivity.class);
-                startActivity(intent);
-            });
-        }
+        findViewById(R.id.fabAddPost).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, CreatePostActivity.class);
+            startActivity(intent);
+        });
 
         // Setup RecyclerView & Adapter
         setupRecyclerView();
@@ -129,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
 
         Log.d(TAG, "Loading feed data page: " + currentPage);
 
-        // Call Retrofit service (mapped to NestJS GET /api/items)
+        // Call Retrofit service (mapped to NestJS GET /api/posts)
         ApiClient.getService().getPosts(currentPage, PAGE_SIZE).enqueue(new Callback<List<Post>>() {
             @Override
             public void onResponse(@NonNull Call<List<Post>> call, @NonNull Response<List<Post>> response) {
@@ -138,7 +132,7 @@ public class MainActivity extends AppCompatActivity {
 
                 if (response.isSuccessful() && response.body() != null) {
                     List<Post> posts = response.body();
-                    Log.d(TAG, "GET /api/items request succeeded! Code: " + response.code());
+                    Log.d(TAG, "GET /api/posts request succeeded! Code: " + response.code());
 
                     if (posts != null && !posts.isEmpty()) {
                         Log.d(TAG, "Parsed " + posts.size() + " posts from NestJS backend:");
@@ -162,7 +156,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                 } else {
-                    Log.e(TAG, "GET /api/items failed. Code: " + response.code() + " ErrorBody: " + response.errorBody());
+                    Log.e(TAG, "GET /api/posts failed. Code: " + response.code() + " ErrorBody: " + response.errorBody());
                     handleNetworkFailure(isFirstPage, "Server trả về lỗi: " + response.code());
                 }
             }
@@ -172,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
                 isLoading = false;
                 pbLoadingMore.setVisibility(View.GONE);
 
-                Log.e(TAG, "Network call GET /api/items failed due to: " + t.getMessage(), t);
+                Log.e(TAG, "Network call GET /api/posts failed due to: " + t.getMessage(), t);
                 handleNetworkFailure(isFirstPage, "Không thể kết nối đến máy chủ.");
             }
         });

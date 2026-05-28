@@ -72,6 +72,8 @@ public class SearchActivity extends AppCompatActivity implements FilterBottomShe
     }
 
     private void setupListeners() {
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 performSearch();

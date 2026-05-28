@@ -60,6 +60,7 @@ public class CreatePostActivity extends AppCompatActivity {
         setupPickers();
         setupImagePicker();
 
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         btnSubmit.setOnClickListener(v -> validateAndSubmit());
     }
 
@@ -199,15 +200,15 @@ public class CreatePostActivity extends AppCompatActivity {
         post.setDistinctiveMarks(etDistinctiveMarks.getText().toString().trim());
         post.setLostFoundDate(etDate.getText().toString().trim());
         post.setImageUrls(uploadedImageUrls);
-        post.setStatus("open");
+        post.setStatus("PENDING_APPROVAL");
 
         RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
         String type = rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND";
         post.setType(type);
 
-        ApiClient.getService().createPost(post).enqueue(new Callback<ApiResponse<Post>>() {
+        ApiClient.getService().createPost(post).enqueue(new Callback<Post>() {
             @Override
-            public void onResponse(Call<ApiResponse<Post>> call, Response<ApiResponse<Post>> response) {
+            public void onResponse(Call<Post> call, Response<Post> response) {
                 if (response.isSuccessful()) {
                     Toast.makeText(CreatePostActivity.this, "Bài đăng đã được gửi, đang chờ duyệt", Toast.LENGTH_LONG).show();
                     finish(); // Navigate back to Feed
@@ -217,7 +218,7 @@ public class CreatePostActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<Post>> call, Throwable t) {
+            public void onFailure(Call<Post> call, Throwable t) {
                 handleError();
             }
         });

@@ -29,14 +29,45 @@ public class ApiClient {
 
     private static final String TAG = "API_CLIENT";
     
-    // Configurable Base URL.
-    // 10.0.2.2: Dùng cho Android Emulator
-    // 192.168.1.17: Dùng cho điện thoại thật (IP máy tính của bạn)
-    //private static final String BASE_URL = "http://10.0.2.2:3000/api/";
-    private static final String BASE_URL = "http://192.168.1.17:3000/api/";
+    // Configurable Base URLs.
+    // 10.0.2.2: Dùng cho Android Emulator kết nối tới localhost của máy tính
+    private static final String EMULATOR_URL = "http://10.0.2.2:3000/api/";
+    // IP máy tính hiện tại của bạn trên Wi-Fi: 10.43.145.60 (Cập nhật từ ipconfig)
+    private static final String PHYSICAL_DEVICE_URL = "http://10.43.145.60:3000/api/";
 
     private static Retrofit retrofit = null;
     private static ApiService apiService = null;
+
+    /**
+     * Dynamically determines the correct base URL based on whether the app
+     * is running on an emulator or a physical device.
+     */
+    private static String getBaseUrl() {
+        boolean isEmulator = (android.os.Build.BRAND.startsWith("generic") && android.os.Build.DEVICE.startsWith("generic"))
+                || android.os.Build.FINGERPRINT.startsWith("generic")
+                || android.os.Build.FINGERPRINT.startsWith("unknown")
+                || android.os.Build.HARDWARE.contains("goldfish")
+                || android.os.Build.HARDWARE.contains("ranchu")
+                || android.os.Build.MODEL.contains("google_sdk")
+                || android.os.Build.MODEL.contains("Emulator")
+                || android.os.Build.MODEL.contains("Android SDK built for x86")
+                || android.os.Build.MANUFACTURER.contains("Genymotion")
+                || android.os.Build.PRODUCT.contains("sdk_gphone")
+                || android.os.Build.PRODUCT.contains("google_sdk")
+                || android.os.Build.PRODUCT.contains("sdk")
+                || android.os.Build.PRODUCT.contains("sdk_x86")
+                || android.os.Build.PRODUCT.contains("vbox86p")
+                || android.os.Build.PRODUCT.contains("emulator")
+                || android.os.Build.PRODUCT.contains("simulator");
+
+        if (isEmulator) {
+            Log.d(TAG, "System detected Android Emulator. Connecting to local server via loopback: " + EMULATOR_URL);
+            return EMULATOR_URL;
+        } else {
+            Log.d(TAG, "System detected physical device. Connecting to computer IP via Wi-Fi: " + PHYSICAL_DEVICE_URL);
+            return PHYSICAL_DEVICE_URL;
+        }
+    }
 
     private ApiClient() {
         // Prevent instantiation
@@ -55,7 +86,7 @@ public class ApiClient {
                     .build();
 
             retrofit = new Retrofit.Builder()
-                    .baseUrl(BASE_URL)
+                    .baseUrl(getBaseUrl())
                     .client(okHttpClient)
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();

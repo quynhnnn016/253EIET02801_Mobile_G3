@@ -16,7 +16,7 @@ import retrofit2.http.QueryMap;
 
 /**
  * Declares REST API endpoints for lost and found posts.
- * Mapped to align with the NestJS /posts routing structure.
+ * Mapped to align perfectly with your NestJS /api/posts routing structure.
  */
 public interface ApiService {
 
@@ -31,8 +31,17 @@ public interface ApiService {
     );
 
     /**
-     * Search and filter posts.
-     * Endpoint: GET /posts?keyword=abc&post_type=LOST&category=pets
+     * Get a list of filtered posts using generic query filter parameters.
+     * Endpoint: GET /posts?type=lost&category=electronics
+     */
+    @GET("posts")
+    Call<List<Post>> getFilteredPosts(
+            @QueryMap Map<String, String> filters
+    );
+
+    /**
+     * Search posts with keyword and active filters.
+     * Endpoint: GET /posts?keyword=wallet&type=lost
      */
     @GET("posts")
     Call<List<Post>> searchPosts(
@@ -53,7 +62,7 @@ public interface ApiService {
      * Endpoint: POST /posts
      */
     @POST("posts")
-    Call<ApiResponse<Post>> createPost(
+    Call<Post> createPost(
             @Body Post post
     );
 
