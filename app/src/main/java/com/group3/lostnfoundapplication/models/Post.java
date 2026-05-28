@@ -55,9 +55,20 @@ public class Post {
         public void setAddress(String address) { this.address = address; }
     }
 
-    /** Human-readable address or landmark */
     @SerializedName("location")
     private Location location;
+
+    @SerializedName("color")
+    private String color;
+
+    @SerializedName("brand")
+    private String brand;
+
+    @SerializedName("distinctive_marks")
+    private String distinctiveMarks;
+
+    @SerializedName("lost_found_date")
+    private String lostFoundDate;
 
     /** Firebase Storage download URLs for item photos */
     @SerializedName("images")
@@ -109,6 +120,29 @@ public class Post {
 
     public Location getLocation() { return location; }
     public void setLocation(Location location) { this.location = location; }
+
+    public String getLocationAddress() {
+        return location != null ? location.getAddress() : null;
+    }
+
+    public void setLocationAddress(String address) {
+        if (this.location == null) {
+            this.location = new Location();
+        }
+        this.location.setAddress(address);
+    }
+
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
+
+    public String getBrand() { return brand; }
+    public void setBrand(String brand) { this.brand = brand; }
+
+    public String getDistinctiveMarks() { return distinctiveMarks; }
+    public void setDistinctiveMarks(String distinctiveMarks) { this.distinctiveMarks = distinctiveMarks; }
+
+    public String getLostFoundDate() { return lostFoundDate; }
+    public void setLostFoundDate(String lostFoundDate) { this.lostFoundDate = lostFoundDate; }
 
     public List<String> getImageUrls() { return imageUrls; }
     public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }

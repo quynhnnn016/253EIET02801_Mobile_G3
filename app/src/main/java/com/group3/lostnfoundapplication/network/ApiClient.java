@@ -29,8 +29,11 @@ public class ApiClient {
 
     private static final String TAG = "API_CLIENT";
     
-    // Configurable Base URL. Defaults to Android Emulator loopback pointing to localhost:3000.
-    private static final String BASE_URL = "http://10.0.2.2:3000/api/";
+    // Configurable Base URL.
+    // 10.0.2.2: Dùng cho Android Emulator
+    // 192.168.1.17: Dùng cho điện thoại thật (IP máy tính của bạn)
+    //private static final String BASE_URL = "http://10.0.2.2:3000/api/";
+    private static final String BASE_URL = "http://192.168.1.17:3000/api/";
 
     private static Retrofit retrofit = null;
     private static ApiService apiService = null;

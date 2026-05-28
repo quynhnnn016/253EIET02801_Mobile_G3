@@ -36,6 +36,8 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvFeed;
     private ProgressBar pbLoadingMore;
     private PostCardAdapter adapter;
+    private View btnSearch;
+    private View fabAddPost;
 
     private int currentPage = 1;
     private boolean isLoading = false;
@@ -49,6 +51,23 @@ public class MainActivity extends AppCompatActivity {
         // Bind Views
         rvFeed        = findViewById(R.id.rvFeed);
         pbLoadingMore = findViewById(R.id.pbLoadingMore);
+        btnSearch     = findViewById(R.id.btnSearch);
+        fabAddPost    = findViewById(R.id.fabAddPost);
+
+        // Setup Click Listeners
+        if (btnSearch != null) {
+            btnSearch.setOnClickListener(v -> {
+                Intent intent = new Intent(MainActivity.this, com.group3.lostnfoundapplication.activities.SearchActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        if (fabAddPost != null) {
+            fabAddPost.setOnClickListener(v -> {
+                Intent intent = new Intent(MainActivity.this, com.group3.lostnfoundapplication.activities.CreatePostActivity.class);
+                startActivity(intent);
+            });
+        }
 
         // Setup RecyclerView & Adapter
         setupRecyclerView();

@@ -38,6 +38,18 @@
             android:name=".activities.PostDetailActivity"
             android:exported="false" />
 
+        <!-- Create Post Screen -->
+        <activity
+            android:name=".activities.CreatePostActivity"
+            android:exported="false"
+            android:label="Tạo bài đăng" />
+
+        <!-- Search Screen -->
+        <activity
+            android:name=".activities.SearchActivity"
+            android:exported="false"
+            android:label="Tìm kiếm" />
+
     </application>
 
 </manifest>
