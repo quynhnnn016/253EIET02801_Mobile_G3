@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Bộ lọc tìm kiếm"
+        android:text="@string/filter_title"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="@color/text_dark"
@@ -27,7 +27,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Loại tin"
+        android:text="@string/filter_post_type"
         android:textStyle="bold"
         android:layout_marginBottom="8dp"/>
 
@@ -43,7 +43,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Tất cả"
+            android:text="@string/filter_all"
             android:checked="true" />
 
         <RadioButton
@@ -51,21 +51,21 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="LOST" />
+            android:text="@string/badge_lost" />
 
         <RadioButton
             android:id="@+id/rbFound"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="FOUND" />
+            android:text="@string/badge_found" />
     </RadioGroup>
 
     <!-- Category -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Danh mục"
+        android:text="@string/filter_category"
         android:textStyle="bold"
         android:layout_marginBottom="8dp"/>
 
@@ -78,7 +78,7 @@
             android:id="@+id/actvFilterCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Chọn danh mục"
+            android:hint="@string/filter_select_category"
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -86,7 +86,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Khoảng thời gian"
+        android:text="@string/filter_date_range"
         android:textStyle="bold"
         android:layout_marginBottom="8dp"/>
 
@@ -101,7 +101,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Từ ngày"
+            android:hint="@string/filter_from_date"
             android:layout_marginEnd="4dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFilterFromDate"
@@ -116,7 +116,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Đến ngày"
+            android:hint="@string/filter_to_date"
             android:layout_marginStart="4dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFilterToDate"
@@ -131,7 +131,7 @@
         android:id="@+id/btnApplyFilter"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="Áp dụng"
+        android:text="@string/filter_apply"
         app:cornerRadius="8dp" />
 
 </LinearLayout>

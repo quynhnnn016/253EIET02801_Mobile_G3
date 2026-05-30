@@ -115,43 +115,14 @@
                 android:layout_marginBottom="8dp"
                 tools:text="Danh mục: Điện tử &amp; Phụ kiện" />
 
-            <!-- Footer: Author & Time -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <!-- Footer: Time only (author is shown on the detail screen) -->
+            <TextView
+                android:id="@+id/tvPostTime"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <!-- Author Name -->
-                <TextView
-                    android:id="@+id/tvAuthor"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#444444"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    tools:text="Nguyễn Văn A" />
-
-                <!-- Bullet separator -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=" • "
-                    android:textColor="#999999"
-                    android:textSize="12sp" />
-
-                <!-- Time -->
-                <TextView
-                    android:id="@+id/tvPostTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#888888"
-                    android:textSize="12sp"
-                    tools:text="2 giờ trước" />
-
-            </LinearLayout>
+                android:textColor="#888888"
+                android:textSize="12sp"
+                tools:text="2 hours ago" />
 
         </LinearLayout>
 

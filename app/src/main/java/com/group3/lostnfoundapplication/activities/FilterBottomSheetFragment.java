@@ -59,14 +59,14 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
         btnApply.setOnClickListener(v -> {
             Map<String, String> filters = new HashMap<>();
             
-            // Post Type
+            // Post Type — backend query key is "type" (mapped to post_type server-side)
             int checkedId = rgFilterType.getCheckedRadioButtonId();
-            if (checkedId == R.id.rbLost) filters.put("post_type", "LOST");
-            else if (checkedId == R.id.rbFound) filters.put("post_type", "FOUND");
+            if (checkedId == R.id.rbLost) filters.put("type", "LOST");
+            else if (checkedId == R.id.rbFound) filters.put("type", "FOUND");
 
             // Category
             String category = actvFilterCategory.getText().toString();
-            if (!category.isEmpty() && !category.equals("Tất cả")) {
+            if (!category.isEmpty() && !category.equals(getString(R.string.filter_all))) {
                 filters.put("category", category);
             }
 
@@ -85,7 +85,7 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void setupCategoryDropdown() {
-        String[] categories = {"Tất cả", "electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
+        String[] categories = {getString(R.string.filter_all), "electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, categories);
         actvFilterCategory.setAdapter(adapter);
     }

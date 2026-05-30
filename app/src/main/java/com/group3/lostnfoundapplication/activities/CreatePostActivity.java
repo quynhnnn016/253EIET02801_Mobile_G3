@@ -59,6 +59,7 @@ public class CreatePostActivity extends AppCompatActivity {
         initViews();
         setupPickers();
         setupImagePicker();
+        updateImageUI(); // initialize the "Selected: 0/5" counter
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         btnSubmit.setOnClickListener(v -> validateAndSubmit());
@@ -124,7 +125,7 @@ public class CreatePostActivity extends AppCompatActivity {
             imageView.setImageURI(uri);
             llImageContainer.addView(imageView);
         }
-        tvImageCount.setText("Đã chọn: " + selectedImageUris.size() + "/5");
+        tvImageCount.setText(getString(R.string.create_image_count, selectedImageUris.size()));
     }
 
     private void validateAndSubmit() {
@@ -132,17 +133,17 @@ public class CreatePostActivity extends AppCompatActivity {
         int selectedTypeId = rgPostType.getCheckedRadioButtonId();
 
         if (title.isEmpty()) {
-            etTitle.setError("Tiêu đề bắt buộc");
+            etTitle.setError(getString(R.string.create_error_title_required));
             return;
         }
 
         if (selectedTypeId == -1) {
-            Toast.makeText(this, "Vui lòng chọn loại tin", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.create_error_select_type, Toast.LENGTH_SHORT).show();
             return;
         }
 
         btnSubmit.setEnabled(false);
-        btnSubmit.setText("Đang xử lý...");
+        btnSubmit.setText(R.string.create_submitting);
 
         if (selectedImageUris.isEmpty()) {
             submitPost();
@@ -177,8 +178,8 @@ public class CreatePostActivity extends AppCompatActivity {
             }).addOnFailureListener(e -> {
                 Log.e(TAG, "Upload failed", e);
                 btnSubmit.setEnabled(true);
-                btnSubmit.setText("Đăng bài");
-                Toast.makeText(this, "Upload ảnh thất bại", Toast.LENGTH_SHORT).show();
+                btnSubmit.setText(R.string.create_submit);
+                Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
             });
         }
     }
@@ -210,7 +211,7 @@ public class CreatePostActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Post> call, Response<Post> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(CreatePostActivity.this, "Bài đăng đã được gửi, đang chờ duyệt", Toast.LENGTH_LONG).show();
+                    Toast.makeText(CreatePostActivity.this, R.string.create_success, Toast.LENGTH_LONG).show();
                     finish(); // Navigate back to Feed
                 } else {
                     handleError();
@@ -226,7 +227,7 @@ public class CreatePostActivity extends AppCompatActivity {
 
     private void handleError() {
         btnSubmit.setEnabled(true);
-        btnSubmit.setText("Đăng bài");
-        Toast.makeText(this, "Có lỗi xảy ra khi gửi bài", Toast.LENGTH_SHORT).show();
+        btnSubmit.setText(R.string.create_submit);
+        Toast.makeText(this, R.string.create_error_generic, Toast.LENGTH_SHORT).show();
     }
 }
