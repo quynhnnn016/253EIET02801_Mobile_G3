@@ -100,17 +100,17 @@ public class LoginActivity extends AppCompatActivity {
 
         btnGoogleSignIn.setOnClickListener(v -> {
             // TODO: Wire Google Credential Manager sign-in here
-            Toast.makeText(this, "Google sign-in — coming soon!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_google_soon, Toast.LENGTH_SHORT).show();
         });
 
         tvForgotPassword.setOnClickListener(v -> {
             // TODO: Navigate to ForgotPasswordActivity
-            Toast.makeText(this, "Password reset — coming soon!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_reset_soon, Toast.LENGTH_SHORT).show();
         });
 
         tvRegister.setOnClickListener(v -> {
             // TODO: Navigate to RegisterActivity
-            Toast.makeText(this, "Register — coming soon!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_register_soon, Toast.LENGTH_SHORT).show();
         });
     }
 

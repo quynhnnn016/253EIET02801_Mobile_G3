@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.group3.lostnfoundapplication.activities.PostDetailActivity;
 import com.group3.lostnfoundapplication.activities.CreatePostActivity;
+import com.group3.lostnfoundapplication.activities.MyPostsActivity;
 import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
 import com.group3.lostnfoundapplication.models.Post;
@@ -55,6 +56,11 @@ public class MainActivity extends AppCompatActivity {
         // Set Click Listeners for navigation
         findViewById(R.id.btnSearch).setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, SearchActivity.class);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.btnMyPosts).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MyPostsActivity.class);
             startActivity(intent);
         });
 
@@ -137,27 +143,26 @@ public class MainActivity extends AppCompatActivity {
                     if (posts != null && !posts.isEmpty()) {
                         Log.d(TAG, "Parsed " + posts.size() + " posts from NestJS backend:");
                         for (int i = 0; i < posts.size(); i++) {
-                            Log.d(TAG, String.format(" Post [%d]: ID=%s, Title=%s, Type=%s, Status=%s", 
+                            Log.d(TAG, String.format(" Post [%d]: ID=%s, Title=%s, Type=%s, Status=%s",
                                     i, posts.get(i).getId(), posts.get(i).getTitle(), posts.get(i).getType(), posts.get(i).getStatus()));
                         }
-                        
+
                         adapter.appendPosts(posts);
-                        if (posts.size() < PAGE_SIZE) {
-                            isLastPage = true;
-                            Log.d(TAG, "Reached last page of posts.");
-                        } else {
-                            currentPage++;
-                        }
+                        // GET /api/items returns the complete result set in one array
+                        // (no server-side pagination), so there are no further pages to
+                        // load — marking last page prevents duplicate re-fetches on scroll.
+                        isLastPage = true;
+                        Log.d(TAG, "Loaded full result set (" + posts.size() + " posts); no further pages.");
                     } else {
                         isLastPage = true;
                         Log.d(TAG, "No posts returned from API.");
                         if (isFirstPage) {
-                            Toast.makeText(MainActivity.this, "Không có bài đăng nào", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, R.string.feed_empty, Toast.LENGTH_SHORT).show();
                         }
                     }
                 } else {
-                    Log.e(TAG, "GET /api/posts failed. Code: " + response.code() + " ErrorBody: " + response.errorBody());
-                    handleNetworkFailure(isFirstPage, "Server trả về lỗi: " + response.code());
+                    Log.e(TAG, "GET /api/items failed. Code: " + response.code() + " ErrorBody: " + response.errorBody());
+                    handleNetworkFailure(isFirstPage, getString(R.string.feed_server_error, response.code()));
                 }
             }
 
@@ -166,8 +171,8 @@ public class MainActivity extends AppCompatActivity {
                 isLoading = false;
                 pbLoadingMore.setVisibility(View.GONE);
 
-                Log.e(TAG, "Network call GET /api/posts failed due to: " + t.getMessage(), t);
-                handleNetworkFailure(isFirstPage, "Không thể kết nối đến máy chủ.");
+                Log.e(TAG, "Network call GET /api/items failed due to: " + t.getMessage(), t);
+                handleNetworkFailure(isFirstPage, getString(R.string.feed_connect_failed));
             }
         });
     }
@@ -180,13 +185,13 @@ public class MainActivity extends AppCompatActivity {
             Log.w(TAG, "Backend NestJS server is offline or unreachable. " +
                     "FALLING BACK TO LOCAL MOCK DATA for layout & navigation testing.");
             
-            Toast.makeText(this, errorMessage + " Đang chạy ở chế độ Demo.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.feed_demo_mode, errorMessage), Toast.LENGTH_LONG).show();
 
             List<Post> mockList = getMockPosts();
             adapter.setPosts(mockList);
             isLastPage = true; // No more mock pages in demo mode
         } else {
-            Toast.makeText(this, "Không thể tải thêm dữ liệu. Vui lòng thử lại.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.feed_load_more_failed, Toast.LENGTH_SHORT).show();
         }
     }
 

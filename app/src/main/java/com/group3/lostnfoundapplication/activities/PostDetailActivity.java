@@ -13,14 +13,17 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.viewpager2.widget.ViewPager2;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.CenterCrop;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.adapters.ImagePagerAdapter;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.PostUiHelper;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -41,13 +44,20 @@ public class PostDetailActivity extends AppCompatActivity {
 
     // Views
     private ProgressBar progressBar;
-    private ImageView ivDetailImage;
+    private ViewPager2 vpDetailImages;
+    private ImageView ivDetailImagePlaceholder;
+    private TextView tvImageCounter;
+    private TabLayout tabImageDots;
     private TextView tvDetailTypeBadge, tvDetailStatusBadge;
     private TextView tvDetailTitle, tvDetailCategory, tvDetailTime;
     private TextView tvDetailDescription, tvDetailAddress, tvDetailAuthorName;
+    // Attributes card + rows
+    private View cardDetailAttributes, rowDetailColor, rowDetailBrand, rowDetailMarks, rowDetailLostFoundDate;
+    private TextView tvDetailColor, tvDetailBrand, tvDetailMarks, tvDetailLostFoundDate;
     private MaterialButton btnCallContact, btnClaimAction;
     private ImageView btnToolbarBack;
 
+    private final ImagePagerAdapter imagePagerAdapter = new ImagePagerAdapter();
     private String phoneNumber = null;
 
     @Override
@@ -63,25 +73,54 @@ public class PostDetailActivity extends AppCompatActivity {
         if (postId != null && !postId.isEmpty()) {
             loadPostDetails(postId);
         } else {
-            Toast.makeText(this, "Không tìm thấy ID bài đăng", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.detail_no_post_id, Toast.LENGTH_SHORT).show();
             finish();
         }
     }
 
     private void bindViews() {
-        progressBar          = findViewById(R.id.progressBar);
-        ivDetailImage        = findViewById(R.id.ivDetailImage);
-        tvDetailTypeBadge    = findViewById(R.id.tvDetailTypeBadge);
-        tvDetailStatusBadge  = findViewById(R.id.tvDetailStatusBadge);
-        tvDetailTitle        = findViewById(R.id.tvDetailTitle);
-        tvDetailCategory     = findViewById(R.id.tvDetailCategory);
-        tvDetailTime         = findViewById(R.id.tvDetailTime);
-        tvDetailDescription  = findViewById(R.id.tvDetailDescription);
-        tvDetailAddress      = findViewById(R.id.tvDetailAddress);
-        tvDetailAuthorName   = findViewById(R.id.tvDetailAuthorName);
-        btnCallContact       = findViewById(R.id.btnCallContact);
-        btnClaimAction       = findViewById(R.id.btnClaimAction);
-        btnToolbarBack       = findViewById(R.id.btnToolbarBack);
+        progressBar               = findViewById(R.id.progressBar);
+        vpDetailImages            = findViewById(R.id.vpDetailImages);
+        ivDetailImagePlaceholder  = findViewById(R.id.ivDetailImagePlaceholder);
+        tvImageCounter            = findViewById(R.id.tvImageCounter);
+        tabImageDots              = findViewById(R.id.tabImageDots);
+        tvDetailTypeBadge         = findViewById(R.id.tvDetailTypeBadge);
+        tvDetailStatusBadge       = findViewById(R.id.tvDetailStatusBadge);
+        tvDetailTitle             = findViewById(R.id.tvDetailTitle);
+        tvDetailCategory          = findViewById(R.id.tvDetailCategory);
+        tvDetailTime              = findViewById(R.id.tvDetailTime);
+        tvDetailDescription       = findViewById(R.id.tvDetailDescription);
+        tvDetailAddress           = findViewById(R.id.tvDetailAddress);
+        tvDetailAuthorName        = findViewById(R.id.tvDetailAuthorName);
+        cardDetailAttributes      = findViewById(R.id.cardDetailAttributes);
+        rowDetailColor            = findViewById(R.id.rowDetailColor);
+        rowDetailBrand            = findViewById(R.id.rowDetailBrand);
+        rowDetailMarks            = findViewById(R.id.rowDetailMarks);
+        rowDetailLostFoundDate    = findViewById(R.id.rowDetailLostFoundDate);
+        tvDetailColor             = findViewById(R.id.tvDetailColor);
+        tvDetailBrand             = findViewById(R.id.tvDetailBrand);
+        tvDetailMarks             = findViewById(R.id.tvDetailMarks);
+        tvDetailLostFoundDate     = findViewById(R.id.tvDetailLostFoundDate);
+        btnCallContact            = findViewById(R.id.btnCallContact);
+        btnClaimAction            = findViewById(R.id.btnClaimAction);
+        btnToolbarBack            = findViewById(R.id.btnToolbarBack);
+
+        setupImagePager();
+    }
+
+    /** Wires the ViewPager2 carousel with its dot indicator and "n/total" counter. */
+    private void setupImagePager() {
+        vpDetailImages.setAdapter(imagePagerAdapter);
+        new TabLayoutMediator(tabImageDots, vpDetailImages, (tab, position) -> { }).attach();
+        vpDetailImages.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                int total = imagePagerAdapter.getItemCount();
+                if (total > 1) {
+                    tvImageCounter.setText(String.format("%d/%d", position + 1, total));
+                }
+            }
+        });
     }
 
     private void setupClickListeners() {
@@ -94,14 +133,12 @@ public class PostDetailActivity extends AppCompatActivity {
                 intent.setData(Uri.parse("tel:" + phoneNumber.trim()));
                 startActivity(intent);
             } else {
-                Toast.makeText(this, "Người đăng không để lại số điện thoại hoặc tin ẩn danh.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.detail_no_phone, Toast.LENGTH_LONG).show();
             }
         });
 
-        // Claim Button click
-        btnClaimAction.setOnClickListener(v -> {
-            Toast.makeText(this, "Gửi yêu cầu xác minh / nhận lại thành công! Quản trị viên đang xem xét.", Toast.LENGTH_LONG).show();
-        });
+        // The "Tạo Claim" button's visibility and click are configured once the
+        // post loads — see evaluateClaimButton(...).
     }
 
     private void loadPostDetails(String postId) {
@@ -117,7 +154,8 @@ public class PostDetailActivity extends AppCompatActivity {
                     Post post = response.body();
                     bindPostData(post);
                 } else {
-                    Toast.makeText(PostDetailActivity.this, "Không thể tải chi tiết. Code: " + response.code(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(PostDetailActivity.this,
+                            getString(R.string.detail_load_error, response.code()), Toast.LENGTH_SHORT).show();
                     finish();
                 }
             }
@@ -125,134 +163,150 @@ public class PostDetailActivity extends AppCompatActivity {
             @Override
             public void onFailure(@NonNull Call<Post> call, @NonNull Throwable t) {
                 progressBar.setVisibility(View.GONE);
-                Toast.makeText(PostDetailActivity.this, "Lỗi kết nối mạng: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(PostDetailActivity.this,
+                        getString(R.string.detail_network_error, t.getMessage()), Toast.LENGTH_LONG).show();
                 finish();
             }
         });
     }
 
     private void bindPostData(Post post) {
-        // Title & Description
-        tvDetailTitle.setText(post.getTitle());
-        tvDetailDescription.setText(post.getDescription());
+        // Title & Description (null-safe)
+        tvDetailTitle.setText(post.getTitle() != null ? post.getTitle() : getString(R.string.detail_no_title));
+        String description = post.getDescription();
+        tvDetailDescription.setText(
+                description != null && !description.trim().isEmpty()
+                        ? description : getString(R.string.detail_no_description));
 
-        // Category Translation
-        tvDetailCategory.setText(String.format("Danh mục: %s", getCategoryDisplayName(post.getCategory())));
+        // Category (localized)
+        tvDetailCategory.setText(getString(R.string.card_category,
+                PostUiHelper.categoryDisplayName(this, post.getCategory())));
 
-        // Time Creation Relative
-        tvDetailTime.setText(String.format("Đăng lúc: %s", getRelativeTime(post.getCreatedAt())));
+        // Relative post time
+        tvDetailTime.setText(getString(R.string.detail_posted_at,
+                PostUiHelper.relativeTime(this, post.getCreatedAt())));
 
         // Location Address
         if (post.getLocation() != null && post.getLocation().getAddress() != null) {
             tvDetailAddress.setText(post.getLocation().getAddress());
         } else {
-            tvDetailAddress.setText("Địa chỉ không xác định");
+            tvDetailAddress.setText(R.string.detail_address_unknown);
         }
 
-        // Author Name & Phone Setup
-        if (post.getAuthor() != null) {
+        // Author Name & Phone Setup.
+        // GET /items/:id attaches the poster's display name as a plain "created_by"
+        // string (PostsService.findOne); the populated "author" object / phone are
+        // not returned by this endpoint, so fall back gracefully.
+        if (post.getCreatedByName() != null && !post.getCreatedByName().isEmpty()) {
+            tvDetailAuthorName.setText(post.getCreatedByName());
+        } else if (post.getAuthor() != null && post.getAuthor().getDisplayName() != null) {
             tvDetailAuthorName.setText(post.getAuthor().getDisplayName());
-            phoneNumber = post.getAuthor().getPhone();
         } else if (post.getAuthorId() != null && post.getAuthorId().length() > 5) {
-            tvDetailAuthorName.setText(String.format("User_%s", post.getAuthorId().substring(0, 5)));
+            tvDetailAuthorName.setText(getString(R.string.detail_author_user_fmt,
+                    post.getAuthorId().substring(0, 5)));
         } else {
-            tvDetailAuthorName.setText("Người dùng ẩn danh");
+            tvDetailAuthorName.setText(R.string.detail_author_anonymous);
         }
 
-        // Load Main Photo (Glide)
-        String imageUrl = null;
-        if (post.getImageUrls() != null && !post.getImageUrls().isEmpty()) {
-            imageUrl = post.getImageUrls().get(0);
+        if (post.getAuthor() != null) {
+            phoneNumber = post.getAuthor().getPhone();
         }
 
-        Glide.with(this)
-                .load(imageUrl)
-                .transform(new CenterCrop(), new RoundedCorners(24))
-                .placeholder(android.R.drawable.ic_menu_gallery)
-                .error(android.R.drawable.stat_notify_error)
-                .into(ivDetailImage);
-
-        // Type Badge Setup (LOST: Red, FOUND: Green)
-        String type = post.getType() != null ? post.getType().toLowerCase().trim() : "";
-        if ("lost".equals(type)) {
-            tvDetailTypeBadge.setText("LOST");
-            tvDetailTypeBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E53935"))); // Vibrant Red
-        } else if ("found".equals(type)) {
-            tvDetailTypeBadge.setText("FOUND");
-            tvDetailTypeBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50"))); // Emerald Green
-        } else {
-            tvDetailTypeBadge.setText(type.toUpperCase());
-            tvDetailTypeBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#757575"))); // Default Grey
+        // Image carousel (ViewPager2). Adapter discards null/blank URLs internally.
+        imagePagerAdapter.setImages(post.getImageUrls());
+        int imageCount = imagePagerAdapter.getItemCount();
+        boolean hasImages = imageCount > 0;
+        boolean multipleImages = imageCount > 1;
+        vpDetailImages.setVisibility(hasImages ? View.VISIBLE : View.GONE);
+        ivDetailImagePlaceholder.setVisibility(hasImages ? View.GONE : View.VISIBLE);
+        // The counter and dots only make sense when there is more than one image.
+        tvImageCounter.setVisibility(multipleImages ? View.VISIBLE : View.GONE);
+        tabImageDots.setVisibility(multipleImages ? View.VISIBLE : View.GONE);
+        if (multipleImages) {
+            tvImageCounter.setText(String.format("1/%d", imageCount));
         }
 
-        // Status Badge Setup (Open: Orange, Matched: Cyan, Claimed: Purple, Closed: Grey)
-        String status = post.getStatus() != null ? post.getStatus().toLowerCase().trim() : "";
-        tvDetailStatusBadge.setText(status.toUpperCase());
-        switch (status) {
-            case "open":
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF9800"))); // Orange-Yellow
-                break;
-            case "matched":
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#00ACC1"))); // Teal-Cyan
-                break;
-            case "claimed":
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#8E24AA"))); // Violet-Purple
-                break;
-            case "closed":
-            default:
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#757575"))); // Cool Gray
-                break;
-        }
+        // Distinctive attributes (color / brand / marks / date)
+        bindAttributes(post);
+
+        // Type & status badges (localized, shared with the feed card).
+        PostUiHelper.applyTypeBadge(tvDetailTypeBadge, post.getType());
+        // On the detail screen we always show the status (don't hide APPROVED).
+        String status = post.getStatus() != null ? post.getStatus().toUpperCase().trim() : "";
+        PostUiHelper.applyStatusBadge(tvDetailStatusBadge, status, false);
+
+        // "Tạo Claim" button visibility
+        evaluateClaimButton(post, status);
     }
 
-    private String getCategoryDisplayName(String category) {
-        if (category == null) return "Khác";
-        switch (category.toLowerCase().trim()) {
-            case "electronics": return "Thiết bị Điện tử";
-            case "clothing": return "Quần áo & Phụ kiện";
-            case "documents": return "Giấy tờ tùy thân";
-            case "keys": return "Chìa khóa";
-            case "pets": return "Thú cưng";
-            case "wallets": return "Ví & Bóp tiền";
-            default:
-                return category.substring(0, 1).toUpperCase() + category.substring(1);
-        }
+    /**
+     * Fills the distinctive-attributes card. Each row hides when its value is
+     * missing; the whole card hides when nothing is present.
+     */
+    private void bindAttributes(Post post) {
+        boolean hasColor = bindAttributeRow(rowDetailColor, tvDetailColor, post.getColor());
+        boolean hasBrand = bindAttributeRow(rowDetailBrand, tvDetailBrand, post.getBrand());
+        boolean hasMarks = bindAttributeRow(rowDetailMarks, tvDetailMarks, post.getDistinctiveMarks());
+        boolean hasDate  = bindAttributeRow(rowDetailLostFoundDate, tvDetailLostFoundDate,
+                formatLostFoundDate(post.getLostFoundDate()));
+
+        boolean anyPresent = hasColor || hasBrand || hasMarks || hasDate;
+        cardDetailAttributes.setVisibility(anyPresent ? View.VISIBLE : View.GONE);
     }
 
-    private String getRelativeTime(String isoString) {
-        if (isoString == null || isoString.isEmpty()) return "vài giây trước";
+    /** Sets a row's value and visibility; returns true if the value is present. */
+    private boolean bindAttributeRow(View row, TextView valueView, String value) {
+        boolean present = value != null && !value.trim().isEmpty();
+        if (present) {
+            valueView.setText(value.trim());
+            row.setVisibility(View.VISIBLE);
+        } else {
+            row.setVisibility(View.GONE);
+        }
+        return present;
+    }
+
+    /** Formats an ISO/date string to dd/MM/yyyy when possible; otherwise returns it as-is. */
+    private String formatLostFoundDate(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
         try {
-            Instant instant = Instant.parse(isoString);
-            long timeMs = instant.toEpochMilli();
-            long now = System.currentTimeMillis();
-            long diff = now - timeMs;
-
-            if (diff < 0) diff = 0;
-
-            long diffMinutes = diff / (60 * 1000);
-            long diffHours = diff / (60 * 60 * 1000);
-            long diffDays = diff / (24 * 60 * 60 * 1000);
-
-            if (diffMinutes < 1) {
-                return "Vừa xong";
-            } else if (diffMinutes < 60) {
-                return diffMinutes + " phút trước";
-            } else if (diffHours < 24) {
-                return diffHours + " giờ trước";
-            } else if (diffDays < 7) {
-                return diffDays + " ngày trước";
-            } else {
-                DateTimeFormatter formatter = DateTimeFormatter
-                        .ofPattern("dd/MM/yyyy")
-                        .withZone(ZoneId.systemDefault());
-                return formatter.format(instant);
-            }
+            Instant instant = Instant.parse(raw.trim());
+            return DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                    .withZone(ZoneId.systemDefault())
+                    .format(instant);
         } catch (Exception e) {
-            try {
-                return isoString.split("T")[0];
-            } catch (Exception ex) {
-                return "vài ngày trước";
-            }
+            // Already a plain date like "2026-03-25" or free text — show first token.
+            return raw.trim().split("T")[0];
+        }
+    }
+
+    /**
+     * Shows the "Tạo Claim" button only when the post is APPROVED AND it does not
+     * belong to the current user (you cannot claim your own post).
+     *
+     * <p>Ownership compares the post's {@code created_by_user_id} against the
+     * backend user id from {@link SessionManager}. When that id is unknown (the
+     * backend login/token-exchange is not yet wired), we cannot prove ownership,
+     * so we fall back to showing the button on APPROVED posts — the backend still
+     * enforces all claim rules on submit.</p>
+     */
+    private void evaluateClaimButton(Post post, String status) {
+        boolean isApproved = "APPROVED".equals(status);
+
+        String currentUserId = SessionManager.getUserId(this);
+        boolean isOwner = currentUserId != null
+                && currentUserId.equals(post.getAuthorId());
+
+        boolean canClaim = isApproved && !isOwner;
+        btnClaimAction.setVisibility(canClaim ? View.VISIBLE : View.GONE);
+
+        if (canClaim) {
+            final String postId = post.getId();
+            btnClaimAction.setOnClickListener(v -> {
+                // Screen 15 (Create Claim) — implemented in Phase 2.
+                Toast.makeText(this, R.string.detail_claim_phase2, Toast.LENGTH_SHORT).show();
+                // TODO(Phase 2): startActivity to CreateClaimActivity with postId.
+            });
         }
     }
 }

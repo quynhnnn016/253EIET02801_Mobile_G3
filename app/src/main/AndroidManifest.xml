@@ -50,6 +50,12 @@
             android:exported="false"
             android:label="Tìm kiếm" />
 
+        <!-- My Posts (post history) Screen -->
+        <activity
+            android:name=".activities.MyPostsActivity"
+            android:exported="false"
+            android:label="Bài đăng của tôi" />
+
     </application>
 
 </manifest>
