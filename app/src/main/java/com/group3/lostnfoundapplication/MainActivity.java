@@ -14,12 +14,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.group3.lostnfoundapplication.activities.PostDetailActivity;
 import com.group3.lostnfoundapplication.activities.CreatePostActivity;
+import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.activities.MyPostsActivity;
 import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +45,23 @@ public class MainActivity extends AppCompatActivity {
     private int currentPage = 1;
     private boolean isLoading = false;
     private boolean isLastPage = false;
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // ── Authentication Guard ──
+        // If no JWT token exists, the session has been cleared (logout or first launch).
+        // Redirect immediately to LoginActivity so the user must authenticate.
+        String token = SessionManager.getAuthToken(this);
+        if (token == null || token.isEmpty()) {
+            Log.d(TAG, "No auth token found — redirecting to LoginActivity.");
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -45,13 +45,28 @@
 
         <TextView
             android:id="@+id/tvToolbarTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_marginStart="12dp"
             android:text="@string/detail_title"
             android:textColor="#222222"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btnToolbarEdit"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="6dp"
+            android:src="@android:drawable/ic_menu_edit"
+            app:tint="#1976D2"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:contentDescription="Chỉnh sửa bài đăng" />
 
     </LinearLayout>
 

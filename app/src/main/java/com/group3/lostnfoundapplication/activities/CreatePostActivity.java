@@ -19,16 +19,22 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.network.ApiResponse;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import retrofit2.Call;
@@ -142,6 +148,12 @@ public class CreatePostActivity extends AppCompatActivity {
             return;
         }
 
+        String authToken = SessionManager.getAuthToken(this);
+        if (authToken == null || authToken.isEmpty()) {
+            Toast.makeText(this, "Bạn chưa đăng nhập. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         btnSubmit.setEnabled(false);
         btnSubmit.setText(R.string.create_submitting);
 
@@ -195,13 +207,25 @@ public class CreatePostActivity extends AppCompatActivity {
         post.setTitle(etTitle.getText().toString().trim());
         post.setDescription(etDescription.getText().toString().trim());
         post.setCategory(actvCategory.getText().toString().trim());
-        post.setLocationAddress(etLocation.getText().toString().trim());
-        post.setColor(etColor.getText().toString().trim());
-        post.setBrand(etBrand.getText().toString().trim());
-        post.setDistinctiveMarks(etDistinctiveMarks.getText().toString().trim());
-        post.setLostFoundDate(etDate.getText().toString().trim());
+
+        // Build a GeoJSON-compliant Location object.
+        // MongoDB validator requires: {type: "Point", coordinates: [lng, lat], address: "..."}
+        // We don't have GPS coordinates from the form, so default to [0, 0].
+        Post.Location location = new Post.Location();
+        location.setType("Point");
+        location.setCoordinates(Arrays.asList(0.0, 0.0));
+        location.setAddress(etLocation.getText().toString().trim());
+        post.setLocation(location);
+
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put("color", etColor.getText().toString().trim());
+        metadata.put("brand", etBrand.getText().toString().trim());
+        metadata.put("distinctive_marks", etDistinctiveMarks.getText().toString().trim());
+        metadata.put("lost_found_date", etDate.getText().toString().trim());
+        post.setMetadata(metadata);
+        
         post.setImageUrls(uploadedImageUrls);
-        post.setStatus("PENDING_APPROVAL");
+        post.setStatus("PENDING_SYSTEM");
 
         RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
         String type = rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND";

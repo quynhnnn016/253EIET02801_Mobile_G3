@@ -40,6 +40,9 @@ public class Post {
     @SerializedName("status")
     private String status;
 
+    @SerializedName("reject_reason")
+    private String rejectReason;
+
     public static class Location {
         @SerializedName("type")
         private String type;
@@ -137,6 +140,9 @@ public class Post {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getRejectReason() { return rejectReason; }
+    public void setRejectReason(String rejectReason) { this.rejectReason = rejectReason; }
 
     public Location getLocation() { return location; }
     public void setLocation(Location location) { this.location = location; }
