@@ -1,5 +1,7 @@
 package com.group3.lostnfoundapplication.network;
 
+import com.group3.lostnfoundapplication.models.LoginRequest;
+import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Post;
 
 import java.util.List;
@@ -19,6 +21,13 @@ import retrofit2.http.QueryMap;
  * Mapped to align perfectly with your NestJS /api/posts routing structure.
  */
 public interface ApiService {
+
+    /**
+     * Authenticate user.
+     * Endpoint: POST /auth/login
+     */
+    @POST("auth/login")
+    Call<LoginResponse> login(@Body LoginRequest request);
 
     /**
      * Get all posts. NOTE: the backend (NestJS @Controller("items")) returns the
@@ -78,7 +87,7 @@ public interface ApiService {
     @PATCH("items/{id}")
     Call<Post> updatePost(
             @Path("id") String id,
-            @Body Post post
+            @Body Map<String, Object> updates
     );
 
     /**

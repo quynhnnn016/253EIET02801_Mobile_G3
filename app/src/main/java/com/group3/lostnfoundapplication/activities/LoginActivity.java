@@ -7,7 +7,6 @@ import android.util.Log;
 import android.util.Patterns;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.AnimationUtils;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,23 +16,28 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.group3.lostnfoundapplication.MainActivity;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.models.LoginRequest;
+import com.group3.lostnfoundapplication.models.LoginResponse;
+import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SessionManager;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
- * LoginActivity — email/password + Google sign-in screen.
- *
- * UI design:
- *   • Gradient hero (top 300 dp) with logo + tagline
- *   • White rounded-corner card (bottom) holding all form fields
+ * LoginActivity — email/password sign-in screen.
  *
  * Auth flow:
- *   • FirebaseAuth.signInWithEmailAndPassword
- *   • Google One-Tap (wire up later via Credential Manager)
+ *   • Calls POST /api/auth/login on the NestJS backend
+ *   • On success: stores JWT token + MongoDB userId in SessionManager
+ *   • Navigates to MainActivity
  */
 public class LoginActivity extends AppCompatActivity {
+
+    private static final String TAG = "LOGIN";
 
     // ── Views ────────────────────────────────────────────────────────────────
     private TextInputLayout tilEmail, tilPassword;
@@ -41,9 +45,6 @@ public class LoginActivity extends AppCompatActivity {
     private MaterialButton btnLogin, btnGoogleSignIn;
     private TextView tvForgotPassword, tvRegister;
     private ProgressBar progressBar;
-
-    // ── Firebase ─────────────────────────────────────────────────────────────
-    private FirebaseAuth mAuth;
 
     // ─────────────────────────────────────────────────────────────────────────
     @Override
@@ -57,19 +58,17 @@ public class LoginActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_login);
 
-        mAuth = FirebaseAuth.getInstance();
-
         bindViews();
         setupClickListeners();
         runEntranceAnimation();
     }
 
-    /** Skip login screen if user is already signed in. */
+    /** Skip login screen if user already has a valid session token. */
     @Override
     protected void onStart() {
         super.onStart();
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
+        String token = SessionManager.getAuthToken(this);
+        if (token != null && !token.isEmpty()) {
             navigateToMain();
         }
     }
@@ -115,7 +114,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    //  Email / Password login
+    //  JWT Login (NestJS backend)
     // ─────────────────────────────────────────────────────────────────────────
 
     private void attemptEmailLogin() {
@@ -148,29 +147,46 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // ── Firebase Auth ──
         setLoading(true);
 
-        // Developer Backdoor Credentials for Offline UI/UX Testing
-        if ("admin@test.com".equals(email) && "123456".equals(password)) {
-            Log.d("LoginActivity", "Bypassing Firebase Auth via developer backdoor credentials.");
-            setLoading(false);
-            navigateToMain();
-            return;
-        }
+        LoginRequest request = new LoginRequest(email, password);
+        ApiClient.getService().login(request).enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                setLoading(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    LoginResponse body = response.body();
 
-        mAuth.signInWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, task -> {
-                    setLoading(false);
-                    if (task.isSuccessful()) {
-                        navigateToMain();
-                    } else {
-                        String msg = task.getException() != null
-                                ? task.getException().getLocalizedMessage()
-                                : getString(R.string.error_login_failed);
-                        Toast.makeText(LoginActivity.this, msg, Toast.LENGTH_LONG).show();
+                    // Persist JWT token for subsequent API requests
+                    SessionManager.setAuthToken(LoginActivity.this, body.getAccessToken());
+
+                    // Persist MongoDB user _id for ownership checks (e.g. Edit button)
+                    if (body.getUser() != null && body.getUser().getUid() != null) {
+                        SessionManager.setUserId(LoginActivity.this, body.getUser().getUid());
+                        Log.d(TAG, "Logged in as userId: " + body.getUser().getUid());
                     }
-                });
+
+                    navigateToMain();
+                } else {
+                    // HTTP 401 / 400 from server
+                    int code = response.code();
+                    String msg = (code == 401 || code == 400)
+                            ? getString(R.string.error_login_failed)
+                            : "Lỗi máy chủ (" + code + "). Vui lòng thử lại.";
+                    Log.w(TAG, "Login failed HTTP " + code);
+                    tilPassword.setError(msg);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<LoginResponse> call, Throwable t) {
+                setLoading(false);
+                Log.e(TAG, "Login network error", t);
+                Toast.makeText(LoginActivity.this,
+                        "Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.",
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -190,7 +206,6 @@ public class LoginActivity extends AppCompatActivity {
 
     private void navigateToMain() {
         startActivity(new Intent(this, MainActivity.class));
-        // overridePendingTransition is deprecated in API 34+ — use the new API when available
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(OVERRIDE_TRANSITION_OPEN,
                     android.R.anim.fade_in, android.R.anim.fade_out);
@@ -215,3 +230,4 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 }
+

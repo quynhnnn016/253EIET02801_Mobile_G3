@@ -38,6 +38,20 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Reject Reason Banner -->
+        <TextView
+            android:id="@+id/tvRejectReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFEBEE"
+            android:textColor="#D32F2F"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="Lý do từ chối: Hình ảnh không rõ nét." />
+
         <!-- Post Type -->
         <TextView
             android:layout_width="wrap_content"

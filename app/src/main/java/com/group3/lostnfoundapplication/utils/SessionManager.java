@@ -20,8 +20,8 @@ public final class SessionManager {
 
     private static final String PREFS = "lnf_session";
     private static final String KEY_USER_ID = "backend_user_id";
-
-    private SessionManager() { }
+    private static final String KEY_AUTH_TOKEN = "auth_token";
+    private SessionManager() {}
 
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext()
@@ -37,7 +37,16 @@ public final class SessionManager {
         prefs(context).edit().putString(KEY_USER_ID, userId).apply();
     }
 
+    /** @return the JWT token, or null if not signed in. */
+    public static String getAuthToken(Context context) {
+        return prefs(context).getString(KEY_AUTH_TOKEN, null);
+    }
+
+    public static void setAuthToken(Context context, String token) {
+        prefs(context).edit().putString(KEY_AUTH_TOKEN, token).apply();
+    }
+
     public static void clear(Context context) {
-        prefs(context).edit().remove(KEY_USER_ID).apply();
+        prefs(context).edit().clear().apply();
     }
 }

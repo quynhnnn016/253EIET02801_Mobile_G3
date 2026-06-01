@@ -55,7 +55,7 @@ public class PostDetailActivity extends AppCompatActivity {
     private View cardDetailAttributes, rowDetailColor, rowDetailBrand, rowDetailMarks, rowDetailLostFoundDate;
     private TextView tvDetailColor, tvDetailBrand, tvDetailMarks, tvDetailLostFoundDate;
     private MaterialButton btnCallContact, btnClaimAction;
-    private ImageView btnToolbarBack;
+    private ImageView btnToolbarBack, btnToolbarEdit;
 
     private final ImagePagerAdapter imagePagerAdapter = new ImagePagerAdapter();
     private String phoneNumber = null;
@@ -70,11 +70,18 @@ public class PostDetailActivity extends AppCompatActivity {
 
         // Retrieve postId passed during navigation
         String postId = getIntent().getStringExtra(EXTRA_POST_ID);
-        if (postId != null && !postId.isEmpty()) {
-            loadPostDetails(postId);
-        } else {
+        if (postId == null || postId.isEmpty()) {
             Toast.makeText(this, R.string.detail_no_post_id, Toast.LENGTH_SHORT).show();
             finish();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String postId = getIntent().getStringExtra(EXTRA_POST_ID);
+        if (postId != null && !postId.isEmpty()) {
+            loadPostDetails(postId);
         }
     }
 
@@ -104,6 +111,7 @@ public class PostDetailActivity extends AppCompatActivity {
         btnCallContact            = findViewById(R.id.btnCallContact);
         btnClaimAction            = findViewById(R.id.btnClaimAction);
         btnToolbarBack            = findViewById(R.id.btnToolbarBack);
+        btnToolbarEdit            = findViewById(R.id.btnToolbarEdit);
 
         setupImagePager();
     }
@@ -237,6 +245,26 @@ public class PostDetailActivity extends AppCompatActivity {
 
         // "Tạo Claim" button visibility
         evaluateClaimButton(post, status);
+
+        // Edit button visibility
+        evaluateEditButton(post, status);
+    }
+
+    private void evaluateEditButton(Post post, String status) {
+        String currentUserId = SessionManager.getUserId(this);
+        boolean isOwner = currentUserId != null && currentUserId.equals(post.getAuthorId());
+        boolean isEditableStatus = "NEEDS_UPDATE".equals(status) || "PENDING_SYSTEM".equals(status) || "APPROVED".equals(status);
+
+        if (isOwner && isEditableStatus) {
+            btnToolbarEdit.setVisibility(View.VISIBLE);
+            btnToolbarEdit.setOnClickListener(v -> {
+                Intent intent = new Intent(this, EditPostActivity.class);
+                intent.putExtra(EXTRA_POST_ID, post.getId());
+                startActivity(intent);
+            });
+        } else {
+            btnToolbarEdit.setVisibility(View.GONE);
+        }
     }
 
     /**

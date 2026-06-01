@@ -10,8 +10,8 @@ import com.google.gson.annotations.SerializedName;
  */
 public class User {
 
-    /** Firebase Authentication UID / MongoDB _id */
-    @SerializedName("_id")
+    /** Firebase Authentication UID / MongoDB _id / auth response id */
+    @SerializedName(value = "_id", alternate = {"id"})
     private String uid;
 
     @SerializedName("name")

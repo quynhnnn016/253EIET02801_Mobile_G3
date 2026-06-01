@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
 }
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+val backendIp = localProperties.getProperty("BACKEND_IP", "10.0.2.2")
 
 android {
     namespace = "com.group3.lostnfoundapplication"
@@ -15,6 +24,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "BACKEND_IP", "\"${backendIp}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
