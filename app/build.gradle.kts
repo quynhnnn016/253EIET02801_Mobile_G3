@@ -8,13 +8,19 @@ plugins {
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    localProperties.load(localPropertiesFile.inputStream())
+    localPropertiesFile.inputStream().use { stream ->
+        localProperties.load(stream)
+    }
 }
-val backendIp = localProperties.getProperty("BACKEND_IP", "10.0.2.2")
+val localIp = localProperties.getProperty("api.local_ip") ?: "10.0.2.2"
 
 android {
     namespace = "com.group3.lostnfoundapplication"
     compileSdk = 36
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.group3.lostnfoundapplication"
@@ -24,11 +30,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "BACKEND_IP", "\"${backendIp}\"")
-    }
-
-    buildFeatures {
-        buildConfig = true
+        buildConfigField("String", "LOCAL_IP", "\"$localIp\"")
     }
 
     buildTypes {
@@ -53,12 +55,9 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.constraintlayout)
 
-    // Firebase BOM – manages all Firebase library versions
+    // Firebase — Firestore only (Auth/Storage/Messaging replaced by NestJS)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    implementation(libs.firebase.storage)
-    implementation(libs.firebase.messaging)
 
     // Retrofit2 + Gson Converter
     implementation(libs.retrofit.core)

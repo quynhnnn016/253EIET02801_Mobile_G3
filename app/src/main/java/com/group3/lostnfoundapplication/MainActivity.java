@@ -20,6 +20,7 @@ import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.User;
+import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
@@ -67,6 +68,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        ApiClient.init(this);
+
+        Log.d(TAG, "Token exists — proceeding to load feed.");
 
         // Bind Views
         rvFeed        = findViewById(R.id.rvFeed);

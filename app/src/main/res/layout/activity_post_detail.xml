@@ -527,27 +527,98 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Action Bar -->
+    <!-- Bottom Action Bar — 2 columns matching mockup -->
     <LinearLayout
         android:id="@+id/layoutBottomAction"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="wrap_content"
         android:background="#FFFFFF"
         android:elevation="8dp"
-        android:gravity="center"
         android:orientation="horizontal"
         android:padding="12dp"
+        android:layout_marginTop="0dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClaimAction"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="@string/detail_claim_button"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:cornerRadius="12dp" />
+        <!-- Left: Claim ownership -->
+        <LinearLayout
+            android:id="@+id/layoutClaimSection"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginEnd="6dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Claim ownership"
+                android:textColor="#1A3A5C"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="2dp" />
+
+            <TextView
+                android:id="@+id/tvClaimDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="If you think this is yours, please confirm to send a matching request to the person holding the item."
+                android:textColor="#555555"
+                android:textSize="10sp"
+                android:lineSpacingMultiplier="1.2"
+                android:layout_marginBottom="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClaimAction"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:backgroundTint="#1A3A5C"
+                android:text="CONFIRM THIS IS MY ITEM"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                app:cornerRadius="8dp" />
+
+        </LinearLayout>
+
+        <!-- Right: Post information / Call contact -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="6dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Post information"
+                android:textColor="#1A3A5C"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="2dp" />
+
+            <TextView
+                android:id="@+id/tvPostInfoDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#555555"
+                android:textSize="10sp"
+                android:lineSpacingMultiplier="1.2"
+                android:layout_marginBottom="8dp"
+                android:text="Date posted: —" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCallContact"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:backgroundTint="#27AE60"
+                android:text="TEXT WITH THE POSTER"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                app:cornerRadius="8dp" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

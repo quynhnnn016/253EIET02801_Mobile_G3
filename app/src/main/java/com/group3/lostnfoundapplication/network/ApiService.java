@@ -1,17 +1,23 @@
 package com.group3.lostnfoundapplication.network;
 
+import com.group3.lostnfoundapplication.models.Claim;
+import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Post;
+import com.group3.lostnfoundapplication.models.UploadResponse;
 
 import java.util.List;
 import java.util.Map;
 
+import okhttp3.MultipartBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.QueryMap;
@@ -22,12 +28,13 @@ import retrofit2.http.QueryMap;
  */
 public interface ApiService {
 
-    /**
-     * Authenticate user.
-     * Endpoint: POST /auth/login
-     */
+    // ── Auth ──────────────────────────────────────────────────────────────────
+
+    /** POST /auth/login — get NestJS JWT */
     @POST("auth/login")
-    Call<LoginResponse> login(@Body LoginRequest request);
+    Call<LoginResponse> login(@Body Map<String, String> body);
+
+    // ── Posts ─────────────────────────────────────────────────────────────────
 
     /**
      * Get all posts. NOTE: the backend (NestJS @Controller("items")) returns the
@@ -76,7 +83,7 @@ public interface ApiService {
      * Endpoint: POST /items
      */
     @POST("items")
-    Call<Post> createPost(
+    Call<ApiResponse<Post>> createPost(
             @Body Post post
     );
 
@@ -96,4 +103,25 @@ public interface ApiService {
      */
     @GET("items/my")
     Call<List<Post>> getMyPosts();
+
+    // ── Upload ───────────────────────────────────────────────────────────────
+
+    /** POST /items/upload-image — upload 1 ảnh lên Cloudinary, trả về { url, publicId } */
+    @Multipart
+    @POST("items/upload-image")
+    Call<UploadResponse> uploadImage(@Part MultipartBody.Part file);
+
+    // ── Claims ────────────────────────────────────────────────────────────────
+
+    /** POST /claims — Submit a new claim for a post */
+    @POST("claims")
+    Call<Claim> createClaim(@Body CreateClaimRequest request);
+
+    /** GET /claims?post_id={postId} — Fetch all claims for a specific post */
+    @GET("claims")
+    Call<List<Claim>> getClaimsByPost(@Query("post_id") String postId);
+
+    /** PATCH /claims/:id/review — Accept/reject/cancel a claim */
+    @PATCH("claims/{id}/review")
+    Call<Claim> reviewClaim(@Path("id") String id, @Body Map<String, String> body);
 }

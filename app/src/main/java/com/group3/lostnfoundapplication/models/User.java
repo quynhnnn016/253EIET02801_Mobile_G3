@@ -1,6 +1,5 @@
 package com.group3.lostnfoundapplication.models;
 
-import com.google.firebase.Timestamp;
 import com.google.gson.annotations.SerializedName;
 
 /**
@@ -10,7 +9,7 @@ import com.google.gson.annotations.SerializedName;
  */
 public class User {
 
-    /** Firebase Authentication UID / MongoDB _id / auth response id */
+    /** MongoDB _id — login response trả về "id", các endpoint khác trả về "_id" */
     @SerializedName(value = "_id", alternate = {"id"})
     private String uid;
 

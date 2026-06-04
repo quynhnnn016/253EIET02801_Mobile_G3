@@ -113,7 +113,6 @@ public class SearchActivity extends AppCompatActivity implements FilterBottomShe
         
         Map<String, String> params = new HashMap<>(currentFilters);
         if (!keyword.isEmpty()) {
-            // Backend keyword search uses the "q" query param (PostsService.findAllByFilter)
             params.put("q", keyword);
         }
 
