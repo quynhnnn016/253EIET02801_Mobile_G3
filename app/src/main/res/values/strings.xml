@@ -2,8 +2,12 @@
 <resources>
     <string name="app_name">Lost &amp; Found</string>
 
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="label_or">or</string>
+
     <!-- Login screen -->
-    <string name="login_tagline">Reconnecting people\nwith what matters.</string>
+    <string name="login_tagline">Reconnecting people with what matters.</string>
     <string name="login_welcome">Welcome back</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="hint_email">Email address</string>
@@ -13,6 +17,10 @@
     <string name="forgot_password">Forgot password?</string>
     <string name="no_account">Don\'t have an account?</string>
     <string name="btn_register">Sign up</string>
+    <string name="login_processing"></string>
+    <string name="login_google_soon">Google sign-in — coming soon!</string>
+    <string name="login_reset_soon">Password reset — coming soon!</string>
+    <string name="login_register_soon">Register — coming soon!</string>
 
     <!-- Validation messages -->
     <string name="error_email_empty">Please enter your email</string>
@@ -20,4 +28,127 @@
     <string name="error_password_empty">Please enter your password</string>
     <string name="error_password_short">Password must be at least 6 characters</string>
     <string name="error_login_failed">Login failed. Please try again.</string>
+
+    <!-- Main feed -->
+    <string name="main_subtitle">Discover and search posts around you</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_my_posts">My posts</string>
+    <string name="feed_empty">No posts yet</string>
+    <string name="feed_load_more_failed">Couldn\'t load more data. Please try again.</string>
+    <string name="feed_connect_failed">Couldn\'t connect to the server.</string>
+    <string name="feed_server_error">Server returned error: %1$d</string>
+    <string name="feed_demo_mode">%1$s Running in demo mode.</string>
+
+    <!-- Post card / shared post rendering -->
+    <string name="badge_lost">LOST</string>
+    <string name="badge_found">FOUND</string>
+    <string name="card_category">Category: %1$s</string>
+
+    <!-- Categories -->
+    <string name="cat_electronics">Electronics</string>
+    <string name="cat_clothing">Clothing &amp; Accessories</string>
+    <string name="cat_documents">ID &amp; Documents</string>
+    <string name="cat_keys">Keys</string>
+    <string name="cat_pets">Pets</string>
+    <string name="cat_wallets">Wallets</string>
+    <string name="cat_other">Other</string>
+
+    <!-- Status badges -->
+    <string name="status_approved">Open</string>
+    <string name="status_needs_update">Needs update</string>
+    <string name="status_pending">Pending review</string>
+    <string name="status_returned">Returned</string>
+    <string name="status_rejected">Rejected</string>
+    <string name="status_archived">Closed</string>
+
+    <!-- Relative time -->
+    <string name="time_just_now">Just now</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%d minute ago</item>
+        <item quantity="other">%d minutes ago</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%d hour ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_hint">Search items, posts…</string>
+    <string name="search_no_results">No results found</string>
+    <string name="search_load_error">Error loading results</string>
+    <string name="search_connect_error">Connection error</string>
+
+    <!-- Filter bottom sheet -->
+    <string name="filter_title">Search filters</string>
+    <string name="filter_post_type">Post type</string>
+    <string name="filter_all">All</string>
+    <string name="filter_category">Category</string>
+    <string name="filter_select_category">Select a category</string>
+    <string name="filter_date_range">Date range</string>
+    <string name="filter_from_date">From date</string>
+    <string name="filter_to_date">To date</string>
+    <string name="filter_apply">Apply</string>
+
+    <!-- Create post -->
+    <string name="create_title">Create new post</string>
+    <string name="create_intent_label">I want to…</string>
+    <string name="create_type_lost">Report lost item (LOST)</string>
+    <string name="create_type_found">Report found item (FOUND)</string>
+    <string name="hint_title">Title *</string>
+    <string name="hint_category">Category</string>
+    <string name="hint_description">Description</string>
+    <string name="hint_location">Location</string>
+    <string name="hint_color">Color</string>
+    <string name="hint_brand">Brand</string>
+    <string name="hint_distinctive_marks">Distinctive marks</string>
+    <string name="hint_lost_found_date">Lost/found date</string>
+    <string name="create_images_label">Images (up to 5)</string>
+    <string name="create_select_images">Select images</string>
+    <string name="create_image_count">Selected: %1$d/5</string>
+    <string name="create_submit">Post</string>
+    <string name="create_submitting">Processing…</string>
+    <string name="create_error_title_required">Title is required</string>
+    <string name="create_error_select_type">Please select a post type</string>
+    <string name="create_upload_failed">Image upload failed</string>
+    <string name="create_success">Your post has been submitted and is pending review</string>
+    <string name="create_error_generic">Something went wrong while submitting</string>
+
+    <!-- Post detail -->
+    <string name="detail_title">Post details</string>
+    <string name="detail_description_header">Description</string>
+    <string name="detail_location_header">Location lost/found</string>
+    <string name="detail_author_role">Posted by</string>
+    <string name="detail_attributes_header">Identifying details</string>
+    <string name="attr_color">Color</string>
+    <string name="attr_brand">Brand</string>
+    <string name="attr_marks">Distinctive marks</string>
+    <string name="attr_date">Lost/found date</string>
+    <string name="detail_claim_button">Request / Contact</string>
+    <string name="detail_no_title">(No title)</string>
+    <string name="detail_no_description">No description.</string>
+    <string name="detail_address_unknown">Address not specified</string>
+    <string name="detail_author_anonymous">Anonymous user</string>
+    <string name="detail_author_user_fmt">User_%1$s</string>
+    <string name="detail_posted_at">Posted: %1$s</string>
+    <string name="detail_load_error">Couldn\'t load details. Code: %1$d</string>
+    <string name="detail_network_error">Network error: %1$s</string>
+    <string name="detail_no_phone">The poster didn\'t leave a phone number, or this post is anonymous.</string>
+    <string name="detail_claim_phase2">Open the claim request screen (Phase 2)</string>
+    <string name="detail_no_post_id">Post id not found</string>
+
+    <!-- My posts -->
+    <string name="myposts_title">My posts</string>
+    <string name="tab_all">All</string>
+    <string name="tab_active">Active</string>
+    <string name="tab_pending">Pending</string>
+    <string name="tab_closed">Closed</string>
+    <string name="myposts_empty_all">You don\'t have any posts yet.</string>
+    <string name="myposts_empty_group">No posts in this group.</string>
+    <string name="myposts_need_login">Please sign in again to view your posts.</string>
+    <string name="myposts_load_error">Couldn\'t load posts (code %1$d).</string>
+    <string name="myposts_connect_error">Connection error. Please try again.</string>
 </resources>

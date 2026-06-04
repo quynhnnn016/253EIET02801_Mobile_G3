@@ -2,6 +2,7 @@ package com.group3.lostnfoundapplication.network;
 
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
+import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.UploadResponse;
@@ -36,8 +37,11 @@ public interface ApiService {
     // ── Posts ─────────────────────────────────────────────────────────────────
 
     /**
-     * Get a list of all posts, supporting pagination parameters.
-     * Endpoint: GET /items?page=1&limit=10
+     * Get all posts. NOTE: the backend (NestJS @Controller("items")) returns the
+     * full APPROVED result set in a single JSON array — there is NO server-side
+     * pagination, so page/limit are sent only for forward-compatibility and are
+     * currently ignored by the server.
+     * Endpoint: GET /items
      */
     @GET("items")
     Call<List<Post>> getPosts(
@@ -47,7 +51,8 @@ public interface ApiService {
 
     /**
      * Get a list of filtered posts using generic query filter parameters.
-     * Endpoint: GET /items?type=lost&category=electronics
+     * Supported keys: type (LOST|FOUND), category, location, status, q.
+     * Endpoint: GET /items?type=LOST&category=electronics
      */
     @GET("items")
     Call<List<Post>> getFilteredPosts(
@@ -56,7 +61,8 @@ public interface ApiService {
 
     /**
      * Search posts with keyword and active filters.
-     * Endpoint: GET /items?q=wallet&type=lost
+     * The keyword filter uses the "q" query param on the backend.
+     * Endpoint: GET /items?q=wallet&type=LOST
      */
     @GET("items")
     Call<List<Post>> searchPosts(
@@ -88,7 +94,7 @@ public interface ApiService {
     @PATCH("items/{id}")
     Call<Post> updatePost(
             @Path("id") String id,
-            @Body Post post
+            @Body Map<String, Object> updates
     );
 
     /**

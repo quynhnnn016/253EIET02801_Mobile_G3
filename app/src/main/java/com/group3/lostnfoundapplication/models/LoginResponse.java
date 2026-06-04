@@ -7,7 +7,6 @@ public class LoginResponse {
     @SerializedName("message")
     private String message;
 
-    // Backend trả về "accessToken" (camelCase)
     @SerializedName(value = "accessToken", alternate = {"access_token"})
     private String accessToken;
 
@@ -15,6 +14,10 @@ public class LoginResponse {
     private User user;
 
     public String getMessage() { return message; }
+
     public String getAccessToken() { return accessToken; }
+    public void setAccessToken(String accessToken) { this.accessToken = accessToken; }
+
     public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

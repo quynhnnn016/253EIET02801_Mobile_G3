@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lost &amp; Found</string>
+
+    <!-- Common -->
+    <string name="action_back">Quay lại</string>
+    <string name="label_or">hoặc</string>
+
+    <!-- Login screen -->
+    <string name="login_tagline">Kết nối lại mọi người với những điều quan trọng.</string>
+    <string name="login_welcome">Chào mừng trở lại</string>
+    <string name="login_subtitle">Đăng nhập để tiếp tục</string>
+    <string name="hint_email">Địa chỉ email</string>
+    <string name="hint_password">Mật khẩu</string>
+    <string name="btn_login">Đăng nhập</string>
+    <string name="btn_google">Tiếp tục với Google</string>
+    <string name="forgot_password">Quên mật khẩu?</string>
+    <string name="no_account">Chưa có tài khoản?</string>
+    <string name="btn_register">Đăng ký</string>
+    <string name="login_processing"></string>
+    <string name="login_google_soon">Đăng nhập Google — sắp ra mắt!</string>
+    <string name="login_reset_soon">Đặt lại mật khẩu — sắp ra mắt!</string>
+    <string name="login_register_soon">Đăng ký — sắp ra mắt!</string>
+
+    <!-- Validation messages -->
+    <string name="error_email_empty">Vui lòng nhập email của bạn</string>
+    <string name="error_email_invalid">Nhập địa chỉ email hợp lệ</string>
+    <string name="error_password_empty">Vui lòng nhập mật khẩu</string>
+    <string name="error_password_short">Mật khẩu phải có ít nhất 6 ký tự</string>
+    <string name="error_login_failed">Đăng nhập thất bại. Vui lòng thử lại.</string>
+
+    <!-- Main feed -->
+    <string name="main_subtitle">Khám phá và tìm kiếm tin đăng quanh bạn</string>
+    <string name="cd_search">Tìm kiếm</string>
+    <string name="cd_my_posts">Bài đăng của tôi</string>
+    <string name="feed_empty">Chưa có bài đăng nào</string>
+    <string name="feed_load_more_failed">Không thể tải thêm dữ liệu. Vui lòng thử lại.</string>
+    <string name="feed_connect_failed">Không thể kết nối đến máy chủ.</string>
+    <string name="feed_server_error">Máy chủ trả về lỗi: %1$d</string>
+    <string name="feed_demo_mode">%1$s Đang chạy ở chế độ Demo.</string>
+
+    <!-- Post card / shared post rendering -->
+    <string name="badge_lost">ĐỒ MẤT</string>
+    <string name="badge_found">NHẶT ĐƯỢC</string>
+    <string name="card_category">Danh mục: %1$s</string>
+
+    <!-- Categories -->
+    <string name="cat_electronics">Thiết bị điện tử</string>
+    <string name="cat_clothing">Quần áo &amp; Phụ kiện</string>
+    <string name="cat_documents">Giấy tờ tùy thân</string>
+    <string name="cat_keys">Chìa khóa</string>
+    <string name="cat_pets">Thú cưng</string>
+    <string name="cat_wallets">Ví &amp; Bóp tiền</string>
+    <string name="cat_other">Khác</string>
+
+    <!-- Status badges -->
+    <string name="status_approved">Đang mở</string>
+    <string name="status_needs_update">Cần cập nhật</string>
+    <string name="status_pending">Chờ duyệt</string>
+    <string name="status_returned">Đã trả</string>
+    <string name="status_rejected">Bị từ chối</string>
+    <string name="status_archived">Đã đóng</string>
+
+    <!-- Relative time -->
+    <string name="time_just_now">Vừa xong</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="other">%d phút trước</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="other">%d giờ trước</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="other">%d ngày trước</item>
+    </plurals>
+
+    <!-- Search -->
+    <string name="search_hint">Tìm kiếm sản phẩm, bài đăng…</string>
+    <string name="search_no_results">Không tìm thấy kết quả</string>
+    <string name="search_load_error">Lỗi khi tải kết quả</string>
+    <string name="search_connect_error">Lỗi kết nối</string>
+
+    <!-- Filter bottom sheet -->
+    <string name="filter_title">Bộ lọc tìm kiếm</string>
+    <string name="filter_post_type">Loại tin</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="filter_category">Danh mục</string>
+    <string name="filter_select_category">Chọn danh mục</string>
+    <string name="filter_date_range">Khoảng thời gian</string>
+    <string name="filter_from_date">Từ ngày</string>
+    <string name="filter_to_date">Đến ngày</string>
+    <string name="filter_apply">Áp dụng</string>
+
+    <!-- Create post -->
+    <string name="create_title">Tạo bài đăng mới</string>
+    <string name="create_intent_label">Bạn muốn…</string>
+    <string name="create_type_lost">Tìm đồ lạc (LOST)</string>
+    <string name="create_type_found">Nhặt được đồ (FOUND)</string>
+    <string name="hint_title">Tiêu đề *</string>
+    <string name="hint_category">Danh mục</string>
+    <string name="hint_description">Mô tả chi tiết</string>
+    <string name="hint_location">Địa điểm</string>
+    <string name="hint_color">Màu sắc</string>
+    <string name="hint_brand">Thương hiệu</string>
+    <string name="hint_distinctive_marks">Dấu hiệu nhận dạng</string>
+    <string name="hint_lost_found_date">Ngày thất lạc/nhặt được</string>
+    <string name="create_images_label">Hình ảnh (tối đa 5 ảnh)</string>
+    <string name="create_select_images">Chọn ảnh</string>
+    <string name="create_image_count">Đã chọn: %1$d/5</string>
+    <string name="create_submit">Đăng bài</string>
+    <string name="create_submitting">Đang xử lý…</string>
+    <string name="create_error_title_required">Tiêu đề bắt buộc</string>
+    <string name="create_error_select_type">Vui lòng chọn loại tin</string>
+    <string name="create_upload_failed">Tải ảnh lên thất bại</string>
+    <string name="create_success">Bài đăng đã được gửi, đang chờ duyệt</string>
+    <string name="create_error_generic">Có lỗi xảy ra khi gửi bài</string>
+
+    <!-- Post detail -->
+    <string name="detail_title">Chi tiết tin đăng</string>
+    <string name="detail_description_header">Mô tả chi tiết</string>
+    <string name="detail_location_header">Địa điểm thất lạc/nhặt được</string>
+    <string name="detail_author_role">Người đăng tin</string>
+    <string name="detail_attributes_header">Đặc điểm nhận dạng</string>
+    <string name="attr_color">Màu sắc</string>
+    <string name="attr_brand">Thương hiệu</string>
+    <string name="attr_marks">Dấu hiệu riêng</string>
+    <string name="attr_date">Ngày thất lạc/nhặt</string>
+    <string name="detail_claim_button">Yêu cầu nhận lại / Liên hệ</string>
+    <string name="detail_no_title">(Không có tiêu đề)</string>
+    <string name="detail_no_description">Không có mô tả.</string>
+    <string name="detail_address_unknown">Địa chỉ không xác định</string>
+    <string name="detail_author_anonymous">Người dùng ẩn danh</string>
+    <string name="detail_author_user_fmt">User_%1$s</string>
+    <string name="detail_posted_at">Đăng lúc: %1$s</string>
+    <string name="detail_load_error">Không thể tải chi tiết. Mã: %1$d</string>
+    <string name="detail_network_error">Lỗi kết nối mạng: %1$s</string>
+    <string name="detail_no_phone">Người đăng không để lại số điện thoại hoặc tin ẩn danh.</string>
+    <string name="detail_claim_phase2">Mở màn hình tạo yêu cầu nhận lại (Phase 2)</string>
+    <string name="detail_no_post_id">Không tìm thấy ID bài đăng</string>
+
+    <!-- My posts -->
+    <string name="myposts_title">Bài đăng của tôi</string>
+    <string name="tab_all">Tất cả</string>
+    <string name="tab_active">Đang hoạt động</string>
+    <string name="tab_pending">Chờ duyệt</string>
+    <string name="tab_closed">Đã đóng</string>
+    <string name="myposts_empty_all">Bạn chưa có bài đăng nào.</string>
+    <string name="myposts_empty_group">Không có bài đăng nào trong nhóm này.</string>
+    <string name="myposts_need_login">Bạn cần đăng nhập lại để xem bài đăng của mình.</string>
+    <string name="myposts_load_error">Không thể tải bài đăng (mã %1$d).</string>
+    <string name="myposts_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+</resources>

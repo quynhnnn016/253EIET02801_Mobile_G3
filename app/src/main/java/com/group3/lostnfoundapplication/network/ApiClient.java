@@ -5,13 +5,18 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.group3.lostnfoundapplication.BuildConfig;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
+import okio.Buffer;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -133,7 +138,8 @@ public class ApiClient {
     }
 
     /**
-     * Custom interceptor to log requests and response codes in Android Logcat.
+     * Custom interceptor to log requests (including body) and responses (including body).
+     * Useful for debugging API errors like MongoDB validation failures.
      */
     private static class LoggingInterceptor implements Interceptor {
         @NonNull
@@ -142,23 +148,49 @@ public class ApiClient {
             Request request = chain.request();
             long startTime = System.nanoTime();
 
-            Log.d(TAG, String.format("--> Sending request: %s %s", request.method(), request.url()));
+            // Log request method + URL
+            Log.d(TAG, String.format("--> %s %s", request.method(), request.url()));
+
+            // Log request headers
             if (request.headers().size() > 0) {
-                Log.d(TAG, "Headers: " + request.headers().toString().trim());
+                Log.d(TAG, "Request Headers: " + request.headers().toString().trim());
+            }
+
+            // Log request body (JSON payload)
+            RequestBody requestBody = request.body();
+            if (requestBody != null) {
+                try {
+                    Buffer buffer = new Buffer();
+                    requestBody.writeTo(buffer);
+                    Log.d(TAG, "Request Body: " + buffer.readUtf8());
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not log request body: " + e.getMessage());
+                }
             }
 
             Response response;
             try {
                 response = chain.proceed(request);
             } catch (IOException e) {
-                Log.e(TAG, String.format("<-- HTTP FAILED for %s %s: %s", request.method(), request.url(), e.getMessage()));
+                Log.e(TAG, String.format("<-- HTTP FAILED: %s", e.getMessage()));
                 throw e;
             }
 
             long endTime = System.nanoTime();
             double durationMs = (endTime - startTime) / 1e6d;
 
-            Log.d(TAG, String.format("<-- Received response (%d) for %s in %.1fms", response.code(), response.request().url(), durationMs));
+            // Log response code + time
+            Log.d(TAG, String.format("<-- %d %s (%.1fms)", response.code(), response.request().url(), durationMs));
+
+            // Log response body (error details from server) — peek so Retrofit can still read it
+            ResponseBody responseBody = response.peekBody(Long.MAX_VALUE);
+            if (responseBody != null) {
+                String bodyString = responseBody.string();
+                if (!bodyString.isEmpty()) {
+                    Log.d(TAG, "Response Body: " + bodyString);
+                }
+            }
+
             return response;
         }
     }

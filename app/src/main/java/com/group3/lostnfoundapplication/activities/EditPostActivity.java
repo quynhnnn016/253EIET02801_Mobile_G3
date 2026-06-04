@@ -1,0 +1,356 @@
+package com.group3.lostnfoundapplication.activities;
+
+import android.app.DatePickerDialog;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.bumptech.glide.Glide;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.models.Post;
+import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SessionManager;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class EditPostActivity extends AppCompatActivity {
+
+    private static final String TAG = "EDIT_POST";
+    public static final String EXTRA_POST_ID = "com.group3.lostnfoundapplication.EXTRA_POST_ID";
+
+    private String postId;
+    private Post currentPost;
+
+    private RadioGroup rgPostType;
+    private RadioButton rbLost, rbFound;
+    private TextInputEditText etTitle, etDescription, etLocation, etColor, etBrand, etDistinctiveMarks, etDate;
+    private AutoCompleteTextView actvCategory;
+    private MaterialButton btnSelectImages, btnSubmit;
+    private LinearLayout llImageContainer;
+    private TextView tvImageCount, tvRejectReason;
+
+    private final List<Uri> selectedImageUris = new ArrayList<>();
+    private final List<String> uploadedImageUrls = new ArrayList<>();
+    private List<String> existingImageUrls = new ArrayList<>();
+
+    private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleMedia;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_create_post); // Reuse CreatePost layout
+
+        postId = getIntent().getStringExtra(EXTRA_POST_ID);
+        if (postId == null || postId.isEmpty()) {
+            Toast.makeText(this, "Không tìm thấy bài đăng", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        initViews();
+        setupPickers();
+        setupImagePicker();
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnSubmit.setOnClickListener(v -> validateAndSubmit());
+
+        try {
+            // Update title to "Chỉnh sửa bài đăng" programmatically since it has no ID
+            View backBtn = findViewById(R.id.btnBack);
+            if (backBtn != null && backBtn.getParent() instanceof LinearLayout) {
+                LinearLayout parent = (LinearLayout) backBtn.getParent();
+                if (parent.getChildCount() > 1 && parent.getChildAt(1) instanceof TextView) {
+                    ((TextView) parent.getChildAt(1)).setText("Chỉnh sửa bài đăng");
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Could not change title text", e);
+        }
+
+        loadPostData();
+    }
+
+    private void initViews() {
+        tvRejectReason = findViewById(R.id.tvRejectReason);
+        rgPostType = findViewById(R.id.rgPostType);
+        rbLost = findViewById(R.id.rbLost);
+        rbFound = findViewById(R.id.rbFound);
+        etTitle = findViewById(R.id.etTitle);
+        actvCategory = findViewById(R.id.actvCategory);
+        etDescription = findViewById(R.id.etDescription);
+        etLocation = findViewById(R.id.etLocation);
+        etColor = findViewById(R.id.etColor);
+        etBrand = findViewById(R.id.etBrand);
+        etDistinctiveMarks = findViewById(R.id.etDistinctiveMarks);
+        etDate = findViewById(R.id.etDate);
+        btnSelectImages = findViewById(R.id.btnSelectImages);
+        btnSubmit = findViewById(R.id.btnSubmit);
+        btnSubmit.setText("Cập nhật bài đăng");
+        llImageContainer = findViewById(R.id.llImageContainer);
+        tvImageCount = findViewById(R.id.tvImageCount);
+
+        // Setup Categories
+        String[] categories = {"electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, categories);
+        actvCategory.setAdapter(adapter);
+    }
+
+    private void loadPostData() {
+        btnSubmit.setEnabled(false); // disable until loaded
+        ApiClient.getService().getPostById(postId).enqueue(new Callback<Post>() {
+            @Override
+            public void onResponse(Call<Post> call, Response<Post> response) {
+                btnSubmit.setEnabled(true);
+                if (response.isSuccessful() && response.body() != null) {
+                    currentPost = response.body();
+                    verifyStatusAndPopulate();
+                } else {
+                    Toast.makeText(EditPostActivity.this, "Lỗi khi tải bài đăng", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Post> call, Throwable t) {
+                btnSubmit.setEnabled(true);
+                Toast.makeText(EditPostActivity.this, "Lỗi mạng", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+    }
+
+    private void verifyStatusAndPopulate() {
+        String status = currentPost.getStatus() != null ? currentPost.getStatus() : "";
+        if (!"NEEDS_UPDATE".equals(status) && !"PENDING_SYSTEM".equals(status) && !"APPROVED".equals(status)) {
+            Toast.makeText(this, "Bài đăng này không thể chỉnh sửa", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        if ("NEEDS_UPDATE".equals(status) && currentPost.getRejectReason() != null && !currentPost.getRejectReason().isEmpty()) {
+            tvRejectReason.setVisibility(View.VISIBLE);
+            tvRejectReason.setText("Lý do từ chối: " + currentPost.getRejectReason());
+        }
+
+        // Pre-fill data
+        etTitle.setText(currentPost.getTitle());
+        etDescription.setText(currentPost.getDescription());
+        actvCategory.setText(currentPost.getCategory(), false);
+        etLocation.setText(currentPost.getLocationAddress());
+        etColor.setText(currentPost.getColor());
+        etBrand.setText(currentPost.getBrand());
+        etDistinctiveMarks.setText(currentPost.getDistinctiveMarks());
+        
+        String formattedDate = currentPost.getLostFoundDate();
+        if (formattedDate != null && formattedDate.contains("T")) {
+            formattedDate = formattedDate.split("T")[0];
+        }
+        etDate.setText(formattedDate);
+
+        if ("LOST".equalsIgnoreCase(currentPost.getType())) {
+            rbLost.setChecked(true);
+        } else if ("FOUND".equalsIgnoreCase(currentPost.getType())) {
+            rbFound.setChecked(true);
+        }
+
+        // Images
+        if (currentPost.getImageUrls() != null) {
+            existingImageUrls.addAll(currentPost.getImageUrls());
+            updateImageUIWithExisting();
+        }
+    }
+
+    private void updateImageUIWithExisting() {
+        llImageContainer.removeAllViews();
+        for (String url : existingImageUrls) {
+            ImageView imageView = new ImageView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(250, 250);
+            lp.setMargins(0, 0, 16, 0);
+            imageView.setLayoutParams(lp);
+            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            Glide.with(this).load(url).into(imageView);
+            llImageContainer.addView(imageView);
+        }
+        tvImageCount.setText("Ảnh hiện tại: " + existingImageUrls.size());
+    }
+
+    private void setupPickers() {
+        etDate.setOnClickListener(v -> {
+            Calendar c = Calendar.getInstance();
+            DatePickerDialog datePicker = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+                String date = String.format("%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                etDate.setText(date);
+            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+            
+            datePicker.getDatePicker().setMaxDate(System.currentTimeMillis());
+            datePicker.show();
+        });
+    }
+
+    private void setupImagePicker() {
+        pickMultipleMedia = registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(5), uris -> {
+            if (!uris.isEmpty()) {
+                selectedImageUris.clear();
+                selectedImageUris.addAll(uris);
+                existingImageUrls.clear(); // If they pick new images, we clear existing
+                updateImageUI();
+            }
+        });
+
+        btnSelectImages.setOnClickListener(v -> pickMultipleMedia.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build()));
+    }
+
+    private void updateImageUI() {
+        llImageContainer.removeAllViews();
+        for (Uri uri : selectedImageUris) {
+            ImageView imageView = new ImageView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(250, 250);
+            lp.setMargins(0, 0, 16, 0);
+            imageView.setLayoutParams(lp);
+            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            imageView.setImageURI(uri);
+            llImageContainer.addView(imageView);
+        }
+        tvImageCount.setText(getString(R.string.create_image_count, selectedImageUris.size()));
+    }
+
+    private void validateAndSubmit() {
+        String title = etTitle.getText().toString().trim();
+        int selectedTypeId = rgPostType.getCheckedRadioButtonId();
+
+        if (title.isEmpty()) {
+            etTitle.setError(getString(R.string.create_error_title_required));
+            return;
+        }
+
+        if (selectedTypeId == -1) {
+            Toast.makeText(this, R.string.create_error_select_type, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String authToken = SessionManager.getAuthToken(this);
+        if (authToken == null || authToken.isEmpty()) {
+            Toast.makeText(this, "Bạn chưa đăng nhập. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        btnSubmit.setEnabled(false);
+        btnSubmit.setText("Đang cập nhật...");
+
+        if (selectedImageUris.isEmpty() && !existingImageUrls.isEmpty()) {
+            // Keep existing images
+            uploadedImageUrls.clear();
+            uploadedImageUrls.addAll(existingImageUrls);
+            submitPost();
+        } else if (!selectedImageUris.isEmpty()) {
+            // Upload new images
+            uploadImagesToFirebase();
+        } else {
+            // No images at all (is that allowed? CreatePost allows it if empty)
+            uploadedImageUrls.clear();
+            submitPost();
+        }
+    }
+
+    private void uploadImagesToFirebase() {
+        uploadedImageUrls.clear();
+        FirebaseStorage storage = FirebaseStorage.getInstance();
+        StorageReference storageRef = storage.getReference().child("post_images");
+
+        for (Uri uri : selectedImageUris) {
+            String fileName = UUID.randomUUID().toString();
+            StorageReference fileRef = storageRef.child(fileName);
+
+            fileRef.putFile(uri).addOnSuccessListener(taskSnapshot -> {
+                fileRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
+                    uploadedImageUrls.add(downloadUri.toString());
+                    if (uploadedImageUrls.size() == selectedImageUris.size()) {
+                        submitPost();
+                    }
+                });
+            }).addOnFailureListener(e -> {
+                Log.e(TAG, "Upload failed", e);
+                btnSubmit.setEnabled(true);
+                btnSubmit.setText("Cập nhật bài đăng");
+                Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    private void submitPost() {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("title", etTitle.getText().toString().trim());
+        updates.put("description", etDescription.getText().toString().trim());
+        updates.put("category", actvCategory.getText().toString().trim());
+        
+        // Backend UpdatePostDto expects a flat location_text string, NOT a GeoJSON object
+        updates.put("location_text", etLocation.getText().toString().trim());
+
+        // Backend UpdatePostDto expects flat metadata fields
+        updates.put("color", etColor.getText().toString().trim());
+        updates.put("brand", etBrand.getText().toString().trim());
+        updates.put("distinctive_marks", etDistinctiveMarks.getText().toString().trim());
+        updates.put("lost_found_date", etDate.getText().toString().trim());
+        
+        updates.put("images", uploadedImageUrls);
+
+        RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
+        String type = rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND";
+        updates.put("type", type);
+
+        ApiClient.getService().updatePost(postId, updates).enqueue(new Callback<Post>() {
+            @Override
+            public void onResponse(Call<Post> call, Response<Post> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(EditPostActivity.this, "Cập nhật thành công!", Toast.LENGTH_LONG).show();
+                    finish(); // Navigate back to Detail
+                } else {
+                    handleError();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Post> call, Throwable t) {
+                handleError();
+            }
+        });
+    }
+
+    private void handleError() {
+        btnSubmit.setEnabled(true);
+        btnSubmit.setText("Cập nhật bài đăng");
+        Toast.makeText(this, "Có lỗi xảy ra, vui lòng thử lại.", Toast.LENGTH_SHORT).show();
+    }
+}

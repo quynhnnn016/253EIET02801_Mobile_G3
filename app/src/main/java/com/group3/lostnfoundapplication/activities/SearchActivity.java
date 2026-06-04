@@ -131,14 +131,14 @@ public class SearchActivity extends AppCompatActivity implements FilterBottomShe
                         llEmptyState.setVisibility(View.VISIBLE);
                     }
                 } else {
-                    Toast.makeText(SearchActivity.this, "Lỗi khi tải kết quả", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(SearchActivity.this, R.string.search_load_error, Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<List<Post>> call, Throwable t) {
                 progressBar.setVisibility(View.GONE);
-                Toast.makeText(SearchActivity.this, "Lỗi kết nối", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SearchActivity.this, R.string.search_connect_error, Toast.LENGTH_SHORT).show();
             }
         });
     }

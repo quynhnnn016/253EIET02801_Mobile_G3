@@ -26,23 +26,37 @@
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_revert"
                 app:tint="#1976D2"
-                android:contentDescription="Quay lại"
+                android:contentDescription="@string/action_back"
                 android:layout_marginEnd="8dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tạo bài đăng mới"
+                android:text="@string/create_title"
                 android:textColor="#1976D2"
                 android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Reject Reason Banner -->
+        <TextView
+            android:id="@+id/tvRejectReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFEBEE"
+            android:textColor="#D32F2F"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="Lý do từ chối: Hình ảnh không rõ nét." />
+
         <!-- Post Type -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Bạn muốn..."
+            android:text="@string/create_intent_label"
             android:textStyle="bold"
             android:layout_marginBottom="8dp"/>
 
@@ -58,14 +72,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Tìm đồ lạc (LOST)" />
+                android:text="@string/create_type_lost" />
 
             <RadioButton
                 android:id="@+id/rbFound"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Nhặt được đồ (FOUND)" />
+                android:text="@string/create_type_found" />
         </RadioGroup>
 
         <!-- Title -->
@@ -74,7 +88,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Tiêu đề *"
+            android:hint="@string/hint_title"
             android:layout_marginBottom="12dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etTitle"
@@ -88,7 +102,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Danh mục"
+            android:hint="@string/hint_category"
             android:layout_marginBottom="12dp">
             <AutoCompleteTextView
                 android:id="@+id/actvCategory"
@@ -102,7 +116,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Mô tả chi tiết"
+            android:hint="@string/hint_description"
             android:layout_marginBottom="12dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etDescription"
@@ -117,7 +131,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Địa điểm"
+            android:hint="@string/hint_location"
             android:layout_marginBottom="12dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etLocation"
@@ -138,7 +152,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Màu sắc"
+                android:hint="@string/hint_color"
                 android:layout_marginEnd="4dp">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etColor"
@@ -151,7 +165,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Thương hiệu"
+                android:hint="@string/hint_brand"
                 android:layout_marginStart="4dp">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etBrand"
@@ -164,7 +178,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Dấu hiệu nhận dạng"
+            android:hint="@string/hint_distinctive_marks"
             android:layout_marginBottom="12dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etDistinctiveMarks"
@@ -178,7 +192,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Ngày thất lạc/nhặt được"
+            android:hint="@string/hint_lost_found_date"
             android:layout_marginBottom="16dp">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etDate"
@@ -192,7 +206,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hình ảnh (Tối đa 5 ảnh)"
+            android:text="@string/create_images_label"
             android:textStyle="bold"
             android:layout_marginBottom="8dp"/>
 
@@ -207,7 +221,7 @@
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chọn ảnh"
+                android:text="@string/create_select_images"
                 app:icon="@android:drawable/ic_menu_gallery"/>
 
             <TextView
@@ -216,7 +230,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="12dp"
-                android:text="Đã chọn: 0/5" />
+                tools:text="Selected: 0/5" />
         </LinearLayout>
 
         <HorizontalScrollView
@@ -234,7 +248,7 @@
             android:id="@+id/btnSubmit"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Đăng bài"
+            android:text="@string/create_submit"
             app:cornerRadius="8dp" />
 
     </LinearLayout>

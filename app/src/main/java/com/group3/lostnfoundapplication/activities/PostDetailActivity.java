@@ -21,10 +21,8 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.viewpager2.widget.ViewPager2;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.CenterCrop;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
@@ -33,6 +31,8 @@ import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.PostUiHelper;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.io.InputStream;
 
@@ -94,11 +94,18 @@ public class PostDetailActivity extends AppCompatActivity {
         bindViews();
 
         currentPostId = getIntent().getStringExtra(EXTRA_POST_ID);
-        if (currentPostId != null && !currentPostId.isEmpty()) {
-            loadPostDetails(currentPostId);
-        } else {
+        if (currentPostId == null || currentPostId.isEmpty()) {
             Toast.makeText(this, "Không tìm thấy ID bài đăng", Toast.LENGTH_SHORT).show();
             finish();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String postId = getIntent().getStringExtra(EXTRA_POST_ID);
+        if (postId != null && !postId.isEmpty()) {
+            loadPostDetails(postId);
         }
     }
 
@@ -176,7 +183,7 @@ public class PostDetailActivity extends AppCompatActivity {
         if (post.getLocation() != null && post.getLocation().getAddress() != null) {
             tvDetailAddress.setText(post.getLocation().getAddress());
         } else {
-            tvDetailAddress.setText("Địa chỉ không xác định");
+            tvDetailAddress.setText(R.string.detail_address_unknown);
         }
 
         if (post.getAuthor() != null) {
@@ -185,7 +192,7 @@ public class PostDetailActivity extends AppCompatActivity {
         } else if (post.getAuthorId() != null && post.getAuthorId().length() > 5) {
             tvDetailAuthorName.setText("User_" + post.getAuthorId().substring(0, 5));
         } else {
-            tvDetailAuthorName.setText("Người dùng ẩn danh");
+            tvDetailAuthorName.setText(R.string.detail_author_anonymous);
         }
 
         String author = post.getAuthor() != null ? post.getAuthor().getDisplayName() : "—";
@@ -472,9 +479,7 @@ public class PostDetailActivity extends AppCompatActivity {
             if (mins  < 60) return mins + " phút trước";
             if (hours < 24) return hours + " giờ trước";
             if (days  < 7)  return days + " ngày trước";
-            return DateTimeFormatter.ofPattern("dd/MM/yyyy")
-                    .withZone(ZoneId.systemDefault())
-                    .format(instant);
+            return formatDisplayDate(isoString);
         } catch (Exception e) {
             try { return isoString.split("T")[0]; } catch (Exception ex) { return "vài ngày trước"; }
         }

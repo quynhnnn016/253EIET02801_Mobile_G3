@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".MyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -44,6 +45,12 @@
             android:exported="false"
             android:label="Tạo bài đăng" />
 
+        <!-- Edit Post Screen -->
+        <activity
+            android:name=".activities.EditPostActivity"
+            android:exported="false"
+            android:label="Chỉnh sửa bài đăng" />
+
         <!-- Search Screen -->
         <activity
             android:name=".activities.SearchActivity"
@@ -56,6 +63,12 @@
             android:exported="false"
             android:label="Gửi yêu cầu nhận lại"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- My Posts (post history) Screen -->
+        <activity
+            android:name=".activities.MyPostsActivity"
+            android:exported="false"
+            android:label="Bài đăng của tôi" />
 
     </application>
 

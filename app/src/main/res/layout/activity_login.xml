@@ -86,7 +86,7 @@
                     android:layout_marginTop="6dp"
                     android:fontFamily="sans-serif-light"
                     android:gravity="center"
-                    android:text="Reconnecting people with what matters."
+                    android:text="@string/login_tagline"
                     android:textColor="#B0C4FF"
                     android:textSize="13sp" />
 
@@ -224,7 +224,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="12dp"
-                    android:text="or"
+                    android:text="@string/label_or"
                     android:textColor="@color/text_hint"
                     android:textSize="13sp" />
 

@@ -21,7 +21,7 @@ import com.group3.lostnfoundapplication.MainActivity;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
-import com.group3.lostnfoundapplication.network.SessionManager;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -50,8 +50,8 @@ public class LoginActivity extends AppCompatActivity {
 
         ApiClient.init(this);
 
-        // Skip login if already have a valid token
-        if (SessionManager.getInstance(this).isLoggedIn()) {
+        String token = SessionManager.getAuthToken(this);
+        if (token != null && !token.isEmpty()) {
             navigateToMain();
             return;
         }
@@ -133,9 +133,8 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(LoginActivity.this, "Server không trả về token", Toast.LENGTH_LONG).show();
                         return;
                     }
-                    SessionManager sm = SessionManager.getInstance(LoginActivity.this);
-                    sm.saveToken(token);
-                    if (lr.getUser() != null) sm.saveUserId(lr.getUser().getUid());
+                    SessionManager.setAuthToken(LoginActivity.this, token);
+                    if (lr.getUser() != null) SessionManager.setUserId(LoginActivity.this, lr.getUser().getUid());
                     navigateToMain();
                 } else {
                     String msg = response.code() == 401
@@ -187,3 +186,4 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 }
+

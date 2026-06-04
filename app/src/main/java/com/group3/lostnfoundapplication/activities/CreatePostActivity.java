@@ -22,9 +22,12 @@ import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.network.ApiResponse;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 
 import retrofit2.Call;
@@ -52,6 +55,7 @@ public class CreatePostActivity extends AppCompatActivity {
         initViews();
         setupPickers();
         setupImagePicker();
+        updateImageUI(); // initialize the "Selected: 0/5" counter
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         btnSubmit.setOnClickListener(v -> validateAndSubmit());
@@ -116,7 +120,7 @@ public class CreatePostActivity extends AppCompatActivity {
             iv.setImageURI(uri);
             llImageContainer.addView(iv);
         }
-        tvImageCount.setText("Đã chọn: " + selectedImageUris.size() + "/5");
+        tvImageCount.setText(getString(R.string.create_image_count, selectedImageUris.size()));
     }
 
     private void validateAndSubmit() {
@@ -124,11 +128,17 @@ public class CreatePostActivity extends AppCompatActivity {
         int selectedTypeId = rgPostType.getCheckedRadioButtonId();
 
         if (title.isEmpty()) {
-            etTitle.setError("Tiêu đề bắt buộc");
+            etTitle.setError(getString(R.string.create_error_title_required));
             return;
         }
         if (selectedTypeId == -1) {
-            Toast.makeText(this, "Vui lòng chọn loại tin", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.create_error_select_type, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String authToken = SessionManager.getAuthToken(this);
+        if (authToken == null || authToken.isEmpty()) {
+            Toast.makeText(this, "Bạn chưa đăng nhập. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -174,7 +184,7 @@ public class CreatePostActivity extends AppCompatActivity {
 
     private void handleError() {
         btnSubmit.setEnabled(true);
-        btnSubmit.setText("Đăng bài");
-        Toast.makeText(this, "Có lỗi xảy ra khi gửi bài", Toast.LENGTH_SHORT).show();
+        btnSubmit.setText(R.string.create_submit);
+        Toast.makeText(this, R.string.create_error_generic, Toast.LENGTH_SHORT).show();
     }
 }
