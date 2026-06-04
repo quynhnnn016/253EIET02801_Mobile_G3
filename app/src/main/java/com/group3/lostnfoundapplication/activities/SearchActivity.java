@@ -113,7 +113,7 @@ public class SearchActivity extends AppCompatActivity implements FilterBottomShe
         
         Map<String, String> params = new HashMap<>(currentFilters);
         if (!keyword.isEmpty()) {
-            params.put("keyword", keyword);
+            params.put("q", keyword);
         }
 
         progressBar.setVisibility(View.VISIBLE);

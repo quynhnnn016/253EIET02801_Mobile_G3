@@ -18,7 +18,9 @@ import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.User;
+import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.network.SessionManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +49,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        ApiClient.init(this);
+
+        // Guard: nếu không có token thì đá về Login
+        if (!SessionManager.getInstance(this).isLoggedIn()) {
+            Log.e(TAG, "No token found — redirecting to Login.");
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
+        Log.d(TAG, "Token exists — proceeding to load feed.");
 
         // Bind Views
         rvFeed        = findViewById(R.id.rvFeed);

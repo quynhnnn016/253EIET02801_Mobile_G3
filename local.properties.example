@@ -1,0 +1,13 @@
+# ==============================================================================
+# huong_dan_cau_hinh_ip_local_khong_gay_conflict.txt
+# ==============================================================================
+# Hướng dẫn cấu hình IP máy tính cá nhân cho các thành viên trong nhóm.
+# Copy dòng cấu hình bên dưới dán vào cuối file 'local.properties' của bạn.
+# ==============================================================================
+
+# Nhập IP máy tính của bạn (chạy lệnh 'ipconfig' trên CMD để xem IPv4 Wi-Fi).
+# Cấu hình này chỉ cần khi bạn chạy ứng dụng trên ĐIỆN THOẠI THẬT.
+# Nếu bạn chỉ chạy trên MÁY ẢO (Android Emulator), bạn có thể để trống, ứng dụng
+# sẽ tự động kết nối thông qua địa chỉ mặc định '10.0.2.2' mà không cần sửa gì cả!
+
+api.local_ip=192.168.1.XX

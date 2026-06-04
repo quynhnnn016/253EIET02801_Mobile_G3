@@ -50,6 +50,13 @@
             android:exported="false"
             android:label="Tìm kiếm" />
 
+        <!-- Create Claim Screen -->
+        <activity
+            android:name=".activities.CreateClaimActivity"
+            android:exported="false"
+            android:label="Gửi yêu cầu nhận lại"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

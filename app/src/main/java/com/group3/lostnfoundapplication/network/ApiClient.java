@@ -1,14 +1,9 @@
 package com.group3.lostnfoundapplication.network;
 
-import android.os.Looper;
+import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-
-import com.google.android.gms.tasks.Tasks;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.GetTokenResult;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
@@ -22,18 +17,16 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
  * Singleton Retrofit client.
- * Features an OkHttpClient with a custom Interceptor to auto-attach the
- * Firebase Auth JWT token to all outgoing network requests (except on UI thread).
+ * Auto-attaches the NestJS JWT (from SessionManager) to every outgoing request.
  */
 public class ApiClient {
 
     private static final String TAG = "API_CLIENT";
+    private static Context appContext;
     
     // Configurable Base URLs.
     // 10.0.2.2: Dùng cho Android Emulator kết nối tới localhost của máy tính
     private static final String EMULATOR_URL = "http://10.0.2.2:3000/api/";
-    // IP máy tính hiện tại của bạn trên Wi-Fi: 10.43.145.60 (Cập nhật từ ipconfig)
-    private static final String PHYSICAL_DEVICE_URL = "http://10.43.145.60:3000/api/";
 
     private static Retrofit retrofit = null;
     private static ApiService apiService = null;
@@ -64,13 +57,19 @@ public class ApiClient {
             Log.d(TAG, "System detected Android Emulator. Connecting to local server via loopback: " + EMULATOR_URL);
             return EMULATOR_URL;
         } else {
-            Log.d(TAG, "System detected physical device. Connecting to computer IP via Wi-Fi: " + PHYSICAL_DEVICE_URL);
-            return PHYSICAL_DEVICE_URL;
+            // Đọc IP máy tính từ local.properties được tiêm vào ứng dụng qua Gradle để tránh xung đột Git giữa các máy!
+            String localIp = com.group3.lostnfoundapplication.BuildConfig.LOCAL_IP;
+            String physicalDeviceUrl = "http://" + localIp + ":3000/api/";
+            Log.d(TAG, "System detected physical device. Connecting to computer dynamic IP via local.properties: " + physicalDeviceUrl);
+            return physicalDeviceUrl;
         }
     }
 
-    private ApiClient() {
-        // Prevent instantiation
+    private ApiClient() {}
+
+    /** Must be called once in Application.onCreate() or MainActivity.onCreate(). */
+    public static void init(Context context) {
+        appContext = context.getApplicationContext();
     }
 
     /**
@@ -105,7 +104,8 @@ public class ApiClient {
     }
 
     /**
-     * Interceptor to dynamically inject the Firebase JWT token as a Bearer Auth header.
+     * Interceptor that injects the NestJS JWT (stored by SessionManager after login)
+     * as a Bearer Authorization header on every outgoing request.
      */
     private static class AuthTokenInterceptor implements Interceptor {
         @NonNull
@@ -113,32 +113,21 @@ public class ApiClient {
         public Response intercept(@NonNull Chain chain) throws IOException {
             Request originalRequest = chain.request();
 
-            // Skip token fetch if called on the main thread to avoid blocking UI (OkHttp runs on background thread by default)
-            if (Looper.myLooper() == Looper.getMainLooper()) {
-                Log.w(TAG, "AuthTokenInterceptor triggered on Main Thread! Skipping token fetch.");
+            if (appContext == null) {
+                Log.w(TAG, "ApiClient not initialised — call ApiClient.init(context) in MainActivity.");
                 return chain.proceed(originalRequest);
             }
 
-            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-            if (user != null) {
-                try {
-                    // Synchronously await the ID token from Firebase (safe because we are on a background thread)
-                    GetTokenResult tokenResult = Tasks.await(user.getIdToken(false));
-                    String idToken = tokenResult.getToken();
-
-                    if (idToken != null && !idToken.isEmpty()) {
-                        Request authenticatedRequest = originalRequest.newBuilder()
-                                .header("Authorization", "Bearer " + idToken)
-                                .build();
-                        return chain.proceed(authenticatedRequest);
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to fetch Firebase JWT ID Token synchronously", e);
-                }
-            } else {
-                Log.d(TAG, "No Firebase user authenticated. Proceeding request without Bearer token.");
+            String token = SessionManager.getInstance(appContext).getToken();
+            if (token != null && !token.isEmpty()) {
+                Log.d(TAG, "✅ Token found (" + token.length() + " chars), attaching to: " + originalRequest.url());
+                Request authenticated = originalRequest.newBuilder()
+                        .header("Authorization", "Bearer " + token)
+                        .build();
+                return chain.proceed(authenticated);
             }
 
+            Log.e(TAG, "❌ NO TOKEN in SessionManager — request will be unauthorized: " + originalRequest.url());
             return chain.proceed(originalRequest);
         }
     }

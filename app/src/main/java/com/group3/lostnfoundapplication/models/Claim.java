@@ -2,70 +2,39 @@ package com.group3.lostnfoundapplication.models;
 
 import com.google.gson.annotations.SerializedName;
 
-import java.util.List;
-
-/**
- * Represents a claim submitted by a user for a found item.
- * Fields are matched to the backend JSON schema; @SerializedName is applied
- * wherever the Java field name differs from the JSON key.
- */
 public class Claim {
 
-    /** MongoDB ObjectId string */
     @SerializedName("_id")
     private String id;
 
-    /** ObjectId of the post being claimed */
-    @SerializedName("postId")
+    // "target_post_id" in GET response, "post_id" in POST request body
+    @SerializedName(value = "target_post_id", alternate = {"post_id"})
     private String postId;
 
-    /** ObjectId of the match that triggered this claim (nullable) */
-    @SerializedName("matchId")
-    private String matchId;
-
-    /** UID of the user submitting the claim */
-    @SerializedName("claimantId")
+    @SerializedName("claimant_user_id")
     private String claimantId;
 
-    /**
-     * Claim status lifecycle:
-     * "pending" | "under_review" | "approved" | "rejected"
-     */
+    // Status values: PENDING | UNDER_VERIFICATION | SUCCESSFUL | REJECTED | CANCELLED
     @SerializedName("status")
     private String status;
 
-    /** Free-text description / proof of ownership provided by the claimant */
-    @SerializedName("description")
-    private String description;
+    @SerializedName("message")
+    private String message;
 
-    /**
-     * Firebase Storage URLs of proof-of-ownership images
-     * uploaded by the claimant.
-     */
-    @SerializedName("proofImageUrls")
-    private List<String> proofImageUrls;
+    @SerializedName("secret_info")
+    private String secretInfo;
 
-    /** Optional reviewer note left by admin / post owner */
-    @SerializedName("reviewNote")
-    private String reviewNote;
+    // Single URL string — NOT a list
+    @SerializedName("image_proof_url")
+    private String imageProofUrl;
 
-    /** ISO-8601 creation timestamp */
-    @SerializedName("createdAt")
+    @SerializedName("created_at")
     private String createdAt;
 
-    /** ISO-8601 last-update timestamp */
-    @SerializedName("updatedAt")
+    @SerializedName("updated_at")
     private String updatedAt;
 
-    // -------------------------------------------------------------------------
-    // Constructors
-    // -------------------------------------------------------------------------
-
-    public Claim() { /* Required by Firestore & Gson */ }
-
-    // -------------------------------------------------------------------------
-    // Getters & Setters
-    // -------------------------------------------------------------------------
+    public Claim() {}
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -73,23 +42,20 @@ public class Claim {
     public String getPostId() { return postId; }
     public void setPostId(String postId) { this.postId = postId; }
 
-    public String getMatchId() { return matchId; }
-    public void setMatchId(String matchId) { this.matchId = matchId; }
-
     public String getClaimantId() { return claimantId; }
     public void setClaimantId(String claimantId) { this.claimantId = claimantId; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
 
-    public List<String> getProofImageUrls() { return proofImageUrls; }
-    public void setProofImageUrls(List<String> proofImageUrls) { this.proofImageUrls = proofImageUrls; }
+    public String getSecretInfo() { return secretInfo; }
+    public void setSecretInfo(String secretInfo) { this.secretInfo = secretInfo; }
 
-    public String getReviewNote() { return reviewNote; }
-    public void setReviewNote(String reviewNote) { this.reviewNote = reviewNote; }
+    public String getImageProofUrl() { return imageProofUrl; }
+    public void setImageProofUrl(String imageProofUrl) { this.imageProofUrl = imageProofUrl; }
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
