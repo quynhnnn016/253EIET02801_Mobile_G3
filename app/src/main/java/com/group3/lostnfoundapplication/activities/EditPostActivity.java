@@ -22,15 +22,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Post;
+import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -38,6 +36,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -72,7 +75,7 @@ public class EditPostActivity extends AppCompatActivity {
 
         postId = getIntent().getStringExtra(EXTRA_POST_ID);
         if (postId == null || postId.isEmpty()) {
-            Toast.makeText(this, "Không tìm thấy bài đăng", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.edit_not_found, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -90,7 +93,7 @@ public class EditPostActivity extends AppCompatActivity {
             if (backBtn != null && backBtn.getParent() instanceof LinearLayout) {
                 LinearLayout parent = (LinearLayout) backBtn.getParent();
                 if (parent.getChildCount() > 1 && parent.getChildAt(1) instanceof TextView) {
-                    ((TextView) parent.getChildAt(1)).setText("Chỉnh sửa bài đăng");
+                    ((TextView) parent.getChildAt(1)).setText(R.string.edit_title);
                 }
             }
         } catch (Exception e) {
@@ -115,7 +118,7 @@ public class EditPostActivity extends AppCompatActivity {
         etDate = findViewById(R.id.etDate);
         btnSelectImages = findViewById(R.id.btnSelectImages);
         btnSubmit = findViewById(R.id.btnSubmit);
-        btnSubmit.setText("Cập nhật bài đăng");
+        btnSubmit.setText(R.string.edit_submit);
         llImageContainer = findViewById(R.id.llImageContainer);
         tvImageCount = findViewById(R.id.tvImageCount);
 
@@ -135,7 +138,7 @@ public class EditPostActivity extends AppCompatActivity {
                     currentPost = response.body();
                     verifyStatusAndPopulate();
                 } else {
-                    Toast.makeText(EditPostActivity.this, "Lỗi khi tải bài đăng", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(EditPostActivity.this, R.string.edit_load_error, Toast.LENGTH_SHORT).show();
                     finish();
                 }
             }
@@ -143,7 +146,7 @@ public class EditPostActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<Post> call, Throwable t) {
                 btnSubmit.setEnabled(true);
-                Toast.makeText(EditPostActivity.this, "Lỗi mạng", Toast.LENGTH_SHORT).show();
+                Toast.makeText(EditPostActivity.this, R.string.edit_network_error, Toast.LENGTH_SHORT).show();
                 finish();
             }
         });
@@ -152,14 +155,14 @@ public class EditPostActivity extends AppCompatActivity {
     private void verifyStatusAndPopulate() {
         String status = currentPost.getStatus() != null ? currentPost.getStatus() : "";
         if (!"NEEDS_UPDATE".equals(status) && !"PENDING_SYSTEM".equals(status) && !"APPROVED".equals(status)) {
-            Toast.makeText(this, "Bài đăng này không thể chỉnh sửa", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.edit_not_editable, Toast.LENGTH_LONG).show();
             finish();
             return;
         }
 
         if ("NEEDS_UPDATE".equals(status) && currentPost.getRejectReason() != null && !currentPost.getRejectReason().isEmpty()) {
             tvRejectReason.setVisibility(View.VISIBLE);
-            tvRejectReason.setText("Lý do từ chối: " + currentPost.getRejectReason());
+            tvRejectReason.setText(getString(R.string.edit_reject_reason, currentPost.getRejectReason()));
         }
 
         // Pre-fill data
@@ -201,7 +204,7 @@ public class EditPostActivity extends AppCompatActivity {
             Glide.with(this).load(url).into(imageView);
             llImageContainer.addView(imageView);
         }
-        tvImageCount.setText("Ảnh hiện tại: " + existingImageUrls.size());
+        tvImageCount.setText(getString(R.string.edit_current_images, existingImageUrls.size()));
     }
 
     private void setupPickers() {
@@ -262,12 +265,12 @@ public class EditPostActivity extends AppCompatActivity {
 
         String authToken = SessionManager.getAuthToken(this);
         if (authToken == null || authToken.isEmpty()) {
-            Toast.makeText(this, "Bạn chưa đăng nhập. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.edit_need_login, Toast.LENGTH_LONG).show();
             return;
         }
 
         btnSubmit.setEnabled(false);
-        btnSubmit.setText("Đang cập nhật...");
+        btnSubmit.setText(R.string.edit_submitting);
 
         if (selectedImageUris.isEmpty() && !existingImageUrls.isEmpty()) {
             // Keep existing images
@@ -275,8 +278,8 @@ public class EditPostActivity extends AppCompatActivity {
             uploadedImageUrls.addAll(existingImageUrls);
             submitPost();
         } else if (!selectedImageUris.isEmpty()) {
-            // Upload new images
-            uploadImagesToFirebase();
+            // Upload new images to Cloudinary (via the backend), then submit.
+            uploadImagesToCloudinary();
         } else {
             // No images at all (is that allowed? CreatePost allows it if empty)
             uploadedImageUrls.clear();
@@ -284,29 +287,73 @@ public class EditPostActivity extends AppCompatActivity {
         }
     }
 
-    private void uploadImagesToFirebase() {
+    /**
+     * Uploads each newly-picked image to Cloudinary through the backend's
+     * {@code POST /items/upload-image} endpoint (NO Firebase). When every upload
+     * has returned a URL, {@link #submitPost()} runs once with the collected URLs.
+     */
+    private void uploadImagesToCloudinary() {
         uploadedImageUrls.clear();
-        FirebaseStorage storage = FirebaseStorage.getInstance();
-        StorageReference storageRef = storage.getReference().child("post_images");
+        final int total = selectedImageUris.size();
+        final AtomicInteger completed = new AtomicInteger(0);
+        // One-shot guard so a single failure doesn't fire the error path repeatedly.
+        final boolean[] aborted = {false};
 
         for (Uri uri : selectedImageUris) {
-            String fileName = UUID.randomUUID().toString();
-            StorageReference fileRef = storageRef.child(fileName);
+            MultipartBody.Part part;
+            try {
+                InputStream is = getContentResolver().openInputStream(uri);
+                if (is == null) {
+                    onImageUploadFailed(aborted);
+                    return;
+                }
+                byte[] bytes = is.readAllBytes();
+                is.close();
 
-            fileRef.putFile(uri).addOnSuccessListener(taskSnapshot -> {
-                fileRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
-                    uploadedImageUrls.add(downloadUri.toString());
-                    if (uploadedImageUrls.size() == selectedImageUris.size()) {
-                        submitPost();
+                String mimeType = getContentResolver().getType(uri);
+                if (mimeType == null) mimeType = "image/jpeg";
+
+                RequestBody reqBody = RequestBody.create(MediaType.parse(mimeType), bytes);
+                part = MultipartBody.Part.createFormData(
+                        "file", UUID.randomUUID().toString() + ".jpg", reqBody);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to read image for upload: " + e.getMessage(), e);
+                onImageUploadFailed(aborted);
+                return;
+            }
+
+            ApiClient.getService().uploadImage(part).enqueue(new Callback<UploadResponse>() {
+                @Override
+                public void onResponse(Call<UploadResponse> call, Response<UploadResponse> response) {
+                    if (aborted[0]) return;
+                    if (response.isSuccessful() && response.body() != null
+                            && response.body().getUrl() != null) {
+                        uploadedImageUrls.add(response.body().getUrl());
+                        if (completed.incrementAndGet() == total) {
+                            submitPost();
+                        }
+                    } else {
+                        Log.e(TAG, "Image upload failed, code: " + response.code());
+                        onImageUploadFailed(aborted);
                     }
-                });
-            }).addOnFailureListener(e -> {
-                Log.e(TAG, "Upload failed", e);
-                btnSubmit.setEnabled(true);
-                btnSubmit.setText("Cập nhật bài đăng");
-                Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onFailure(Call<UploadResponse> call, Throwable t) {
+                    Log.e(TAG, "Image upload network error", t);
+                    onImageUploadFailed(aborted);
+                }
             });
         }
+    }
+
+    /** Resets the submit button and shows the upload error once. */
+    private void onImageUploadFailed(boolean[] aborted) {
+        if (aborted[0]) return;
+        aborted[0] = true;
+        btnSubmit.setEnabled(true);
+        btnSubmit.setText(R.string.edit_submit);
+        Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
     }
 
     private void submitPost() {
@@ -334,7 +381,7 @@ public class EditPostActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Post> call, Response<Post> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(EditPostActivity.this, "Cập nhật thành công!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(EditPostActivity.this, R.string.edit_update_success, Toast.LENGTH_LONG).show();
                     finish(); // Navigate back to Detail
                 } else {
                     handleError();
@@ -350,7 +397,7 @@ public class EditPostActivity extends AppCompatActivity {
 
     private void handleError() {
         btnSubmit.setEnabled(true);
-        btnSubmit.setText("Cập nhật bài đăng");
-        Toast.makeText(this, "Có lỗi xảy ra, vui lòng thử lại.", Toast.LENGTH_SHORT).show();
+        btnSubmit.setText(R.string.edit_submit);
+        Toast.makeText(this, R.string.edit_update_error, Toast.LENGTH_SHORT).show();
     }
 }

@@ -123,7 +123,11 @@ public class ApiClient {
                 return chain.proceed(originalRequest);
             }
 
-            String token = SessionManager.getInstance(appContext).getToken();
+            // Read the live JWT from utils.SessionManager — that is where
+            // LoginActivity actually stores it (setAuthToken). The legacy
+            // network.SessionManager is never populated, so reading it here left
+            // every protected request unauthenticated (→ 401).
+            String token = com.group3.lostnfoundapplication.utils.SessionManager.getAuthToken(appContext);
             if (token != null && !token.isEmpty()) {
                 Log.d(TAG, "✅ Token found (" + token.length() + " chars), attaching to: " + originalRequest.url());
                 Request authenticated = originalRequest.newBuilder()

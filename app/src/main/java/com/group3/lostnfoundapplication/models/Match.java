@@ -55,7 +55,7 @@ public class Match {
     // Constructors
     // -------------------------------------------------------------------------
 
-    public Match() { /* Required by Firestore & Gson */ }
+    public Match() { /* Required by Gson */ }
 
     // -------------------------------------------------------------------------
     // Getters & Setters

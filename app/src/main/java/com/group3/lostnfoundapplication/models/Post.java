@@ -117,7 +117,7 @@ public class Post {
     // Constructors
     // -------------------------------------------------------------------------
 
-    public Post() { /* Required by Firestore & Gson */ }
+    public Post() { /* Required by Gson */ }
 
     // -------------------------------------------------------------------------
     // Getters & Setters

@@ -1,5 +1,6 @@
 package com.group3.lostnfoundapplication.models;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
 public class Claim {
@@ -11,8 +12,16 @@ public class Claim {
     @SerializedName(value = "target_post_id", alternate = {"post_id"})
     private String postId;
 
+    /**
+     * The claimant. The backend sends {@code claimant_user_id} as a plain id
+     * string in most responses, but as a populated {@code { _id, name, email,
+     * phone, ... }} object in {@code GET /claims?post_id=} (poster review).
+     * {@link StringOrUserTypeAdapter} normalises both shapes into this single
+     * field — see {@link #getClaimantName()} for the review screen.
+     */
     @SerializedName("claimant_user_id")
-    private String claimantId;
+    @JsonAdapter(StringOrUserTypeAdapter.class)
+    private User claimant;
 
     // Status values: PENDING | UNDER_VERIFICATION | SUCCESSFUL | REJECTED | CANCELLED
     @SerializedName("status")
@@ -42,8 +51,23 @@ public class Claim {
     public String getPostId() { return postId; }
     public void setPostId(String postId) { this.postId = postId; }
 
-    public String getClaimantId() { return claimantId; }
-    public void setClaimantId(String claimantId) { this.claimantId = claimantId; }
+    public User getClaimant() { return claimant; }
+    public void setClaimant(User claimant) { this.claimant = claimant; }
+
+    /** @return the claimant's id regardless of populate shape, or null. */
+    public String getClaimantId() {
+        return claimant != null ? claimant.getUid() : null;
+    }
+
+    /** @return the claimant's display name when populated (review endpoint), else null. */
+    public String getClaimantName() {
+        return claimant != null ? claimant.getDisplayName() : null;
+    }
+
+    /** @return the claimant's phone when populated (review endpoint), else null. */
+    public String getClaimantPhone() {
+        return claimant != null ? claimant.getPhone() : null;
+    }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

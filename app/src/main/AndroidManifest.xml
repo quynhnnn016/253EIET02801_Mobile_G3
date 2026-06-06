@@ -43,32 +43,38 @@
         <activity
             android:name=".activities.CreatePostActivity"
             android:exported="false"
-            android:label="Tạo bài đăng" />
+            android:label="@string/create_title" />
 
         <!-- Edit Post Screen -->
         <activity
             android:name=".activities.EditPostActivity"
             android:exported="false"
-            android:label="Chỉnh sửa bài đăng" />
+            android:label="@string/edit_title" />
 
         <!-- Search Screen -->
         <activity
             android:name=".activities.SearchActivity"
             android:exported="false"
-            android:label="Tìm kiếm" />
+            android:label="@string/title_search" />
 
         <!-- Create Claim Screen -->
         <activity
             android:name=".activities.CreateClaimActivity"
             android:exported="false"
-            android:label="Gửi yêu cầu nhận lại"
+            android:label="@string/title_create_claim"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- My Posts (post history) Screen -->
         <activity
             android:name=".activities.MyPostsActivity"
             android:exported="false"
-            android:label="Bài đăng của tôi" />
+            android:label="@string/myposts_title" />
+
+        <!-- Claim Review Screen (post owner reviews incoming claims) -->
+        <activity
+            android:name=".activities.ClaimReviewActivity"
+            android:exported="false"
+            android:label="@string/claim_review_title" />
 
     </application>
 

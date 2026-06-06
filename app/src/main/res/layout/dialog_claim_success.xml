@@ -19,7 +19,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:src="@android:drawable/checkbox_on_background"
-            android:contentDescription="Success"
+            android:contentDescription="@string/cd_success"
             android:tint="#FFFFFF" />
 
     </LinearLayout>
@@ -28,7 +28,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="Submitted verification request successfully"
+        android:text="@string/claim_success_message"
         android:textColor="#222222"
         android:textSize="16sp"
         android:textStyle="bold"
@@ -40,7 +40,7 @@
         android:layout_width="160dp"
         android:layout_height="48dp"
         android:backgroundTint="#27AE60"
-        android:text="Close"
+        android:text="@string/action_close"
         android:textColor="#FFFFFF"
         android:textSize="15sp"
         android:textStyle="bold"

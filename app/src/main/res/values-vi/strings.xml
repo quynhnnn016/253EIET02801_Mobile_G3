@@ -148,4 +148,87 @@
     <string name="myposts_need_login">Bạn cần đăng nhập lại để xem bài đăng của mình.</string>
     <string name="myposts_load_error">Không thể tải bài đăng (mã %1$d).</string>
     <string name="myposts_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+
+    <!-- Claim review (post owner) -->
+    <string name="claim_review_title">Yêu cầu nhận lại</string>
+    <string name="detail_view_claims">Xem yêu cầu nhận lại</string>
+    <string name="claim_proof_image_desc">Ảnh bằng chứng</string>
+    <string name="claim_accept">Chấp nhận</string>
+    <string name="claim_reject">Từ chối</string>
+    <string name="claim_review_empty">Chưa có yêu cầu nhận lại nào.</string>
+    <string name="claim_review_load_error">Không thể tải yêu cầu (mã %1$d).</string>
+    <string name="claim_review_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+    <string name="claim_review_action_error">Thao tác thất bại (mã %1$d).</string>
+    <string name="claim_review_forbidden">Bạn không có quyền xử lý yêu cầu này.</string>
+    <string name="claim_review_generic_error">Đã có lỗi xảy ra. Vui lòng thử lại.</string>
+    <string name="claim_accept_success">Đã chấp nhận yêu cầu. Bài đăng đã được đóng.</string>
+    <string name="claim_reject_success">Đã từ chối yêu cầu.</string>
+    <string name="claim_accept_confirm_title">Chấp nhận yêu cầu này?</string>
+    <string name="claim_accept_confirm_message">Chấp nhận sẽ đánh dấu món đồ đã được trả cho người này và từ chối tất cả yêu cầu đang chờ khác. Không thể hoàn tác.</string>
+    <string name="claim_reject_confirm_title">Từ chối yêu cầu này?</string>
+    <string name="claim_reject_confirm_message">Người gửi sẽ được thông báo rằng yêu cầu của họ đã bị từ chối.</string>
+
+    <!-- Claim statuses -->
+    <string name="claim_status_pending">Đang chờ</string>
+    <string name="claim_status_under_verification">Đang xác minh</string>
+    <string name="claim_status_successful">Đã chấp nhận</string>
+    <string name="claim_status_rejected">Bị từ chối</string>
+    <string name="claim_status_cancelled">Đã hủy</string>
+
+    <!-- Post detail: info block + claim dialog -->
+    <string name="detail_post_info">Ngày đăng: %1$s\nCập nhật: %2$s\nĐăng bởi: %3$s</string>
+    <string name="claim_processing">Đang xử lý…</string>
+    <string name="claim_uploading_image">Đang tải ảnh lên…</string>
+    <string name="claim_sending">Đang gửi…</string>
+    <string name="claim_send_request">Gửi yêu cầu</string>
+    <string name="claim_error_invalid">Yêu cầu không hợp lệ</string>
+    <string name="claim_error_forbidden">Bạn không có quyền gửi yêu cầu này</string>
+    <string name="claim_error_duplicate">Bạn đã gửi yêu cầu cho bài đăng này rồi</string>
+    <string name="claim_error_send_failed">Gửi thất bại (lỗi %1$d)</string>
+    <string name="claim_network_error">Lỗi kết nối mạng</string>
+    <string name="claim_request_sent_button">ĐÃ GỬI YÊU CẦU XÁC MINH</string>
+    <string name="claim_request_sent_desc">Yêu cầu xác minh của bạn đã được gửi. Người đăng sẽ xem xét và liên hệ với bạn.</string>
+    <string name="detail_claim_section_title">Xác nhận sở hữu</string>
+    <string name="claim_ownership_desc">Nếu bạn nghĩ đây là đồ của mình, hãy xác nhận để gửi yêu cầu đến người đang giữ món đồ.</string>
+    <string name="claim_confirm_button">XÁC NHẬN ĐÂY LÀ ĐỒ CỦA TÔI</string>
+    <string name="detail_post_info_header">Thông tin bài đăng</string>
+    <string name="detail_contact_button">NHẮN TIN VỚI NGƯỜI ĐĂNG</string>
+
+    <!-- Edit post -->
+    <string name="edit_title">Chỉnh sửa bài đăng</string>
+    <string name="edit_submit">Cập nhật bài đăng</string>
+    <string name="edit_submitting">Đang cập nhật…</string>
+    <string name="edit_not_found">Không tìm thấy bài đăng</string>
+    <string name="edit_not_editable">Bài đăng này không thể chỉnh sửa</string>
+    <string name="edit_reject_reason">Lý do từ chối: %1$s</string>
+    <string name="edit_load_error">Lỗi khi tải bài đăng</string>
+    <string name="edit_network_error">Lỗi mạng</string>
+    <string name="edit_current_images">Ảnh hiện tại: %1$d</string>
+    <string name="edit_need_login">Bạn chưa đăng nhập. Vui lòng đăng nhập lại!</string>
+    <string name="edit_update_success">Cập nhật thành công!</string>
+    <string name="edit_update_error">Có lỗi xảy ra, vui lòng thử lại.</string>
+
+    <!-- Activity labels (task switcher / recents) -->
+    <string name="title_search">Tìm kiếm</string>
+    <string name="title_create_claim">Gửi yêu cầu nhận lại</string>
+
+    <!-- Common actions / content descriptions -->
+    <string name="action_close">Đóng</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="cd_upload">Tải lên</string>
+    <string name="cd_success">Thành công</string>
+
+    <!-- Claim dialog (create) -->
+    <string name="claim_dialog_title">Xác nhận đây là đồ của tôi</string>
+    <string name="claim_dialog_note_label">Ghi chú về hoàn cảnh (Không bắt buộc)</string>
+    <string name="claim_dialog_note_desc">Điền thông tin tham khảo giúp xác minh đây là tài sản của bạn.</string>
+    <string name="claim_dialog_note_hint">Ví dụ: Tôi làm rơi giấy tờ này vào… Hôm đó tôi học tại…</string>
+    <string name="claim_dialog_secret_label">Thông tin bí mật (Không bắt buộc)</string>
+    <string name="claim_dialog_secret_hint">Ví dụ: số CCCD ghi trên giấy tờ, ngày cấp, …</string>
+    <string name="claim_dialog_upload_label">Tải ảnh bằng chứng *</string>
+    <string name="claim_dialog_upload_max">(Tối đa 5MB)</string>
+    <string name="claim_dialog_upload_hint">Nhấn để chọn ảnh làm bằng chứng</string>
+
+    <!-- Claim success dialog -->
+    <string name="claim_success_message">Đã gửi yêu cầu xác minh thành công</string>
 </resources>

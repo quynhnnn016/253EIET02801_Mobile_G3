@@ -24,8 +24,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.adapters.ImagePagerAdapter;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.Post;
@@ -54,13 +57,18 @@ public class PostDetailActivity extends AppCompatActivity {
 
     // Activity views
     private ProgressBar progressBar;
-    private ImageView ivDetailImage, btnToolbarBack;
+    private ImageView btnToolbarBack, ivDetailImagePlaceholder;
+    private ViewPager2 vpDetailImages;
+    private TextView tvImageCounter;
+    private TabLayout tabImageDots;
+    private final ImagePagerAdapter imagePagerAdapter = new ImagePagerAdapter();
+    private TabLayoutMediator imageDotsMediator;
     private TextView tvDetailTypeBadge, tvDetailStatusBadge;
     private TextView tvDetailTitle, tvDetailCategory, tvDetailTime;
     private TextView tvDetailDescription, tvDetailAddress, tvDetailAuthorName;
-    private TextView tvPostInfoDate, tvClaimDescription;
+    private TextView tvPostInfoDate, tvClaimDescription, tvClaimSectionTitle;
     private LinearLayout layoutClaimSection;
-    private MaterialButton btnClaimAction, btnCallContact;
+    private MaterialButton btnClaimAction, btnCallContact, btnViewClaims;
 
     // Dialog views — kept as fields so the picker callback can update them
     private ImageView dialogIvPreview;
@@ -86,6 +94,15 @@ public class PostDetailActivity extends AppCompatActivity {
     private String phoneNumber;
     private boolean claimSubmitted = false;
 
+    /** Keeps the "1/N" counter in sync as the user swipes the image carousel. */
+    private final ViewPager2.OnPageChangeCallback pageChangeCallback =
+            new ViewPager2.OnPageChangeCallback() {
+                @Override
+                public void onPageSelected(int position) {
+                    updateImageCounter(position, imagePagerAdapter.getItemCount());
+                }
+            };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -95,7 +112,7 @@ public class PostDetailActivity extends AppCompatActivity {
 
         currentPostId = getIntent().getStringExtra(EXTRA_POST_ID);
         if (currentPostId == null || currentPostId.isEmpty()) {
-            Toast.makeText(this, "Không tìm thấy ID bài đăng", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.detail_no_post_id, Toast.LENGTH_SHORT).show();
             finish();
         }
     }
@@ -109,9 +126,26 @@ public class PostDetailActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        if (imageDotsMediator != null) {
+            imageDotsMediator.detach();
+            imageDotsMediator = null;
+        }
+        if (vpDetailImages != null) {
+            vpDetailImages.unregisterOnPageChangeCallback(pageChangeCallback);
+        }
+        super.onDestroy();
+    }
+
     private void bindViews() {
-        progressBar         = findViewById(R.id.progressBar);
-        ivDetailImage       = findViewById(R.id.ivDetailImage);
+        progressBar              = findViewById(R.id.progressBar);
+        vpDetailImages           = findViewById(R.id.vpDetailImages);
+        ivDetailImagePlaceholder = findViewById(R.id.ivDetailImagePlaceholder);
+        tvImageCounter           = findViewById(R.id.tvImageCounter);
+        tabImageDots             = findViewById(R.id.tabImageDots);
+        vpDetailImages.setAdapter(imagePagerAdapter);
+        vpDetailImages.registerOnPageChangeCallback(pageChangeCallback);
         tvDetailTypeBadge   = findViewById(R.id.tvDetailTypeBadge);
         tvDetailStatusBadge = findViewById(R.id.tvDetailStatusBadge);
         tvDetailTitle       = findViewById(R.id.tvDetailTitle);
@@ -125,6 +159,8 @@ public class PostDetailActivity extends AppCompatActivity {
         layoutClaimSection  = findViewById(R.id.layoutClaimSection);
         btnClaimAction      = findViewById(R.id.btnClaimAction);
         btnCallContact      = findViewById(R.id.btnCallContact);
+        btnViewClaims       = findViewById(R.id.btnViewClaims);
+        tvClaimSectionTitle = findViewById(R.id.tvClaimSectionTitle);
         btnToolbarBack      = findViewById(R.id.btnToolbarBack);
 
         btnToolbarBack.setOnClickListener(v -> finish());
@@ -135,12 +171,20 @@ public class PostDetailActivity extends AppCompatActivity {
                 intent.setData(Uri.parse("tel:" + phoneNumber.trim()));
                 startActivity(intent);
             } else {
-                Toast.makeText(this, "Người đăng không để lại số điện thoại.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.detail_no_phone, Toast.LENGTH_LONG).show();
             }
         });
 
         btnClaimAction.setOnClickListener(v -> {
             if (!claimSubmitted) showClaimDialog();
+        });
+
+        // Owner-only: open the claim-review screen for this post.
+        btnViewClaims.setOnClickListener(v -> {
+            if (currentPostId == null || currentPostId.isEmpty()) return;
+            Intent intent = new Intent(this, ClaimReviewActivity.class);
+            intent.putExtra(ClaimReviewActivity.EXTRA_POST_ID, currentPostId);
+            startActivity(intent);
         });
     }
 
@@ -159,7 +203,7 @@ public class PostDetailActivity extends AppCompatActivity {
                     bindPostData(response.body());
                 } else {
                     Toast.makeText(PostDetailActivity.this,
-                            "Không thể tải chi tiết. Code: " + response.code(), Toast.LENGTH_SHORT).show();
+                            getString(R.string.detail_load_error, response.code()), Toast.LENGTH_SHORT).show();
                     finish();
                 }
             }
@@ -168,7 +212,7 @@ public class PostDetailActivity extends AppCompatActivity {
             public void onFailure(@NonNull Call<Post> call, @NonNull Throwable t) {
                 progressBar.setVisibility(View.GONE);
                 Toast.makeText(PostDetailActivity.this,
-                        "Lỗi kết nối mạng: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                        getString(R.string.detail_network_error, t.getMessage()), Toast.LENGTH_LONG).show();
                 finish();
             }
         });
@@ -177,8 +221,10 @@ public class PostDetailActivity extends AppCompatActivity {
     private void bindPostData(Post post) {
         tvDetailTitle.setText(post.getTitle());
         tvDetailDescription.setText(post.getDescription());
-        tvDetailCategory.setText("Danh mục: " + getCategoryDisplayName(post.getCategory()));
-        tvDetailTime.setText("Đăng lúc: " + getRelativeTime(post.getCreatedAt()));
+        tvDetailCategory.setText(getString(R.string.card_category,
+                PostUiHelper.categoryDisplayName(this, post.getCategory())));
+        tvDetailTime.setText(getString(R.string.detail_posted_at,
+                PostUiHelper.relativeTime(this, post.getCreatedAt())));
 
         if (post.getLocation() != null && post.getLocation().getAddress() != null) {
             tvDetailAddress.setText(post.getLocation().getAddress());
@@ -190,57 +236,26 @@ public class PostDetailActivity extends AppCompatActivity {
             tvDetailAuthorName.setText(post.getAuthor().getDisplayName());
             phoneNumber = post.getAuthor().getPhone();
         } else if (post.getAuthorId() != null && post.getAuthorId().length() > 5) {
-            tvDetailAuthorName.setText("User_" + post.getAuthorId().substring(0, 5));
+            tvDetailAuthorName.setText(
+                    getString(R.string.detail_author_user_fmt, post.getAuthorId().substring(0, 5)));
         } else {
             tvDetailAuthorName.setText(R.string.detail_author_anonymous);
         }
 
         String author = post.getAuthor() != null ? post.getAuthor().getDisplayName() : "—";
-        tvPostInfoDate.setText(
-                "Date posted: " + formatDisplayDate(post.getCreatedAt()) + "\n" +
-                "Updated: "     + formatDisplayDate(post.getUpdatedAt())  + "\n" +
-                "Posted by: "   + author
-        );
+        tvPostInfoDate.setText(getString(R.string.detail_post_info,
+                formatDisplayDate(post.getCreatedAt()),
+                formatDisplayDate(post.getUpdatedAt()),
+                author));
 
-        String imageUrl = null;
-        if (post.getImageUrls() != null && !post.getImageUrls().isEmpty()) {
-            imageUrl = post.getImageUrls().get(0);
-        }
-        Glide.with(this)
-                .load(imageUrl)
-                .transform(new CenterCrop(), new RoundedCorners(24))
-                .placeholder(android.R.drawable.ic_menu_gallery)
-                .error(android.R.drawable.stat_notify_error)
-                .into(ivDetailImage);
+        bindImages(post.getImageUrls());
+
+        // Localized type + status badges (labels/colors come from PostUiHelper).
+        PostUiHelper.applyTypeBadge(tvDetailTypeBadge, post.getType());
+        PostUiHelper.applyStatusBadge(tvDetailStatusBadge, post.getStatus(), false);
 
         String type = post.getType() != null ? post.getType().toLowerCase().trim() : "";
-        if ("lost".equals(type)) {
-            tvDetailTypeBadge.setText("LOST");
-            tvDetailTypeBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E53935")));
-        } else if ("found".equals(type)) {
-            tvDetailTypeBadge.setText("FOUND");
-            tvDetailTypeBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
-        } else {
-            tvDetailTypeBadge.setText(type.toUpperCase());
-            tvDetailTypeBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#757575")));
-        }
-
         String status = post.getStatus() != null ? post.getStatus().toLowerCase().trim() : "";
-        tvDetailStatusBadge.setText(status.toUpperCase());
-        switch (status) {
-            case "open":
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FF9800")));
-                break;
-            case "matched":
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#00ACC1")));
-                break;
-            case "claimed":
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#8E24AA")));
-                break;
-            default:
-                tvDetailStatusBadge.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#757575")));
-                break;
-        }
 
         // Claim chỉ dành cho FOUND post (người mất đồ xác nhận đồ của mình)
         boolean isFoundPost = "found".equals(type);
@@ -249,6 +264,30 @@ public class PostDetailActivity extends AppCompatActivity {
                 || "closed".equals(status);
         boolean showClaim = isFoundPost && !isClosedStatus;
         layoutClaimSection.setVisibility(showClaim ? View.VISIBLE : View.GONE);
+
+        // ── Owner entry point ────────────────────────────────────────────────
+        // Only the post author sees the "View claim requests" action, and only
+        // while the post is APPROVED. For the owner we swap out the claimant
+        // controls (you can't claim your own item).
+        String currentUserId = SessionManager.getUserId(this);
+        String ownerId = post.getAuthorId();
+        boolean isOwner = currentUserId != null && currentUserId.equals(ownerId);
+        boolean isApproved = post.getStatus() != null
+                && "APPROVED".equalsIgnoreCase(post.getStatus().trim());
+
+        if (isOwner && isApproved) {
+            layoutClaimSection.setVisibility(View.VISIBLE);
+            tvClaimSectionTitle.setText(R.string.claim_review_title);
+            tvClaimDescription.setVisibility(View.GONE);
+            btnClaimAction.setVisibility(View.GONE);
+            btnViewClaims.setVisibility(View.VISIBLE);
+            return; // Owner view is fully resolved; skip claimant-submitted state.
+        } else {
+            tvClaimSectionTitle.setText(R.string.detail_claim_section_title);
+            tvClaimDescription.setVisibility(View.VISIBLE);
+            btnClaimAction.setVisibility(View.VISIBLE);
+            btnViewClaims.setVisibility(View.GONE);
+        }
 
         // Restore submitted state if user already claimed (survives server refresh)
         if (claimSubmitted) {
@@ -299,14 +338,14 @@ public class PostDetailActivity extends AppCompatActivity {
 
         btnSend.setOnClickListener(v -> {
             btnSend.setEnabled(false);
-            btnSend.setText("Đang xử lý...");
+            btnSend.setText(R.string.claim_processing);
 
             String msg    = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
             String secret = etSecretInfo.getText() != null ? etSecretInfo.getText().toString().trim() : "";
 
             if (selectedProofUri != null) {
                 // Upload ảnh lên Cloudinary qua NestJS trước, rồi submit claim
-                btnSend.setText("Đang upload ảnh...");
+                btnSend.setText(R.string.claim_uploading_image);
                 uploadProofThenClaim(dialog, btnSend, msg, secret, selectedProofUri);
             } else {
                 // Không có ảnh — submit thẳng
@@ -362,7 +401,7 @@ public class PostDetailActivity extends AppCompatActivity {
 
     private void submitClaim(Dialog dialog, MaterialButton btnSend,
                               String msg, String secret, String imageUrl) {
-        btnSend.setText("Đang gửi...");
+        btnSend.setText(R.string.claim_sending);
 
         CreateClaimRequest request = new CreateClaimRequest(currentPostId);
         if (!msg.isEmpty()) request.setMessage(msg);
@@ -377,7 +416,7 @@ public class PostDetailActivity extends AppCompatActivity {
                     showSuccessDialog();
                 } else {
                     btnSend.setEnabled(true);
-                    btnSend.setText("Send request");
+                    btnSend.setText(R.string.claim_send_request);
                     try {
                         String errBody = response.errorBody() != null
                                 ? response.errorBody().string() : "no body";
@@ -385,10 +424,10 @@ public class PostDetailActivity extends AppCompatActivity {
                     } catch (Exception ignored) {}
                     String err;
                     switch (response.code()) {
-                        case 400: err = "Yêu cầu không hợp lệ"; break;
-                        case 403: err = "Bạn không có quyền gửi yêu cầu này"; break;
-                        case 409: err = "Bạn đã gửi yêu cầu cho bài đăng này rồi"; break;
-                        default:  err = "Gửi thất bại (lỗi " + response.code() + ")";
+                        case 400: err = getString(R.string.claim_error_invalid); break;
+                        case 403: err = getString(R.string.claim_error_forbidden); break;
+                        case 409: err = getString(R.string.claim_error_duplicate); break;
+                        default:  err = getString(R.string.claim_error_send_failed, response.code());
                     }
                     Toast.makeText(PostDetailActivity.this, err, Toast.LENGTH_LONG).show();
                 }
@@ -397,8 +436,8 @@ public class PostDetailActivity extends AppCompatActivity {
             @Override
             public void onFailure(@NonNull Call<Claim> call, @NonNull Throwable t) {
                 btnSend.setEnabled(true);
-                btnSend.setText("Send request");
-                Toast.makeText(PostDetailActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+                btnSend.setText(R.string.claim_send_request);
+                Toast.makeText(PostDetailActivity.this, R.string.claim_network_error, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -430,27 +469,67 @@ public class PostDetailActivity extends AppCompatActivity {
 
     private void markClaimSubmitted() {
         claimSubmitted = true;
-        btnClaimAction.setText("VERIFICATION REQUEST SENT");
+        btnClaimAction.setText(R.string.claim_request_sent_button);
         btnClaimAction.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#888888")));
         btnClaimAction.setEnabled(false);
-        tvClaimDescription.setText("Your verification request has been sent. The poster will review and contact you.");
+        tvClaimDescription.setText(R.string.claim_request_sent_desc);
     }
 
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
-    private String getCategoryDisplayName(String category) {
-        if (category == null) return "Khác";
-        switch (category.toLowerCase().trim()) {
-            case "electronics": return "Thiết bị Điện tử";
-            case "clothing":    return "Quần áo & Phụ kiện";
-            case "documents":   return "Giấy tờ tùy thân";
-            case "keys":        return "Chìa khóa";
-            case "pets":        return "Thú cưng";
-            case "wallets":     return "Ví & Bóp tiền";
-            default:
-                return category.substring(0, 1).toUpperCase() + category.substring(1);
+    /**
+     * Binds the image carousel: shows a placeholder when there are no images,
+     * a single page for one image, or a swipeable pager with dot indicator and
+     * "1/N" counter for multiple images.
+     */
+    private void bindImages(java.util.List<String> imageUrls) {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        if (imageUrls != null) {
+            for (String u : imageUrls) {
+                if (u != null && !u.trim().isEmpty()) urls.add(u);
+            }
+        }
+
+        // Detach any previous dot mediator before re-binding (onResume re-runs this).
+        if (imageDotsMediator != null) {
+            imageDotsMediator.detach();
+            imageDotsMediator = null;
+        }
+
+        if (urls.isEmpty()) {
+            ivDetailImagePlaceholder.setVisibility(View.VISIBLE);
+            vpDetailImages.setVisibility(View.GONE);
+            tvImageCounter.setVisibility(View.GONE);
+            tabImageDots.setVisibility(View.GONE);
+            imagePagerAdapter.setImages(null);
+            return;
+        }
+
+        ivDetailImagePlaceholder.setVisibility(View.GONE);
+        vpDetailImages.setVisibility(View.VISIBLE);
+        imagePagerAdapter.setImages(urls);
+
+        boolean multiple = urls.size() > 1;
+        if (multiple) {
+            tabImageDots.setVisibility(View.VISIBLE);
+            imageDotsMediator = new TabLayoutMediator(tabImageDots, vpDetailImages,
+                    (tab, position) -> { /* dot indicators only — no labels */ });
+            imageDotsMediator.attach();
+        } else {
+            tabImageDots.setVisibility(View.GONE);
+        }
+        updateImageCounter(vpDetailImages.getCurrentItem(), urls.size());
+    }
+
+    /** Updates the "1/N" overlay; hidden when there's a single image. */
+    private void updateImageCounter(int position, int total) {
+        if (total > 1) {
+            tvImageCounter.setVisibility(View.VISIBLE);
+            tvImageCounter.setText((position + 1) + "/" + total);
+        } else {
+            tvImageCounter.setVisibility(View.GONE);
         }
     }
 
@@ -466,22 +545,4 @@ public class PostDetailActivity extends AppCompatActivity {
         }
     }
 
-    private String getRelativeTime(String isoString) {
-        if (isoString == null || isoString.isEmpty()) return "vài giây trước";
-        try {
-            Instant instant = Instant.parse(isoString);
-            long diff  = System.currentTimeMillis() - instant.toEpochMilli();
-            if (diff < 0) diff = 0;
-            long mins  = diff / 60_000;
-            long hours = diff / 3_600_000;
-            long days  = diff / 86_400_000;
-            if (mins  < 1)  return "Vừa xong";
-            if (mins  < 60) return mins + " phút trước";
-            if (hours < 24) return hours + " giờ trước";
-            if (days  < 7)  return days + " ngày trước";
-            return formatDisplayDate(isoString);
-        } catch (Exception e) {
-            try { return isoString.split("T")[0]; } catch (Exception ex) { return "vài ngày trước"; }
-        }
-    }
 }

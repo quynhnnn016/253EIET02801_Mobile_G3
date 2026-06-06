@@ -549,9 +549,10 @@
             android:layout_marginEnd="6dp">
 
             <TextView
+                android:id="@+id/tvClaimSectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Claim ownership"
+                android:text="@string/detail_claim_section_title"
                 android:textColor="#1A3A5C"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -561,7 +562,7 @@
                 android:id="@+id/tvClaimDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="If you think this is yours, please confirm to send a matching request to the person holding the item."
+                android:text="@string/claim_ownership_desc"
                 android:textColor="#555555"
                 android:textSize="10sp"
                 android:lineSpacingMultiplier="1.2"
@@ -572,11 +573,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:backgroundTint="#1A3A5C"
-                android:text="CONFIRM THIS IS MY ITEM"
+                android:text="@string/claim_confirm_button"
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 app:cornerRadius="8dp" />
+
+            <!-- Owner-only entry point: shown only for the post author when the
+                 post is APPROVED. Replaces the claimant controls above. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewClaims"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:backgroundTint="#1976D2"
+                android:text="@string/detail_view_claims"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="8dp"
+                tools:visibility="visible" />
 
         </LinearLayout>
 
@@ -591,7 +607,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Post information"
+                android:text="@string/detail_post_info_header"
                 android:textColor="#1A3A5C"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -605,14 +621,14 @@
                 android:textSize="10sp"
                 android:lineSpacingMultiplier="1.2"
                 android:layout_marginBottom="8dp"
-                android:text="Date posted: —" />
+                tools:text="Date posted: —" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCallContact"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:backgroundTint="#27AE60"
-                android:text="TEXT WITH THE POSTER"
+                android:text="@string/detail_contact_button"
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
