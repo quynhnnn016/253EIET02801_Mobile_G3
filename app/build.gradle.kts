@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.google.services)
 }
 
 val localProperties = Properties()
@@ -54,10 +53,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
-
-    // Firebase — Firestore only (Auth/Storage/Messaging replaced by NestJS)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.firestore)
 
     // Retrofit2 + Gson Converter
     implementation(libs.retrofit.core)

@@ -129,6 +129,10 @@
     <string name="attr_date">Lost/found date</string>
     <string name="detail_claim_button">Request / Contact</string>
     <string name="detail_claim_section_title">Claim ownership</string>
+    <string name="claim_ownership_desc">If you think this is yours, please confirm to send a matching request to the person holding the item.</string>
+    <string name="claim_confirm_button">CONFIRM THIS IS MY ITEM</string>
+    <string name="detail_post_info_header">Post information</string>
+    <string name="detail_contact_button">TEXT WITH THE POSTER</string>
     <string name="detail_no_title">(No title)</string>
     <string name="detail_no_description">No description.</string>
     <string name="detail_address_unknown">Address not specified</string>
@@ -178,4 +182,56 @@
     <string name="claim_status_successful">Accepted</string>
     <string name="claim_status_rejected">Rejected</string>
     <string name="claim_status_cancelled">Cancelled</string>
+
+    <!-- Post detail: info block + claim dialog -->
+    <string name="detail_post_info">Date posted: %1$s\nUpdated: %2$s\nPosted by: %3$s</string>
+    <string name="claim_processing">Processing…</string>
+    <string name="claim_uploading_image">Uploading image…</string>
+    <string name="claim_sending">Sending…</string>
+    <string name="claim_send_request">Send request</string>
+    <string name="claim_error_invalid">Invalid request</string>
+    <string name="claim_error_forbidden">You don\'t have permission to send this request</string>
+    <string name="claim_error_duplicate">You\'ve already sent a request for this post</string>
+    <string name="claim_error_send_failed">Submission failed (error %1$d)</string>
+    <string name="claim_network_error">Network connection error</string>
+    <string name="claim_request_sent_button">VERIFICATION REQUEST SENT</string>
+    <string name="claim_request_sent_desc">Your verification request has been sent. The poster will review and contact you.</string>
+
+    <!-- Edit post -->
+    <string name="edit_title">Edit post</string>
+    <string name="edit_submit">Update post</string>
+    <string name="edit_submitting">Updating…</string>
+    <string name="edit_not_found">Post not found</string>
+    <string name="edit_not_editable">This post can\'t be edited</string>
+    <string name="edit_reject_reason">Rejection reason: %1$s</string>
+    <string name="edit_load_error">Error loading the post</string>
+    <string name="edit_network_error">Network error</string>
+    <string name="edit_current_images">Current photos: %1$d</string>
+    <string name="edit_need_login">You\'re not signed in. Please sign in again!</string>
+    <string name="edit_update_success">Updated successfully!</string>
+    <string name="edit_update_error">Something went wrong, please try again.</string>
+
+    <!-- Activity labels (task switcher / recents) -->
+    <string name="title_search">Search</string>
+    <string name="title_create_claim">Send claim request</string>
+
+    <!-- Common actions / content descriptions -->
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="cd_upload">Upload</string>
+    <string name="cd_success">Success</string>
+
+    <!-- Claim dialog (create) -->
+    <string name="claim_dialog_title">Confirm this is my item</string>
+    <string name="claim_dialog_note_label">Note on circumstances (Optional)</string>
+    <string name="claim_dialog_note_desc">Fill in reference information that can verify this is your property.</string>
+    <string name="claim_dialog_note_hint">Example: I dropped this document on… That day I studied at…</string>
+    <string name="claim_dialog_secret_label">Confidential information (Optional)</string>
+    <string name="claim_dialog_secret_hint">For example: the ID number recorded on the document, date of issue, …</string>
+    <string name="claim_dialog_upload_label">Upload photo evidence *</string>
+    <string name="claim_dialog_upload_max">(Maximum 5MB)</string>
+    <string name="claim_dialog_upload_hint">Click to select a photo as proof</string>
+
+    <!-- Claim success dialog -->
+    <string name="claim_success_message">Submitted verification request successfully</string>
 </resources>

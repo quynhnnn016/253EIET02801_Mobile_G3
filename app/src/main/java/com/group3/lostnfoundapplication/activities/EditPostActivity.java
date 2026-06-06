@@ -75,7 +75,7 @@ public class EditPostActivity extends AppCompatActivity {
 
         postId = getIntent().getStringExtra(EXTRA_POST_ID);
         if (postId == null || postId.isEmpty()) {
-            Toast.makeText(this, "Không tìm thấy bài đăng", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.edit_not_found, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -93,7 +93,7 @@ public class EditPostActivity extends AppCompatActivity {
             if (backBtn != null && backBtn.getParent() instanceof LinearLayout) {
                 LinearLayout parent = (LinearLayout) backBtn.getParent();
                 if (parent.getChildCount() > 1 && parent.getChildAt(1) instanceof TextView) {
-                    ((TextView) parent.getChildAt(1)).setText("Chỉnh sửa bài đăng");
+                    ((TextView) parent.getChildAt(1)).setText(R.string.edit_title);
                 }
             }
         } catch (Exception e) {
@@ -118,7 +118,7 @@ public class EditPostActivity extends AppCompatActivity {
         etDate = findViewById(R.id.etDate);
         btnSelectImages = findViewById(R.id.btnSelectImages);
         btnSubmit = findViewById(R.id.btnSubmit);
-        btnSubmit.setText("Cập nhật bài đăng");
+        btnSubmit.setText(R.string.edit_submit);
         llImageContainer = findViewById(R.id.llImageContainer);
         tvImageCount = findViewById(R.id.tvImageCount);
 
@@ -138,7 +138,7 @@ public class EditPostActivity extends AppCompatActivity {
                     currentPost = response.body();
                     verifyStatusAndPopulate();
                 } else {
-                    Toast.makeText(EditPostActivity.this, "Lỗi khi tải bài đăng", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(EditPostActivity.this, R.string.edit_load_error, Toast.LENGTH_SHORT).show();
                     finish();
                 }
             }
@@ -146,7 +146,7 @@ public class EditPostActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<Post> call, Throwable t) {
                 btnSubmit.setEnabled(true);
-                Toast.makeText(EditPostActivity.this, "Lỗi mạng", Toast.LENGTH_SHORT).show();
+                Toast.makeText(EditPostActivity.this, R.string.edit_network_error, Toast.LENGTH_SHORT).show();
                 finish();
             }
         });
@@ -155,14 +155,14 @@ public class EditPostActivity extends AppCompatActivity {
     private void verifyStatusAndPopulate() {
         String status = currentPost.getStatus() != null ? currentPost.getStatus() : "";
         if (!"NEEDS_UPDATE".equals(status) && !"PENDING_SYSTEM".equals(status) && !"APPROVED".equals(status)) {
-            Toast.makeText(this, "Bài đăng này không thể chỉnh sửa", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.edit_not_editable, Toast.LENGTH_LONG).show();
             finish();
             return;
         }
 
         if ("NEEDS_UPDATE".equals(status) && currentPost.getRejectReason() != null && !currentPost.getRejectReason().isEmpty()) {
             tvRejectReason.setVisibility(View.VISIBLE);
-            tvRejectReason.setText("Lý do từ chối: " + currentPost.getRejectReason());
+            tvRejectReason.setText(getString(R.string.edit_reject_reason, currentPost.getRejectReason()));
         }
 
         // Pre-fill data
@@ -204,7 +204,7 @@ public class EditPostActivity extends AppCompatActivity {
             Glide.with(this).load(url).into(imageView);
             llImageContainer.addView(imageView);
         }
-        tvImageCount.setText("Ảnh hiện tại: " + existingImageUrls.size());
+        tvImageCount.setText(getString(R.string.edit_current_images, existingImageUrls.size()));
     }
 
     private void setupPickers() {
@@ -265,12 +265,12 @@ public class EditPostActivity extends AppCompatActivity {
 
         String authToken = SessionManager.getAuthToken(this);
         if (authToken == null || authToken.isEmpty()) {
-            Toast.makeText(this, "Bạn chưa đăng nhập. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.edit_need_login, Toast.LENGTH_LONG).show();
             return;
         }
 
         btnSubmit.setEnabled(false);
-        btnSubmit.setText("Đang cập nhật...");
+        btnSubmit.setText(R.string.edit_submitting);
 
         if (selectedImageUris.isEmpty() && !existingImageUrls.isEmpty()) {
             // Keep existing images
@@ -352,7 +352,7 @@ public class EditPostActivity extends AppCompatActivity {
         if (aborted[0]) return;
         aborted[0] = true;
         btnSubmit.setEnabled(true);
-        btnSubmit.setText("Cập nhật bài đăng");
+        btnSubmit.setText(R.string.edit_submit);
         Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
     }
 
@@ -381,7 +381,7 @@ public class EditPostActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Post> call, Response<Post> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(EditPostActivity.this, "Cập nhật thành công!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(EditPostActivity.this, R.string.edit_update_success, Toast.LENGTH_LONG).show();
                     finish(); // Navigate back to Detail
                 } else {
                     handleError();
@@ -397,7 +397,7 @@ public class EditPostActivity extends AppCompatActivity {
 
     private void handleError() {
         btnSubmit.setEnabled(true);
-        btnSubmit.setText("Cập nhật bài đăng");
-        Toast.makeText(this, "Có lỗi xảy ra, vui lòng thử lại.", Toast.LENGTH_SHORT).show();
+        btnSubmit.setText(R.string.edit_submit);
+        Toast.makeText(this, R.string.edit_update_error, Toast.LENGTH_SHORT).show();
     }
 }

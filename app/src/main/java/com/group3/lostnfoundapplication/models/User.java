@@ -25,18 +25,15 @@ public class User {
     @SerializedName("phone")
     private String phone;
 
-    /** ISO-8601 timestamp string from REST API; Timestamp used for Firestore direct access */
+    /** ISO-8601 timestamp string from the REST API. */
     @SerializedName("created_at")
     private String createdAt;
-
-    @SerializedName("fcmToken")
-    private String fcmToken;
 
     // -------------------------------------------------------------------------
     // Constructors
     // -------------------------------------------------------------------------
 
-    public User() { /* Required by Firestore & Gson */ }
+    public User() { /* Required by Gson */ }
 
     public User(String uid, String displayName, String email) {
         this.uid = uid;
@@ -65,7 +62,4 @@ public class User {
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
-
-    public String getFcmToken() { return fcmToken; }
-    public void setFcmToken(String fcmToken) { this.fcmToken = fcmToken; }
 }
