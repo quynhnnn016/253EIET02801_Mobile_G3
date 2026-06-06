@@ -24,8 +24,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.adapters.ImagePagerAdapter;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.Post;
@@ -54,13 +57,18 @@ public class PostDetailActivity extends AppCompatActivity {
 
     // Activity views
     private ProgressBar progressBar;
-    private ImageView ivDetailImage, btnToolbarBack;
+    private ImageView btnToolbarBack, ivDetailImagePlaceholder;
+    private ViewPager2 vpDetailImages;
+    private TextView tvImageCounter;
+    private TabLayout tabImageDots;
+    private final ImagePagerAdapter imagePagerAdapter = new ImagePagerAdapter();
+    private TabLayoutMediator imageDotsMediator;
     private TextView tvDetailTypeBadge, tvDetailStatusBadge;
     private TextView tvDetailTitle, tvDetailCategory, tvDetailTime;
     private TextView tvDetailDescription, tvDetailAddress, tvDetailAuthorName;
-    private TextView tvPostInfoDate, tvClaimDescription;
+    private TextView tvPostInfoDate, tvClaimDescription, tvClaimSectionTitle;
     private LinearLayout layoutClaimSection;
-    private MaterialButton btnClaimAction, btnCallContact;
+    private MaterialButton btnClaimAction, btnCallContact, btnViewClaims;
 
     // Dialog views — kept as fields so the picker callback can update them
     private ImageView dialogIvPreview;
@@ -86,6 +94,15 @@ public class PostDetailActivity extends AppCompatActivity {
     private String phoneNumber;
     private boolean claimSubmitted = false;
 
+    /** Keeps the "1/N" counter in sync as the user swipes the image carousel. */
+    private final ViewPager2.OnPageChangeCallback pageChangeCallback =
+            new ViewPager2.OnPageChangeCallback() {
+                @Override
+                public void onPageSelected(int position) {
+                    updateImageCounter(position, imagePagerAdapter.getItemCount());
+                }
+            };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -109,9 +126,26 @@ public class PostDetailActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        if (imageDotsMediator != null) {
+            imageDotsMediator.detach();
+            imageDotsMediator = null;
+        }
+        if (vpDetailImages != null) {
+            vpDetailImages.unregisterOnPageChangeCallback(pageChangeCallback);
+        }
+        super.onDestroy();
+    }
+
     private void bindViews() {
-        progressBar         = findViewById(R.id.progressBar);
-        ivDetailImage       = findViewById(R.id.ivDetailImage);
+        progressBar              = findViewById(R.id.progressBar);
+        vpDetailImages           = findViewById(R.id.vpDetailImages);
+        ivDetailImagePlaceholder = findViewById(R.id.ivDetailImagePlaceholder);
+        tvImageCounter           = findViewById(R.id.tvImageCounter);
+        tabImageDots             = findViewById(R.id.tabImageDots);
+        vpDetailImages.setAdapter(imagePagerAdapter);
+        vpDetailImages.registerOnPageChangeCallback(pageChangeCallback);
         tvDetailTypeBadge   = findViewById(R.id.tvDetailTypeBadge);
         tvDetailStatusBadge = findViewById(R.id.tvDetailStatusBadge);
         tvDetailTitle       = findViewById(R.id.tvDetailTitle);
@@ -125,6 +159,8 @@ public class PostDetailActivity extends AppCompatActivity {
         layoutClaimSection  = findViewById(R.id.layoutClaimSection);
         btnClaimAction      = findViewById(R.id.btnClaimAction);
         btnCallContact      = findViewById(R.id.btnCallContact);
+        btnViewClaims       = findViewById(R.id.btnViewClaims);
+        tvClaimSectionTitle = findViewById(R.id.tvClaimSectionTitle);
         btnToolbarBack      = findViewById(R.id.btnToolbarBack);
 
         btnToolbarBack.setOnClickListener(v -> finish());
@@ -141,6 +177,14 @@ public class PostDetailActivity extends AppCompatActivity {
 
         btnClaimAction.setOnClickListener(v -> {
             if (!claimSubmitted) showClaimDialog();
+        });
+
+        // Owner-only: open the claim-review screen for this post.
+        btnViewClaims.setOnClickListener(v -> {
+            if (currentPostId == null || currentPostId.isEmpty()) return;
+            Intent intent = new Intent(this, ClaimReviewActivity.class);
+            intent.putExtra(ClaimReviewActivity.EXTRA_POST_ID, currentPostId);
+            startActivity(intent);
         });
     }
 
@@ -202,16 +246,7 @@ public class PostDetailActivity extends AppCompatActivity {
                 "Posted by: "   + author
         );
 
-        String imageUrl = null;
-        if (post.getImageUrls() != null && !post.getImageUrls().isEmpty()) {
-            imageUrl = post.getImageUrls().get(0);
-        }
-        Glide.with(this)
-                .load(imageUrl)
-                .transform(new CenterCrop(), new RoundedCorners(24))
-                .placeholder(android.R.drawable.ic_menu_gallery)
-                .error(android.R.drawable.stat_notify_error)
-                .into(ivDetailImage);
+        bindImages(post.getImageUrls());
 
         String type = post.getType() != null ? post.getType().toLowerCase().trim() : "";
         if ("lost".equals(type)) {
@@ -249,6 +284,30 @@ public class PostDetailActivity extends AppCompatActivity {
                 || "closed".equals(status);
         boolean showClaim = isFoundPost && !isClosedStatus;
         layoutClaimSection.setVisibility(showClaim ? View.VISIBLE : View.GONE);
+
+        // ── Owner entry point ────────────────────────────────────────────────
+        // Only the post author sees the "View claim requests" action, and only
+        // while the post is APPROVED. For the owner we swap out the claimant
+        // controls (you can't claim your own item).
+        String currentUserId = SessionManager.getUserId(this);
+        String ownerId = post.getAuthorId();
+        boolean isOwner = currentUserId != null && currentUserId.equals(ownerId);
+        boolean isApproved = post.getStatus() != null
+                && "APPROVED".equalsIgnoreCase(post.getStatus().trim());
+
+        if (isOwner && isApproved) {
+            layoutClaimSection.setVisibility(View.VISIBLE);
+            tvClaimSectionTitle.setText(R.string.claim_review_title);
+            tvClaimDescription.setVisibility(View.GONE);
+            btnClaimAction.setVisibility(View.GONE);
+            btnViewClaims.setVisibility(View.VISIBLE);
+            return; // Owner view is fully resolved; skip claimant-submitted state.
+        } else {
+            tvClaimSectionTitle.setText(R.string.detail_claim_section_title);
+            tvClaimDescription.setVisibility(View.VISIBLE);
+            btnClaimAction.setVisibility(View.VISIBLE);
+            btnViewClaims.setVisibility(View.GONE);
+        }
 
         // Restore submitted state if user already claimed (survives server refresh)
         if (claimSubmitted) {
@@ -439,6 +498,60 @@ public class PostDetailActivity extends AppCompatActivity {
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Binds the image carousel: shows a placeholder when there are no images,
+     * a single page for one image, or a swipeable pager with dot indicator and
+     * "1/N" counter for multiple images.
+     */
+    private void bindImages(java.util.List<String> imageUrls) {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        if (imageUrls != null) {
+            for (String u : imageUrls) {
+                if (u != null && !u.trim().isEmpty()) urls.add(u);
+            }
+        }
+
+        // Detach any previous dot mediator before re-binding (onResume re-runs this).
+        if (imageDotsMediator != null) {
+            imageDotsMediator.detach();
+            imageDotsMediator = null;
+        }
+
+        if (urls.isEmpty()) {
+            ivDetailImagePlaceholder.setVisibility(View.VISIBLE);
+            vpDetailImages.setVisibility(View.GONE);
+            tvImageCounter.setVisibility(View.GONE);
+            tabImageDots.setVisibility(View.GONE);
+            imagePagerAdapter.setImages(null);
+            return;
+        }
+
+        ivDetailImagePlaceholder.setVisibility(View.GONE);
+        vpDetailImages.setVisibility(View.VISIBLE);
+        imagePagerAdapter.setImages(urls);
+
+        boolean multiple = urls.size() > 1;
+        if (multiple) {
+            tabImageDots.setVisibility(View.VISIBLE);
+            imageDotsMediator = new TabLayoutMediator(tabImageDots, vpDetailImages,
+                    (tab, position) -> { /* dot indicators only — no labels */ });
+            imageDotsMediator.attach();
+        } else {
+            tabImageDots.setVisibility(View.GONE);
+        }
+        updateImageCounter(vpDetailImages.getCurrentItem(), urls.size());
+    }
+
+    /** Updates the "1/N" overlay; hidden when there's a single image. */
+    private void updateImageCounter(int position, int total) {
+        if (total > 1) {
+            tvImageCounter.setVisibility(View.VISIBLE);
+            tvImageCounter.setText((position + 1) + "/" + total);
+        } else {
+            tvImageCounter.setVisibility(View.GONE);
+        }
+    }
 
     private String getCategoryDisplayName(String category) {
         if (category == null) return "Khác";

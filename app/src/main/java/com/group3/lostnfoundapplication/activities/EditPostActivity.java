@@ -22,15 +22,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Post;
+import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -38,6 +36,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -275,8 +278,8 @@ public class EditPostActivity extends AppCompatActivity {
             uploadedImageUrls.addAll(existingImageUrls);
             submitPost();
         } else if (!selectedImageUris.isEmpty()) {
-            // Upload new images
-            uploadImagesToFirebase();
+            // Upload new images to Cloudinary (via the backend), then submit.
+            uploadImagesToCloudinary();
         } else {
             // No images at all (is that allowed? CreatePost allows it if empty)
             uploadedImageUrls.clear();
@@ -284,29 +287,73 @@ public class EditPostActivity extends AppCompatActivity {
         }
     }
 
-    private void uploadImagesToFirebase() {
+    /**
+     * Uploads each newly-picked image to Cloudinary through the backend's
+     * {@code POST /items/upload-image} endpoint (NO Firebase). When every upload
+     * has returned a URL, {@link #submitPost()} runs once with the collected URLs.
+     */
+    private void uploadImagesToCloudinary() {
         uploadedImageUrls.clear();
-        FirebaseStorage storage = FirebaseStorage.getInstance();
-        StorageReference storageRef = storage.getReference().child("post_images");
+        final int total = selectedImageUris.size();
+        final AtomicInteger completed = new AtomicInteger(0);
+        // One-shot guard so a single failure doesn't fire the error path repeatedly.
+        final boolean[] aborted = {false};
 
         for (Uri uri : selectedImageUris) {
-            String fileName = UUID.randomUUID().toString();
-            StorageReference fileRef = storageRef.child(fileName);
+            MultipartBody.Part part;
+            try {
+                InputStream is = getContentResolver().openInputStream(uri);
+                if (is == null) {
+                    onImageUploadFailed(aborted);
+                    return;
+                }
+                byte[] bytes = is.readAllBytes();
+                is.close();
 
-            fileRef.putFile(uri).addOnSuccessListener(taskSnapshot -> {
-                fileRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
-                    uploadedImageUrls.add(downloadUri.toString());
-                    if (uploadedImageUrls.size() == selectedImageUris.size()) {
-                        submitPost();
+                String mimeType = getContentResolver().getType(uri);
+                if (mimeType == null) mimeType = "image/jpeg";
+
+                RequestBody reqBody = RequestBody.create(MediaType.parse(mimeType), bytes);
+                part = MultipartBody.Part.createFormData(
+                        "file", UUID.randomUUID().toString() + ".jpg", reqBody);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to read image for upload: " + e.getMessage(), e);
+                onImageUploadFailed(aborted);
+                return;
+            }
+
+            ApiClient.getService().uploadImage(part).enqueue(new Callback<UploadResponse>() {
+                @Override
+                public void onResponse(Call<UploadResponse> call, Response<UploadResponse> response) {
+                    if (aborted[0]) return;
+                    if (response.isSuccessful() && response.body() != null
+                            && response.body().getUrl() != null) {
+                        uploadedImageUrls.add(response.body().getUrl());
+                        if (completed.incrementAndGet() == total) {
+                            submitPost();
+                        }
+                    } else {
+                        Log.e(TAG, "Image upload failed, code: " + response.code());
+                        onImageUploadFailed(aborted);
                     }
-                });
-            }).addOnFailureListener(e -> {
-                Log.e(TAG, "Upload failed", e);
-                btnSubmit.setEnabled(true);
-                btnSubmit.setText("Cập nhật bài đăng");
-                Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onFailure(Call<UploadResponse> call, Throwable t) {
+                    Log.e(TAG, "Image upload network error", t);
+                    onImageUploadFailed(aborted);
+                }
             });
         }
+    }
+
+    /** Resets the submit button and shows the upload error once. */
+    private void onImageUploadFailed(boolean[] aborted) {
+        if (aborted[0]) return;
+        aborted[0] = true;
+        btnSubmit.setEnabled(true);
+        btnSubmit.setText("Cập nhật bài đăng");
+        Toast.makeText(this, R.string.create_upload_failed, Toast.LENGTH_SHORT).show();
     }
 
     private void submitPost() {

@@ -70,6 +70,12 @@
             android:exported="false"
             android:label="Bài đăng của tôi" />
 
+        <!-- Claim Review Screen (post owner reviews incoming claims) -->
+        <activity
+            android:name=".activities.ClaimReviewActivity"
+            android:exported="false"
+            android:label="Yêu cầu nhận lại" />
+
     </application>
 
 </manifest>
