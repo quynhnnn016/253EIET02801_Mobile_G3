@@ -34,6 +34,14 @@ public interface ApiService {
     @POST("auth/login")
     Call<LoginResponse> login(@Body Map<String, String> body);
 
+    /** POST /auth/register — register new user */
+    @POST("auth/register")
+    Call<LoginResponse> register(@Body Map<String, String> body);
+
+    /** POST /auth/forgot-password — request password reset */
+    @POST("auth/forgot-password")
+    Call<Map<String, Object>> forgotPassword(@Body Map<String, String> body);
+
     // ── Posts ─────────────────────────────────────────────────────────────────
 
     /**

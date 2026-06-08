@@ -57,6 +57,17 @@
             app:tint="#1976D2" />
 
         <ImageButton
+            android:id="@+id/btnLogout"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/btnMyPosts"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_logout"
+            android:src="@android:drawable/ic_lock_power_off"
+            app:tint="#D32F2F" />
+
+        <ImageButton
             android:id="@+id/btnMyPosts"
             android:layout_width="48dp"
             android:layout_height="48dp"

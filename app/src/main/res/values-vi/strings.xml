@@ -20,7 +20,23 @@
     <string name="login_processing"></string>
     <string name="login_google_soon">Đăng nhập Google — sắp ra mắt!</string>
     <string name="login_reset_soon">Đặt lại mật khẩu — sắp ra mắt!</string>
-    <string name="login_register_soon">Đăng ký — sắp ra mắt!</string>
+    <!-- Register screen -->
+    <string name="register_title">Tạo tài khoản</string>
+    <string name="register_subtitle">Điền thông tin để bắt đầu</string>
+    <string name="hint_full_name">Họ và tên</string>
+    <string name="hint_phone">Số điện thoại</string>
+    <string name="btn_create_account">Đăng ký</string>
+    <string name="already_have_account">Đã có tài khoản?</string>
+    <string name="error_name_empty">Vui lòng nhập họ tên</string>
+    <string name="error_phone_empty">Vui lòng nhập số điện thoại</string>
+    <string name="register_success">Tạo tài khoản thành công!</string>
+    <string name="register_success_login">Đã tạo tài khoản! Vui lòng đăng nhập.</string>
+
+    <!-- Forgot Password screen -->
+    <string name="forgot_password_title">Quên mật khẩu</string>
+    <string name="forgot_password_subtitle">Nhập email của bạn để nhận hướng dẫn khôi phục</string>
+    <string name="btn_send_instructions">Gửi hướng dẫn</string>
+    <string name="forgot_password_success">Đã gửi hướng dẫn! Vui lòng kiểm tra email.</string>
 
     <!-- Validation messages -->
     <string name="error_email_empty">Vui lòng nhập email của bạn</string>
@@ -33,6 +49,7 @@
     <string name="main_subtitle">Khám phá và tìm kiếm tin đăng quanh bạn</string>
     <string name="cd_search">Tìm kiếm</string>
     <string name="cd_my_posts">Bài đăng của tôi</string>
+    <string name="action_logout">Đăng xuất</string>
     <string name="feed_empty">Chưa có bài đăng nào</string>
     <string name="feed_load_more_failed">Không thể tải thêm dữ liệu. Vui lòng thử lại.</string>
     <string name="feed_connect_failed">Không thể kết nối đến máy chủ.</string>

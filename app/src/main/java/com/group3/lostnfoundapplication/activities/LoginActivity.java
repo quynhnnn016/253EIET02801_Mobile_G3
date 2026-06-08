@@ -80,10 +80,10 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, "Google sign-in — coming soon!", Toast.LENGTH_SHORT).show());
 
         tvForgotPassword.setOnClickListener(v ->
-                Toast.makeText(this, "Password reset — coming soon!", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, ForgotPasswordActivity.class)));
 
         tvRegister.setOnClickListener(v ->
-                Toast.makeText(this, "Register — coming soon!", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, RegisterActivity.class)));
     }
 
     private void attemptLogin() {

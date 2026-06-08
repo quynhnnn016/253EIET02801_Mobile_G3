@@ -29,6 +29,18 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".activities.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.LostnFoundApplication.Login"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activities.ForgotPasswordActivity"
+            android:exported="false"
+            android:theme="@style/Theme.LostnFoundApplication.Login"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Main screen (navigated to after login) -->
         <activity
             android:name=".MainActivity"
