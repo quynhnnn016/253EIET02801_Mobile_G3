@@ -3,6 +3,7 @@ package com.group3.lostnfoundapplication.activities;
 import android.app.DatePickerDialog;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.ImageView;
@@ -19,22 +20,30 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
-import com.group3.lostnfoundapplication.models.Post;
+import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
-import com.group3.lostnfoundapplication.network.ApiResponse;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
+import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class CreatePostActivity extends AppCompatActivity {
+
+    private static final String TAG = "CREATE_POST";
 
     private RadioGroup rgPostType;
     private TextInputEditText etTitle, etDescription, etLocation, etColor, etBrand, etDistinctiveMarks, etDate;
@@ -44,6 +53,7 @@ public class CreatePostActivity extends AppCompatActivity {
     private android.widget.TextView tvImageCount;
 
     private final List<Uri> selectedImageUris = new ArrayList<>();
+    private final List<String> uploadedImageUrls = new ArrayList<>();
 
     private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleMedia;
 
@@ -144,47 +154,175 @@ public class CreatePostActivity extends AppCompatActivity {
 
         btnSubmit.setEnabled(false);
         btnSubmit.setText("Đang xử lý...");
-        submitPost();
+
+        if (!selectedImageUris.isEmpty()) {
+            // Upload images to Cloudinary via backend first, then submit post
+            uploadImagesToCloudinary();
+        } else {
+            // No images selected — submit directly
+            uploadedImageUrls.clear();
+            submitPost();
+        }
     }
 
+    // -------------------------------------------------------------------------
+    // Image Upload (uses POST /items/upload-image → Cloudinary)
+    // -------------------------------------------------------------------------
+
+    private void uploadImagesToCloudinary() {
+        uploadedImageUrls.clear();
+        final int total = selectedImageUris.size();
+        final AtomicInteger completed = new AtomicInteger(0);
+        final boolean[] aborted = {false};
+
+        btnSubmit.setText("Đang tải ảnh...");
+
+        for (Uri uri : selectedImageUris) {
+            MultipartBody.Part part;
+            try {
+                InputStream is = getContentResolver().openInputStream(uri);
+                if (is == null) {
+                    onImageUploadFailed(aborted);
+                    return;
+                }
+                byte[] bytes = is.readAllBytes();
+                is.close();
+
+                String mimeType = getContentResolver().getType(uri);
+                if (mimeType == null) mimeType = "image/jpeg";
+
+                RequestBody reqBody = RequestBody.create(MediaType.parse(mimeType), bytes);
+                part = MultipartBody.Part.createFormData(
+                        "file", UUID.randomUUID().toString() + ".jpg", reqBody);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to read image for upload: " + e.getMessage(), e);
+                onImageUploadFailed(aborted);
+                return;
+            }
+
+            ApiClient.getService().uploadImage(part).enqueue(new Callback<UploadResponse>() {
+                @Override
+                public void onResponse(Call<UploadResponse> call, Response<UploadResponse> response) {
+                    if (aborted[0]) return;
+                    if (response.isSuccessful() && response.body() != null
+                            && response.body().getUrl() != null) {
+                        synchronized (uploadedImageUrls) {
+                            uploadedImageUrls.add(response.body().getUrl());
+                        }
+                        Log.d(TAG, "✅ Image uploaded: " + response.body().getUrl());
+                        if (completed.incrementAndGet() == total) {
+                            submitPost();
+                        }
+                    } else {
+                        Log.e(TAG, "Image upload failed, code: " + response.code());
+                        onImageUploadFailed(aborted);
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<UploadResponse> call, Throwable t) {
+                    Log.e(TAG, "Image upload network error", t);
+                    onImageUploadFailed(aborted);
+                }
+            });
+        }
+    }
+
+    private void onImageUploadFailed(boolean[] aborted) {
+        if (aborted[0]) return;
+        aborted[0] = true;
+        runOnUiThread(() -> {
+            btnSubmit.setEnabled(true);
+            btnSubmit.setText(R.string.create_submit);
+            Toast.makeText(this, R.string.create_error_generic, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Submit Post — uses Map<String,Object> matching backend CreatePostDto
+    // -------------------------------------------------------------------------
+
     private void submitPost() {
-        Post post = new Post();
-        post.setTitle(etTitle.getText().toString().trim());
-        post.setDescription(etDescription.getText() != null ? etDescription.getText().toString().trim() : "");
-        post.setCategory(actvCategory.getText().toString().trim());
-        post.setLocationAddress(etLocation.getText() != null ? etLocation.getText().toString().trim() : "");
-        post.setColor(etColor.getText() != null ? etColor.getText().toString().trim() : "");
-        post.setBrand(etBrand.getText() != null ? etBrand.getText().toString().trim() : "");
-        post.setDistinctiveMarks(etDistinctiveMarks.getText() != null ? etDistinctiveMarks.getText().toString().trim() : "");
-        post.setLostFoundDate(etDate.getText() != null ? etDate.getText().toString().trim() : "");
-        post.setImageUrls(new ArrayList<>());
-        post.setStatus("PENDING_APPROVAL");
+        runOnUiThread(() -> btnSubmit.setText("Đang gửi bài..."));
 
+        // Build request body matching backend CreatePostDto exactly.
+        // Backend expects flat fields: title, description, category, post_type,
+        // location_text (converted to GeoJSON by server), color, brand,
+        // distinctive_marks, lost_found_date, images.
+        // Do NOT send nested location object or status.
+        Map<String, Object> body = new HashMap<>();
+
+        body.put("title", textOf(etTitle));
+        body.put("description", textOf(etDescription));
+        body.put("category", actvCategory.getText().toString().trim());
+
+        // Send location as flat string — backend converts to GeoJSON via location_text
+        String location = textOf(etLocation);
+        if (!location.isEmpty()) {
+            body.put("location_text", location);
+        }
+
+        // Metadata fields — backend merges them into metadata object
+        String color = textOf(etColor);
+        if (!color.isEmpty()) body.put("color", color);
+
+        String brand = textOf(etBrand);
+        if (!brand.isEmpty()) body.put("brand", brand);
+
+        String marks = textOf(etDistinctiveMarks);
+        if (!marks.isEmpty()) body.put("distinctive_marks", marks);
+
+        String date = textOf(etDate);
+        if (!date.isEmpty()) body.put("lost_found_date", date);
+
+        // Images from Cloudinary upload
+        body.put("images", new ArrayList<>(uploadedImageUrls));
+
+        // Post type — backend accepts both "post_type" and "type" (see CreatePostDto)
         RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
-        post.setType(rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND");
+        body.put("post_type", rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND");
 
-        ApiClient.getService().createPost(post).enqueue(new Callback<ApiResponse<Post>>() {
+        // Do NOT send status — backend auto-sets "PENDING_SYSTEM"
+
+        Log.d(TAG, "📤 Submitting post: " + body);
+
+        ApiClient.getService().createPost(body).enqueue(new Callback<Map<String, Object>>() {
             @Override
-            public void onResponse(Call<ApiResponse<Post>> call, Response<ApiResponse<Post>> response) {
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful()) {
+                    Log.d(TAG, "✅ Post created successfully!");
                     Toast.makeText(CreatePostActivity.this,
                             "Bài đăng đã được gửi, đang chờ duyệt", Toast.LENGTH_LONG).show();
                     finish();
                 } else {
-                    handleError();
+                    try {
+                        String errBody = response.errorBody() != null
+                                ? response.errorBody().string() : "no body";
+                        Log.e(TAG, "❌ Create post failed: " + response.code() + " — " + errBody);
+                    } catch (Exception ignored) {}
+                    handleError(response.code());
                 }
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<Post>> call, Throwable t) {
-                handleError();
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                Log.e(TAG, "❌ Create post network error", t);
+                handleError(-1);
             }
         });
     }
 
-    private void handleError() {
+    private void handleError(int code) {
         btnSubmit.setEnabled(true);
         btnSubmit.setText(R.string.create_submit);
-        Toast.makeText(this, R.string.create_error_generic, Toast.LENGTH_SHORT).show();
+        String msg = code == 401
+                ? "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại."
+                : getString(R.string.create_error_generic);
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Safely extracts trimmed text from a TextInputEditText. */
+    private String textOf(TextInputEditText et) {
+        return et.getText() != null ? et.getText().toString().trim() : "";
     }
 }

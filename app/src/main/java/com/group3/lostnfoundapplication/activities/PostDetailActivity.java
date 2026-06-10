@@ -235,6 +235,8 @@ public class PostDetailActivity extends AppCompatActivity {
         if (post.getAuthor() != null) {
             tvDetailAuthorName.setText(post.getAuthor().getDisplayName());
             phoneNumber = post.getAuthor().getPhone();
+        } else if (post.getCreatedByName() != null && !post.getCreatedByName().trim().isEmpty()) {
+            tvDetailAuthorName.setText(post.getCreatedByName());
         } else if (post.getAuthorId() != null && post.getAuthorId().length() > 5) {
             tvDetailAuthorName.setText(
                     getString(R.string.detail_author_user_fmt, post.getAuthorId().substring(0, 5)));
@@ -242,7 +244,8 @@ public class PostDetailActivity extends AppCompatActivity {
             tvDetailAuthorName.setText(R.string.detail_author_anonymous);
         }
 
-        String author = post.getAuthor() != null ? post.getAuthor().getDisplayName() : "—";
+        String author = post.getAuthor() != null ? post.getAuthor().getDisplayName() :
+                (post.getCreatedByName() != null && !post.getCreatedByName().trim().isEmpty() ? post.getCreatedByName() : "—");
         tvPostInfoDate.setText(getString(R.string.detail_post_info,
                 formatDisplayDate(post.getCreatedAt()),
                 formatDisplayDate(post.getUpdatedAt()),
@@ -257,36 +260,38 @@ public class PostDetailActivity extends AppCompatActivity {
         String type = post.getType() != null ? post.getType().toLowerCase().trim() : "";
         String status = post.getStatus() != null ? post.getStatus().toLowerCase().trim() : "";
 
-        // Claim chỉ dành cho FOUND post (người mất đồ xác nhận đồ của mình)
-        boolean isFoundPost = "found".equals(type);
-        boolean isClosedStatus = "returned".equals(status) || "archived".equals(status)
-                || "rejected".equals(status) || "cancelled".equals(status)
-                || "closed".equals(status);
-        boolean showClaim = isFoundPost && !isClosedStatus;
-        layoutClaimSection.setVisibility(showClaim ? View.VISIBLE : View.GONE);
-
-        // ── Owner entry point ────────────────────────────────────────────────
-        // Only the post author sees the "View claim requests" action, and only
-        // while the post is APPROVED. For the owner we swap out the claimant
-        // controls (you can't claim your own item).
+        // ── Claim Section Logic (A7 & B3 Fix) ────────────────────────────────
+        boolean isApproved = "approved".equalsIgnoreCase(status);
         String currentUserId = SessionManager.getUserId(this);
         String ownerId = post.getAuthorId();
         boolean isOwner = currentUserId != null && currentUserId.equals(ownerId);
-        boolean isApproved = post.getStatus() != null
-                && "APPROVED".equalsIgnoreCase(post.getStatus().trim());
 
-        if (isOwner && isApproved) {
+        // Chỉ hiển thị khu vực Claim nếu bài đăng đã được duyệt (APPROVED)
+        if (isApproved) {
             layoutClaimSection.setVisibility(View.VISIBLE);
-            tvClaimSectionTitle.setText(R.string.claim_review_title);
-            tvClaimDescription.setVisibility(View.GONE);
-            btnClaimAction.setVisibility(View.GONE);
-            btnViewClaims.setVisibility(View.VISIBLE);
-            return; // Owner view is fully resolved; skip claimant-submitted state.
+
+            if (isOwner) {
+                // Chủ bài viết -> Xem danh sách claim
+                tvClaimSectionTitle.setText(R.string.claim_review_title);
+                tvClaimDescription.setVisibility(View.GONE);
+                btnClaimAction.setVisibility(View.GONE);
+                btnViewClaims.setVisibility(View.VISIBLE);
+            } else {
+                // Người dùng khác -> Nút gửi Claim (áp dụng cho cả LOST và FOUND)
+                if ("lost".equals(type)) {
+                    tvClaimSectionTitle.setText(R.string.detail_claim_section_title_lost);
+                    tvClaimDescription.setText(R.string.claim_ownership_desc_lost);
+                } else {
+                    tvClaimSectionTitle.setText(R.string.detail_claim_section_title);
+                    tvClaimDescription.setText(R.string.claim_ownership_desc);
+                }
+                tvClaimDescription.setVisibility(View.VISIBLE);
+                btnClaimAction.setVisibility(View.VISIBLE);
+                btnViewClaims.setVisibility(View.GONE);
+            }
         } else {
-            tvClaimSectionTitle.setText(R.string.detail_claim_section_title);
-            tvClaimDescription.setVisibility(View.VISIBLE);
-            btnClaimAction.setVisibility(View.VISIBLE);
-            btnViewClaims.setVisibility(View.GONE);
+            // Nếu bài chưa duyệt (PENDING_SYSTEM) hoặc đã đóng (RETURNED, REJECTED)
+            layoutClaimSection.setVisibility(View.GONE);
         }
 
         // Restore submitted state if user already claimed (survives server refresh)
@@ -421,7 +426,19 @@ public class PostDetailActivity extends AppCompatActivity {
                         String errBody = response.errorBody() != null
                                 ? response.errorBody().string() : "no body";
                         android.util.Log.e("CLAIM", "❌ " + response.code() + " — " + errBody);
+                        
+                        if (errBody.startsWith("{")) {
+                            org.json.JSONObject json = new org.json.JSONObject(errBody);
+                            if (json.has("message")) {
+                                String msg = json.optString("message");
+                                if (!msg.isEmpty()) {
+                                    Toast.makeText(PostDetailActivity.this, msg, Toast.LENGTH_LONG).show();
+                                    return;
+                                }
+                            }
+                        }
                     } catch (Exception ignored) {}
+                    
                     String err;
                     switch (response.code()) {
                         case 400: err = getString(R.string.claim_error_invalid); break;

@@ -147,6 +147,8 @@
     <string name="detail_claim_button">Request / Contact</string>
     <string name="detail_claim_section_title">Claim ownership</string>
     <string name="claim_ownership_desc">If you think this is yours, please confirm to send a matching request to the person holding the item.</string>
+    <string name="detail_claim_section_title_lost">I have this item</string>
+    <string name="claim_ownership_desc_lost">Did you find this item? Please send a message and photo evidence to the owner so they can verify and contact you.</string>
     <string name="claim_confirm_button">CONFIRM THIS IS MY ITEM</string>
     <string name="detail_post_info_header">Post information</string>
     <string name="detail_contact_button">TEXT WITH THE POSTER</string>
