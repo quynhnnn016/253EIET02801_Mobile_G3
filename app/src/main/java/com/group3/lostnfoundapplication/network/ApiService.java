@@ -91,8 +91,8 @@ public interface ApiService {
      * Endpoint: POST /items
      */
     @POST("items")
-    Call<ApiResponse<Post>> createPost(
-            @Body Post post
+    Call<Map<String, Object>> createPost(
+            @Body Map<String, Object> body
     );
 
     /**
