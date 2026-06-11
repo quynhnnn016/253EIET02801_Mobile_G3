@@ -133,8 +133,8 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(LoginActivity.this, "Server không trả về token", Toast.LENGTH_LONG).show();
                         return;
                     }
-                    SessionManager.setAuthToken(LoginActivity.this, token);
-                    if (lr.getUser() != null) SessionManager.setUserId(LoginActivity.this, lr.getUser().getUid());
+                    String userId = (lr.getUser() != null) ? lr.getUser().getUid() : null;
+                    SessionManager.saveSession(LoginActivity.this, token, userId);
                     navigateToMain();
                 } else {
                     String msg = response.code() == 401

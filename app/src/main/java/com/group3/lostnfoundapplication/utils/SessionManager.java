@@ -46,6 +46,18 @@ public final class SessionManager {
         prefs(context).edit().putString(KEY_AUTH_TOKEN, token).apply();
     }
 
+    /** Saves both token and user ID at once to keep logic unified. */
+    public static void saveSession(Context context, String token, String userId) {
+        prefs(context).edit()
+                .putString(KEY_AUTH_TOKEN, token)
+                .putString(KEY_USER_ID, userId)
+                .apply();
+    }
+
+    public static boolean isLoggedIn(Context context) {
+        return getAuthToken(context) != null && getUserId(context) != null;
+    }
+
     public static void clear(Context context) {
         prefs(context).edit().clear().apply();
     }

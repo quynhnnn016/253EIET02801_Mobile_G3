@@ -131,8 +131,8 @@ public class RegisterActivity extends AppCompatActivity {
                     if (token != null && !token.isEmpty()) {
                         // Nhánh 1: Trả về Token -> Login thẳng
                         Toast.makeText(RegisterActivity.this, R.string.register_success, Toast.LENGTH_SHORT).show();
-                        SessionManager.setAuthToken(RegisterActivity.this, token);
-                        if (lr.getUser() != null) SessionManager.setUserId(RegisterActivity.this, lr.getUser().getUid());
+                        String userId = (lr.getUser() != null) ? lr.getUser().getUid() : null;
+                        SessionManager.saveSession(RegisterActivity.this, token, userId);
                         navigateToMain();
                     } else {
                         // Nhánh 2: Trả về Success -> Về Login
