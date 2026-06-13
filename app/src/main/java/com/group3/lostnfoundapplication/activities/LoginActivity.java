@@ -37,7 +37,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputLayout tilEmail, tilPassword;
     private TextInputEditText etEmail, etPassword;
     private MaterialButton btnLogin, btnGoogleSignIn;
-    private TextView tvForgotPassword, tvRegister;
+    private TextView tvForgotPassword, tvRegister, tvGuest;
     private ProgressBar progressBar;
 
     @Override
@@ -70,6 +70,7 @@ public class LoginActivity extends AppCompatActivity {
         btnGoogleSignIn  = findViewById(R.id.btnGoogleSignIn);
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
         tvRegister       = findViewById(R.id.tvRegister);
+        tvGuest          = findViewById(R.id.tvGuest);
         progressBar      = findViewById(R.id.progressBar);
     }
 
@@ -84,6 +85,8 @@ public class LoginActivity extends AppCompatActivity {
 
         tvRegister.setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));
+
+        tvGuest.setOnClickListener(v -> navigateToMain());
     }
 
     private void attemptLogin() {
@@ -163,6 +166,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void navigateToMain() {
+        if (getIntent().getBooleanExtra("is_from_protected_action", false)) {
+            finish();
+            return;
+        }
+
         startActivity(new Intent(this, MainActivity.class));
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(OVERRIDE_TRANSITION_OPEN,
