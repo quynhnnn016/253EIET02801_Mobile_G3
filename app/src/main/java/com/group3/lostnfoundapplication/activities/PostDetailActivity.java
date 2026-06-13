@@ -166,25 +166,31 @@ public class PostDetailActivity extends AppCompatActivity {
         btnToolbarBack.setOnClickListener(v -> finish());
 
         btnCallContact.setOnClickListener(v -> {
-            if (phoneNumber != null && !phoneNumber.trim().isEmpty()) {
-                Intent intent = new Intent(Intent.ACTION_DIAL);
-                intent.setData(Uri.parse("tel:" + phoneNumber.trim()));
-                startActivity(intent);
-            } else {
-                Toast.makeText(this, R.string.detail_no_phone, Toast.LENGTH_LONG).show();
-            }
+            checkLoginAndRun(() -> {
+                if (phoneNumber != null && !phoneNumber.trim().isEmpty()) {
+                    Intent intent = new Intent(Intent.ACTION_DIAL);
+                    intent.setData(Uri.parse("tel:" + phoneNumber.trim()));
+                    startActivity(intent);
+                } else {
+                    Toast.makeText(this, R.string.detail_no_phone, Toast.LENGTH_LONG).show();
+                }
+            });
         });
 
         btnClaimAction.setOnClickListener(v -> {
-            if (!claimSubmitted) showClaimDialog();
+            checkLoginAndRun(() -> {
+                if (!claimSubmitted) showClaimDialog();
+            });
         });
 
         // Owner-only: open the claim-review screen for this post.
         btnViewClaims.setOnClickListener(v -> {
-            if (currentPostId == null || currentPostId.isEmpty()) return;
-            Intent intent = new Intent(this, ClaimReviewActivity.class);
-            intent.putExtra(ClaimReviewActivity.EXTRA_POST_ID, currentPostId);
-            startActivity(intent);
+            checkLoginAndRun(() -> {
+                if (currentPostId == null || currentPostId.isEmpty()) return;
+                Intent intent = new Intent(this, ClaimReviewActivity.class);
+                intent.putExtra(ClaimReviewActivity.EXTRA_POST_ID, currentPostId);
+                startActivity(intent);
+            });
         });
     }
 
@@ -559,6 +565,23 @@ public class PostDetailActivity extends AppCompatActivity {
                     .format(instant);
         } catch (Exception e) {
             try { return isoString.split("T")[0]; } catch (Exception ex) { return "—"; }
+        }
+    }
+
+    private void checkLoginAndRun(Runnable action) {
+        if (SessionManager.isLoggedIn(this)) {
+            action.run();
+        } else {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.auth_guard_title)
+                .setMessage(R.string.auth_guard_message)
+                .setPositiveButton(R.string.auth_guard_login_btn, (dialog, which) -> {
+                    Intent intent = new Intent(PostDetailActivity.this, LoginActivity.class);
+                    intent.putExtra("is_from_protected_action", true);
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.auth_guard_cancel_btn, null)
+                .show();
         }
     }
 

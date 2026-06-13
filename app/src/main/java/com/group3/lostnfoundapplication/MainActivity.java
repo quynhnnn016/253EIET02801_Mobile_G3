@@ -51,18 +51,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        // ── Authentication Guard ──
-        // If no JWT token exists, the session has been cleared (logout or first launch).
-        // Redirect immediately to LoginActivity so the user must authenticate.
-        String token = SessionManager.getAuthToken(this);
-        if (token == null || token.isEmpty()) {
-            Log.d(TAG, "No auth token found — redirecting to LoginActivity.");
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-            return;
-        }
+        // ── Authentication Guard Removed ──
+        // Guest mode enabled: users can browse the feed without logging in.
     }
 
     @Override
@@ -84,18 +74,24 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnMyPosts).setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, MyPostsActivity.class);
-            startActivity(intent);
+            checkLoginAndRun(() -> {
+                Intent intent = new Intent(MainActivity.this, MyPostsActivity.class);
+                startActivity(intent);
+            });
         });
 
         findViewById(R.id.btnProfile).setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, ManageProfileActivity.class);
-            startActivity(intent);
+            checkLoginAndRun(() -> {
+                Intent intent = new Intent(MainActivity.this, ManageProfileActivity.class);
+                startActivity(intent);
+            });
         });
 
         findViewById(R.id.fabAddPost).setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, CreatePostActivity.class);
-            startActivity(intent);
+            checkLoginAndRun(() -> {
+                Intent intent = new Intent(MainActivity.this, CreatePostActivity.class);
+                startActivity(intent);
+            });
         });
 
         // Setup RecyclerView & Adapter
@@ -103,6 +99,23 @@ public class MainActivity extends AppCompatActivity {
 
         // Initial Load
         loadFeedData(true);
+    }
+
+    private void checkLoginAndRun(Runnable action) {
+        if (SessionManager.isLoggedIn(this)) {
+            action.run();
+        } else {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.auth_guard_title)
+                .setMessage(R.string.auth_guard_message)
+                .setPositiveButton(R.string.auth_guard_login_btn, (dialog, which) -> {
+                    Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                    intent.putExtra("is_from_protected_action", true);
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.auth_guard_cancel_btn, null)
+                .show();
+        }
     }
 
     private void setupRecyclerView() {
