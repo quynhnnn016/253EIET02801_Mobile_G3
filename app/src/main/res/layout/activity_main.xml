@@ -57,22 +57,22 @@
             app:tint="#1976D2" />
 
         <ImageButton
-            android:id="@+id/btnLogout"
+            android:id="@+id/btnProfile"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_centerVertical="true"
-            android:layout_toStartOf="@id/btnMyPosts"
+            android:layout_toStartOf="@id/btnSearch"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/action_logout"
-            android:src="@android:drawable/ic_lock_power_off"
-            app:tint="#D32F2F" />
+            android:contentDescription="@string/cd_profile"
+            android:src="@android:drawable/ic_menu_myplaces"
+            app:tint="#1976D2" />
 
         <ImageButton
             android:id="@+id/btnMyPosts"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_centerVertical="true"
-            android:layout_toStartOf="@id/btnSearch"
+            android:layout_toStartOf="@id/btnProfile"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_my_posts"
             android:src="@android:drawable/ic_menu_agenda"

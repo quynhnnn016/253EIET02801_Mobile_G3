@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.group3.lostnfoundapplication.activities.PostDetailActivity;
 import com.group3.lostnfoundapplication.activities.CreatePostActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
+import com.group3.lostnfoundapplication.activities.ManageProfileActivity;
 import com.group3.lostnfoundapplication.activities.MyPostsActivity;
 import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
@@ -87,17 +88,14 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        findViewById(R.id.fabAddPost).setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, CreatePostActivity.class);
+        findViewById(R.id.btnProfile).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ManageProfileActivity.class);
             startActivity(intent);
         });
 
-        findViewById(R.id.btnLogout).setOnClickListener(v -> {
-            SessionManager.clear(this);
-            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        findViewById(R.id.fabAddPost).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, CreatePostActivity.class);
             startActivity(intent);
-            finish();
         });
 
         // Setup RecyclerView & Adapter

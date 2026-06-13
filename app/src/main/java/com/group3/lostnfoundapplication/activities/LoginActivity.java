@@ -135,6 +135,14 @@ public class LoginActivity extends AppCompatActivity {
                     }
                     String userId = (lr.getUser() != null) ? lr.getUser().getUid() : null;
                     SessionManager.saveSession(LoginActivity.this, token, userId);
+                    // Cache profile fields so the Profile screen shows them instantly
+                    if (lr.getUser() != null) {
+                        SessionManager.saveUserProfile(LoginActivity.this,
+                                lr.getUser().getDisplayName(),
+                                lr.getUser().getEmail(),
+                                lr.getUser().getPhone(),
+                                lr.getUser().getPhotoUrl());
+                    }
                     navigateToMain();
                 } else {
                     String msg = response.code() == 401

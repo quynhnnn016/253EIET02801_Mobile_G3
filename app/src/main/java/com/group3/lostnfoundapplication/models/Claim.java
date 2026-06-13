@@ -68,16 +68,6 @@ public class Claim {
         return claimant != null ? claimant.getUid() : null;
     }
 
-    /** @return the claimant's display name when populated (review endpoint), else null. */
-    public String getClaimantName() {
-        return claimant != null ? claimant.getDisplayName() : null;
-    }
-
-    /** @return the claimant's phone when populated (review endpoint), else null. */
-    public String getClaimantPhone() {
-        return claimant != null ? claimant.getPhone() : null;
-    }
-
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
@@ -109,13 +99,15 @@ public class Claim {
         return claimantUser != null ? claimantUser.getEmail() : null;
     }
 
-    /** Returns claimant phone, or null if the user object was not populated. */
+    /** Returns claimant phone. Prefers claimantUser (handover flow), falls back to claimant (review endpoint). */
     public String getClaimantPhone() {
-        return claimantUser != null ? claimantUser.getPhone() : null;
+        if (claimantUser != null) return claimantUser.getPhone();
+        return claimant != null ? claimant.getPhone() : null;
     }
 
-    /** Returns claimant display name, or null if the user object was not populated. */
+    /** Returns claimant display name. Prefers claimantUser (handover flow), falls back to claimant (review endpoint). */
     public String getClaimantName() {
-        return claimantUser != null ? claimantUser.getDisplayName() : null;
+        if (claimantUser != null) return claimantUser.getDisplayName();
+        return claimant != null ? claimant.getDisplayName() : null;
     }
 }
