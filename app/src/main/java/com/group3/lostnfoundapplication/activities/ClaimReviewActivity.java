@@ -18,9 +18,9 @@ import com.group3.lostnfoundapplication.adapters.ClaimReviewAdapter;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.network.ApiClient;
 
-import java.util.HashMap;
+import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
+
 import java.util.List;
-import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -171,10 +171,7 @@ public class ClaimReviewActivity extends AppCompatActivity
         actionInFlight = true;
         progressBar.setVisibility(View.VISIBLE);
 
-        Map<String, String> body = new HashMap<>();
-        body.put("action", action);
-
-        ApiClient.getService().reviewClaim(claim.getId(), body).enqueue(new Callback<Claim>() {
+        ApiClient.getService().reviewClaim(claim.getId(), new ReviewClaimRequest(action)).enqueue(new Callback<Claim>() {
             @Override
             public void onResponse(@NonNull Call<Claim> call, @NonNull Response<Claim> response) {
                 actionInFlight = false;

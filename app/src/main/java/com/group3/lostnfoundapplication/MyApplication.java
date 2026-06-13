@@ -11,6 +11,7 @@ public class MyApplication extends Application {
     public void onCreate() {
         super.onCreate();
         appContext = getApplicationContext();
+        com.group3.lostnfoundapplication.network.ApiClient.init(this);
     }
 
     public static Context getAppContext() {

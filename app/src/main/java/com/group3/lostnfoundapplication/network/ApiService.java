@@ -7,7 +7,9 @@ import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
+import com.group3.lostnfoundapplication.models.UpdateProfileRequest;
 import com.group3.lostnfoundapplication.models.UploadResponse;
+import com.group3.lostnfoundapplication.models.User;
 
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,23 @@ public interface ApiService {
     /** POST /auth/forgot-password — request password reset */
     @POST("auth/forgot-password")
     Call<Map<String, Object>> forgotPassword(@Body Map<String, String> body);
+
+    // ── Users ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Get the profile of the currently authenticated user.
+     * Endpoint: GET /users/profile
+     */
+    @GET("users/profile")
+    Call<User> getProfile();
+
+    /**
+     * Update the profile of the currently authenticated user.
+     * Writable fields: name, phone. Email changes require re-verification.
+     * Endpoint: PATCH /users/profile
+     */
+    @PATCH("users/profile")
+    Call<User> updateProfile(@Body UpdateProfileRequest request);
 
     // ── Posts ─────────────────────────────────────────────────────────────────
 
@@ -130,6 +149,13 @@ public interface ApiService {
     /** GET /claims?post_id={postId} — Fetch all claims for a specific post */
     @GET("claims")
     Call<List<Claim>> getClaimsByPost(@Query("post_id") String postId);
+
+    /**
+     * GET /claims/my — Fetch all claims submitted by the currently authenticated user.
+     * Used in the Profile → My Claims tab.
+     */
+    @GET("claims/my")
+    Call<List<Claim>> getMyClaims();
 
     /**
      * PATCH /claims/:id/review — Accept / reject / cancel a claim.

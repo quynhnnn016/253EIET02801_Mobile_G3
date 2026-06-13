@@ -88,6 +88,19 @@
             android:exported="false"
             android:label="@string/claim_review_title" />
 
+        <!-- Manage Profile Screen -->
+        <activity
+            android:name=".activities.ManageProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_title" />
+
+        <!-- Edit Profile Screen -->
+        <activity
+            android:name=".activities.EditProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_edit_btn"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
