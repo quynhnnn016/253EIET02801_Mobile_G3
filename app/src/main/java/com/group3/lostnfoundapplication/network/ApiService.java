@@ -1,10 +1,12 @@
 package com.group3.lostnfoundapplication.network;
 
 import com.group3.lostnfoundapplication.models.Claim;
+import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Post;
+import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
 import com.group3.lostnfoundapplication.models.UploadResponse;
 
 import java.util.List;
@@ -129,7 +131,28 @@ public interface ApiService {
     @GET("claims")
     Call<List<Claim>> getClaimsByPost(@Query("post_id") String postId);
 
-    /** PATCH /claims/:id/review — Accept/reject/cancel a claim */
+    /**
+     * PATCH /claims/:id/review — Accept / reject / cancel a claim.
+     * Use {@link ReviewClaimRequest#ACTION_ACCEPT}, _REJECT, or _CANCEL as the action value.
+     * On ACCEPT the returned Claim includes a populated "claimant_user" object
+     * with email and phone for the handover contact card (Task 6 UI).
+     */
     @PATCH("claims/{id}/review")
-    Call<Claim> reviewClaim(@Path("id") String id, @Body Map<String, String> body);
+    Call<Claim> reviewClaim(@Path("id") String id, @Body ReviewClaimRequest request);
+
+    /**
+     * PATCH /claims/:id/confirm-return — Owner confirms the item was physically returned.
+     * Sets Claim status → RETURNED and Post status → "returned".
+     * If the backend uses a different path (e.g. PATCH /items/:id), call updatePost() instead
+     * with {"status": "returned"} and remove this declaration.
+     */
+    @PATCH("claims/{id}/confirm-return")
+    Call<Claim> confirmReturn(@Path("id") String claimId, @Body ConfirmReturnedRequest request);
+
+    /**
+     * GET /claims/:id — Fetch a single claim by ID with full claimant_user populated.
+     * Used after Accept to refresh contact info if the PATCH response doesn't include it.
+     */
+    @GET("claims/{id}")
+    Call<Claim> getClaimById(@Path("id") String claimId);
 }
