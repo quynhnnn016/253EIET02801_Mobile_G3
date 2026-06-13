@@ -34,6 +34,15 @@ public class Claim {
     @SerializedName("updated_at")
     private String updatedAt;
 
+    // Populated by the backend when a claim is accepted (status = SUCCESSFUL).
+    // Contains the claimant's contact info (email, phone) for the handover flow.
+    @SerializedName("claimant_user")
+    private User claimantUser;
+
+    // Populated by the backend — owner user object embedded in claim response.
+    @SerializedName("post_owner")
+    private User postOwner;
+
     public Claim() {}
 
     public String getId() { return id; }
@@ -62,4 +71,27 @@ public class Claim {
 
     public String getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+
+    public User getClaimantUser() { return claimantUser; }
+    public void setClaimantUser(User claimantUser) { this.claimantUser = claimantUser; }
+
+    public User getPostOwner() { return postOwner; }
+    public void setPostOwner(User postOwner) { this.postOwner = postOwner; }
+
+    // ── Convenience helpers for the handover UI ──────────────────────────────
+
+    /** Returns claimant email, or null if the user object was not populated. */
+    public String getClaimantEmail() {
+        return claimantUser != null ? claimantUser.getEmail() : null;
+    }
+
+    /** Returns claimant phone, or null if the user object was not populated. */
+    public String getClaimantPhone() {
+        return claimantUser != null ? claimantUser.getPhone() : null;
+    }
+
+    /** Returns claimant display name, or null if the user object was not populated. */
+    public String getClaimantName() {
+        return claimantUser != null ? claimantUser.getDisplayName() : null;
+    }
 }
