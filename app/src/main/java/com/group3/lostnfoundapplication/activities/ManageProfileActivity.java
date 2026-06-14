@@ -201,8 +201,14 @@ public class ManageProfileActivity extends AppCompatActivity {
                                           : SessionManager.getUserName(this);
         String phone = loadedUser != null ? loadedUser.getPhone()
                                           : SessionManager.getUserPhone(this);
+        String email = loadedUser != null ? loadedUser.getEmail()
+                                          : SessionManager.getUserEmail(this);
+        String photo = loadedUser != null ? loadedUser.getPhotoUrl()
+                                          : SessionManager.getUserPhotoUrl(this);
         if (name  != null) intent.putExtra(EditProfileActivity.EXTRA_NAME,  name);
         if (phone != null) intent.putExtra(EditProfileActivity.EXTRA_PHONE, phone);
+        if (email != null) intent.putExtra(EditProfileActivity.EXTRA_EMAIL, email);
+        if (photo != null) intent.putExtra(EditProfileActivity.EXTRA_PHOTO, photo);
         startActivityForResult(intent, RC_EDIT_PROFILE);
     }
 

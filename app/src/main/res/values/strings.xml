@@ -278,10 +278,18 @@
     <string name="profile_settings_title">Settings</string>
     <string name="profile_field_name">Full name</string>
     <string name="profile_field_phone">Phone number</string>
+    <string name="profile_field_email">Email (locked)</string>
     <string name="profile_edit_hint">Email cannot be changed here for security reasons.</string>
     <string name="profile_save_btn">Save changes</string>
     <string name="profile_update_success">Profile updated successfully!</string>
     <string name="profile_update_error">Update failed (code %1$d).</string>
+    <string name="error_phone_invalid">Phone number must be 9–11 digits</string>
+
+    <!-- Edit profile — avatar -->
+    <string name="profile_change_photo">Change photo</string>
+    <string name="profile_uploading_avatar">Uploading photo…</string>
+    <string name="profile_avatar_upload_success">Photo uploaded</string>
+    <string name="profile_avatar_upload_error">Couldn\'t upload photo. Please try again.</string>
     <string name="logout_confirm_title">Sign out?</string>
     <string name="logout_confirm_message">You will be returned to the login screen.</string>
 
