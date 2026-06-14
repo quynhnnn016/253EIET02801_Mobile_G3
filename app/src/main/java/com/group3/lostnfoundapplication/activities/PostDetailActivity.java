@@ -30,6 +30,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.ImagePagerAdapter;
 import com.group3.lostnfoundapplication.models.Claim;
+import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.UploadResponse;
@@ -68,7 +69,11 @@ public class PostDetailActivity extends AppCompatActivity {
     private TextView tvDetailDescription, tvDetailAddress, tvDetailAuthorName;
     private TextView tvPostInfoDate, tvClaimDescription, tvClaimSectionTitle;
     private LinearLayout layoutClaimSection;
-    private MaterialButton btnClaimAction, btnCallContact, btnViewClaims;
+    private MaterialButton btnClaimAction, btnCallContact, btnViewClaims, btnConfirmReturned;
+
+    /** Id of the accepted (SUCCESSFUL) claim — needed to confirm the handover. */
+    private String acceptedClaimId = null;
+    private boolean returnInFlight = false;
 
     // Dialog views — kept as fields so the picker callback can update them
     private ImageView dialogIvPreview;
@@ -160,6 +165,7 @@ public class PostDetailActivity extends AppCompatActivity {
         btnClaimAction      = findViewById(R.id.btnClaimAction);
         btnCallContact      = findViewById(R.id.btnCallContact);
         btnViewClaims       = findViewById(R.id.btnViewClaims);
+        btnConfirmReturned  = findViewById(R.id.btnConfirmReturned);
         tvClaimSectionTitle = findViewById(R.id.tvClaimSectionTitle);
         btnToolbarBack      = findViewById(R.id.btnToolbarBack);
 
@@ -192,6 +198,10 @@ public class PostDetailActivity extends AppCompatActivity {
                 startActivity(intent);
             });
         });
+
+        // Owner-only: close the handover by marking the item as returned.
+        btnConfirmReturned.setOnClickListener(v ->
+                checkLoginAndRun(this::confirmReturnedDialog));
     }
 
     // -------------------------------------------------------------------------
@@ -268,35 +278,42 @@ public class PostDetailActivity extends AppCompatActivity {
 
         // ── Claim Section Logic (A7 & B3 Fix) ────────────────────────────────
         boolean isApproved = "approved".equalsIgnoreCase(status);
+        // After a claim is accepted the post moves to matched/claimed; the owner
+        // still needs to act on it (confirm the handover), so treat it as active.
+        boolean isMatchedOrClaimed = "matched".equalsIgnoreCase(status)
+                || "claimed".equalsIgnoreCase(status);
         String currentUserId = SessionManager.getUserId(this);
         String ownerId = post.getAuthorId();
         boolean isOwner = currentUserId != null && currentUserId.equals(ownerId);
 
-        // Chỉ hiển thị khu vực Claim nếu bài đăng đã được duyệt (APPROVED)
-        if (isApproved) {
-            layoutClaimSection.setVisibility(View.VISIBLE);
+        // Reset handover state each load; re-derived from the claim list below.
+        acceptedClaimId = null;
+        btnConfirmReturned.setVisibility(View.GONE);
 
-            if (isOwner) {
-                // Chủ bài viết -> Xem danh sách claim
-                tvClaimSectionTitle.setText(R.string.claim_review_title);
-                tvClaimDescription.setVisibility(View.GONE);
-                btnClaimAction.setVisibility(View.GONE);
-                btnViewClaims.setVisibility(View.VISIBLE);
+        if (isOwner && (isApproved || isMatchedOrClaimed)) {
+            // Chủ bài viết -> Xem danh sách claim (+ chốt trao trả nếu đã chấp nhận)
+            layoutClaimSection.setVisibility(View.VISIBLE);
+            tvClaimSectionTitle.setText(R.string.claim_review_title);
+            tvClaimDescription.setVisibility(View.GONE);
+            btnClaimAction.setVisibility(View.GONE);
+            btnViewClaims.setVisibility(View.VISIBLE);
+            // Find an accepted claim → reveal the "Handover completed" button.
+            loadOwnerHandoverState();
+        } else if (isApproved) {
+            // Người dùng khác -> Nút gửi Claim (áp dụng cho cả LOST và FOUND)
+            layoutClaimSection.setVisibility(View.VISIBLE);
+            if ("lost".equals(type)) {
+                tvClaimSectionTitle.setText(R.string.detail_claim_section_title_lost);
+                tvClaimDescription.setText(R.string.claim_ownership_desc_lost);
             } else {
-                // Người dùng khác -> Nút gửi Claim (áp dụng cho cả LOST và FOUND)
-                if ("lost".equals(type)) {
-                    tvClaimSectionTitle.setText(R.string.detail_claim_section_title_lost);
-                    tvClaimDescription.setText(R.string.claim_ownership_desc_lost);
-                } else {
-                    tvClaimSectionTitle.setText(R.string.detail_claim_section_title);
-                    tvClaimDescription.setText(R.string.claim_ownership_desc);
-                }
-                tvClaimDescription.setVisibility(View.VISIBLE);
-                btnClaimAction.setVisibility(View.VISIBLE);
-                btnViewClaims.setVisibility(View.GONE);
+                tvClaimSectionTitle.setText(R.string.detail_claim_section_title);
+                tvClaimDescription.setText(R.string.claim_ownership_desc);
             }
+            tvClaimDescription.setVisibility(View.VISIBLE);
+            btnClaimAction.setVisibility(View.VISIBLE);
+            btnViewClaims.setVisibility(View.GONE);
         } else {
-            // Nếu bài chưa duyệt (PENDING_SYSTEM) hoặc đã đóng (RETURNED, REJECTED)
+            // Bài chưa duyệt (PENDING_SYSTEM) hoặc đã đóng (RETURNED, REJECTED)
             layoutClaimSection.setVisibility(View.GONE);
         }
 
@@ -496,6 +513,96 @@ public class PostDetailActivity extends AppCompatActivity {
         btnClaimAction.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#888888")));
         btnClaimAction.setEnabled(false);
         tvClaimDescription.setText(R.string.claim_request_sent_desc);
+    }
+
+    // -------------------------------------------------------------------------
+    // Confirm Returned (owner closes the handover → post becomes RETURNED)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Looks for an accepted (SUCCESSFUL) claim on this post. When found, stores
+     * its id and reveals the "Handover completed" button so the owner can close
+     * the loop. Runs only for the owner of an active (approved/matched) post.
+     */
+    private void loadOwnerHandoverState() {
+        if (currentPostId == null || currentPostId.isEmpty()) return;
+
+        ApiClient.getService().getClaimsByPost(currentPostId).enqueue(new Callback<java.util.List<Claim>>() {
+            @Override
+            public void onResponse(@NonNull Call<java.util.List<Claim>> call,
+                                   @NonNull Response<java.util.List<Claim>> response) {
+                if (isFinishing()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    for (Claim c : response.body()) {
+                        if (c != null && "SUCCESSFUL".equalsIgnoreCase(c.getStatus())) {
+                            acceptedClaimId = c.getId();
+                            break;
+                        }
+                    }
+                }
+                btnConfirmReturned.setVisibility(
+                        acceptedClaimId != null ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<java.util.List<Claim>> call, @NonNull Throwable t) {
+                android.util.Log.w("DETAIL", "Couldn't load claims for handover state", t);
+            }
+        });
+    }
+
+    private void confirmReturnedDialog() {
+        if (acceptedClaimId == null) {
+            Toast.makeText(this, R.string.claim_review_generic_error, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.confirm_returned_title)
+                .setMessage(R.string.confirm_returned_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.confirm_returned_button, (d, w) -> confirmReturned())
+                .show();
+    }
+
+    private void confirmReturned() {
+        if (returnInFlight || acceptedClaimId == null) return;
+        returnInFlight = true;
+        btnConfirmReturned.setEnabled(false);
+        progressBar.setVisibility(View.VISIBLE);
+
+        ApiClient.getService()
+                .confirmReturn(acceptedClaimId, new ConfirmReturnedRequest())
+                .enqueue(new Callback<Claim>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Claim> call, @NonNull Response<Claim> response) {
+                        returnInFlight = false;
+                        progressBar.setVisibility(View.GONE);
+                        btnConfirmReturned.setEnabled(true);
+                        if (response.isSuccessful()) {
+                            Toast.makeText(PostDetailActivity.this,
+                                    R.string.confirm_returned_success, Toast.LENGTH_LONG).show();
+                            // Reload so the status badge flips to RETURNED and the
+                            // owner action buttons disappear.
+                            loadPostDetails(currentPostId);
+                        } else {
+                            android.util.Log.e("DETAIL", "confirm-return failed: " + response.code());
+                            String err = response.code() == 401
+                                    ? getString(R.string.myposts_need_login)
+                                    : getString(R.string.confirm_returned_error, response.code());
+                            Toast.makeText(PostDetailActivity.this, err, Toast.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<Claim> call, @NonNull Throwable t) {
+                        returnInFlight = false;
+                        progressBar.setVisibility(View.GONE);
+                        btnConfirmReturned.setEnabled(true);
+                        android.util.Log.e("DETAIL", "confirm-return network error", t);
+                        Toast.makeText(PostDetailActivity.this,
+                                R.string.confirm_returned_connect_error, Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     // -------------------------------------------------------------------------

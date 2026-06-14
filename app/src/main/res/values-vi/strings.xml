@@ -178,12 +178,32 @@
     <string name="claim_review_action_error">Thao tác thất bại (mã %1$d).</string>
     <string name="claim_review_forbidden">Bạn không có quyền xử lý yêu cầu này.</string>
     <string name="claim_review_generic_error">Đã có lỗi xảy ra. Vui lòng thử lại.</string>
-    <string name="claim_accept_success">Đã chấp nhận yêu cầu. Bài đăng đã được đóng.</string>
+    <string name="claim_accept_success">Đã chấp nhận yêu cầu. Hãy liên hệ với người nhận để hẹn trao trả.</string>
     <string name="claim_reject_success">Đã từ chối yêu cầu.</string>
     <string name="claim_accept_confirm_title">Chấp nhận yêu cầu này?</string>
-    <string name="claim_accept_confirm_message">Chấp nhận sẽ đánh dấu món đồ đã được trả cho người này và từ chối tất cả yêu cầu đang chờ khác. Không thể hoàn tác.</string>
+    <string name="claim_accept_confirm_message">Chấp nhận sẽ ghép món đồ cho người này và từ chối tất cả yêu cầu đang chờ khác. Sau đó bạn sẽ thấy thông tin liên hệ để hẹn trao trả. Không thể hoàn tác.</string>
     <string name="claim_reject_confirm_title">Từ chối yêu cầu này?</string>
     <string name="claim_reject_confirm_message">Người gửi sẽ được thông báo rằng yêu cầu của họ đã bị từ chối.</string>
+
+    <!-- Hộp thoại liên hệ trao trả (hiện sau khi Chấp nhận) -->
+    <string name="handover_title">Đã chấp nhận yêu cầu!</string>
+    <string name="handover_subtitle">Liên hệ với người nhận để hẹn trao trả:</string>
+    <string name="handover_name_label">Tên</string>
+    <string name="handover_phone_label">SĐT</string>
+    <string name="handover_email_label">Email</string>
+    <string name="handover_call">Gọi</string>
+    <string name="handover_email_btn">Email</string>
+    <string name="handover_done">Xong</string>
+    <string name="handover_no_contact">Không có thông tin liên hệ của người nhận.</string>
+    <string name="handover_no_email_app">Không tìm thấy ứng dụng email.</string>
+
+    <!-- Xác nhận đã trao trả (chủ bài đăng chốt đơn) -->
+    <string name="confirm_returned_button">Đã hoàn tất trao trả</string>
+    <string name="confirm_returned_title">Xác nhận đã trao trả?</string>
+    <string name="confirm_returned_message">Thao tác này đánh dấu món đồ đã được trả và đóng bài đăng. Không thể hoàn tác.</string>
+    <string name="confirm_returned_success">Đã đánh dấu trao trả thành công. Cảm ơn bạn!</string>
+    <string name="confirm_returned_error">Không thể hoàn tất trao trả (mã %1$d).</string>
+    <string name="confirm_returned_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
 
     <!-- Claim statuses -->
     <string name="claim_status_pending">Đang chờ</string>

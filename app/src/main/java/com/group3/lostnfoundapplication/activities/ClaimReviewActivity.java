@@ -1,8 +1,15 @@
 package com.group3.lostnfoundapplication.activities;
 
+import android.app.Dialog;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,6 +19,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
 
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.ClaimReviewAdapter;
@@ -179,12 +188,19 @@ public class ClaimReviewActivity extends AppCompatActivity
 
                 if (response.isSuccessful()) {
                     if (ACTION_ACCEPT.equals(action)) {
-                        // Accept closes the post and rejects the other claims, so
-                        // return to the detail screen which reloads the new state.
+                        // Accept matches this claimant and rejects the others.
+                        // Surface their contact info so the two parties can meet
+                        // for the handover before the post is finally closed.
                         Toast.makeText(ClaimReviewActivity.this,
-                                R.string.claim_accept_success, Toast.LENGTH_LONG).show();
-                        setResult(RESULT_OK);
-                        finish();
+                                R.string.claim_accept_success, Toast.LENGTH_SHORT).show();
+                        Claim accepted = response.body();
+                        if (hasContact(accepted)) {
+                            showHandoverDialog(accepted);
+                        } else {
+                            // PATCH response didn't populate contact — refetch the
+                            // claim by id, which returns claimant_user fully.
+                            fetchClaimThenShowHandover(claim.getId());
+                        }
                     } else {
                         Toast.makeText(ClaimReviewActivity.this,
                                 R.string.claim_reject_success, Toast.LENGTH_SHORT).show();
@@ -212,5 +228,117 @@ public class ClaimReviewActivity extends AppCompatActivity
                         R.string.claim_review_connect_error, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    // -------------------------------------------------------------------------
+    // Handover contact dialog (shown after a successful Accept)
+    // -------------------------------------------------------------------------
+
+    /** @return true when the claim carries at least one usable contact field. */
+    private boolean hasContact(Claim claim) {
+        if (claim == null) return false;
+        String email = claim.getClaimantEmail();
+        String phone = claim.getClaimantPhone();
+        return (email != null && !email.trim().isEmpty())
+                || (phone != null && !phone.trim().isEmpty());
+    }
+
+    /** Re-fetches a claim by id (populates claimant_user) before showing the dialog. */
+    private void fetchClaimThenShowHandover(String claimId) {
+        if (claimId == null) {
+            showHandoverDialog(null);
+            return;
+        }
+        progressBar.setVisibility(View.VISIBLE);
+        ApiClient.getService().getClaimById(claimId).enqueue(new Callback<Claim>() {
+            @Override
+            public void onResponse(@NonNull Call<Claim> call, @NonNull Response<Claim> response) {
+                progressBar.setVisibility(View.GONE);
+                showHandoverDialog(response.isSuccessful() ? response.body() : null);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Claim> call, @NonNull Throwable t) {
+                progressBar.setVisibility(View.GONE);
+                Log.e(TAG, "GET /claims/" + claimId + " for handover failed", t);
+                showHandoverDialog(null);
+            }
+        });
+    }
+
+    private void showHandoverDialog(Claim claim) {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_handover_contact);
+        dialog.setCancelable(false);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.90),
+                    WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+
+        TextView tvName  = dialog.findViewById(R.id.tvHandoverName);
+        TextView tvPhone = dialog.findViewById(R.id.tvHandoverPhone);
+        TextView tvEmail = dialog.findViewById(R.id.tvHandoverEmail);
+        View rowPhone    = dialog.findViewById(R.id.rowHandoverPhone);
+        View rowEmail    = dialog.findViewById(R.id.rowHandoverEmail);
+        View tvNoContact = dialog.findViewById(R.id.tvHandoverNoContact);
+        MaterialButton btnCall  = dialog.findViewById(R.id.btnHandoverCall);
+        MaterialButton btnEmail = dialog.findViewById(R.id.btnHandoverEmail);
+        MaterialButton btnDone  = dialog.findViewById(R.id.btnHandoverDone);
+
+        String name  = claim != null ? claim.getClaimantName()  : null;
+        String phone = claim != null ? claim.getClaimantPhone() : null;
+        String email = claim != null ? claim.getClaimantEmail() : null;
+
+        tvName.setText(name != null && !name.trim().isEmpty()
+                ? name : getString(R.string.detail_author_anonymous));
+
+        boolean hasPhone = phone != null && !phone.trim().isEmpty();
+        boolean hasEmail = email != null && !email.trim().isEmpty();
+
+        if (hasPhone) {
+            tvPhone.setText(phone);
+            final String dialPhone = phone.trim();
+            btnCall.setOnClickListener(v -> {
+                Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + dialPhone));
+                startActivity(intent);
+            });
+        } else {
+            rowPhone.setVisibility(View.GONE);
+        }
+
+        if (hasEmail) {
+            tvEmail.setText(email);
+            final String mailTo = email.trim();
+            btnEmail.setOnClickListener(v -> {
+                Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + mailTo));
+                try {
+                    startActivity(intent);
+                } catch (android.content.ActivityNotFoundException e) {
+                    Toast.makeText(ClaimReviewActivity.this,
+                            R.string.handover_no_email_app, Toast.LENGTH_SHORT).show();
+                }
+            });
+        } else {
+            rowEmail.setVisibility(View.GONE);
+        }
+
+        if (!hasPhone && !hasEmail) {
+            tvNoContact.setVisibility(View.VISIBLE);
+        }
+
+        // Closing returns to the detail screen, which reloads the post and shows
+        // the owner's "Handover completed" action for the now-matched post.
+        btnDone.setOnClickListener(v -> {
+            dialog.dismiss();
+            setResult(RESULT_OK);
+            finish();
+        });
+
+        dialog.show();
     }
 }
