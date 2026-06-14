@@ -594,6 +594,25 @@
                 app:cornerRadius="8dp"
                 tools:visibility="visible" />
 
+            <!-- Owner-only: shown once a claim has been accepted (post matched /
+                 claimed). Closes the handover by setting the post to RETURNED. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConfirmReturned"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#8E24AA"
+                android:text="@string/confirm_returned_button"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="8dp"
+                app:icon="@android:drawable/checkbox_on_background"
+                app:iconSize="16dp"
+                app:iconTint="#FFFFFF"
+                tools:visibility="visible" />
+
         </LinearLayout>
 
         <!-- Right: Post information / Call contact -->
