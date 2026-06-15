@@ -211,6 +211,8 @@
     <string name="claim_status_successful">Đã chấp nhận</string>
     <string name="claim_status_rejected">Bị từ chối</string>
     <string name="claim_status_cancelled">Đã hủy</string>
+    <!-- Nhãn dự phòng khi endpoint không populate tên bài đăng -->
+    <string name="claim_post_ref">Bài #%1$s</string>
 
     <!-- Post detail: info block + claim dialog -->
     <string name="detail_post_info">Ngày đăng: %1$s\nCập nhật: %2$s\nĐăng bởi: %3$s</string>
@@ -268,4 +270,20 @@
 
     <!-- Claim success dialog -->
     <string name="claim_success_message">Đã gửi yêu cầu xác minh thành công</string>
+
+    <!-- Gợi ý ghép đôi -->
+    <string name="matches_title">Gợi ý ghép đôi</string>
+    <string name="cd_matches">Gợi ý ghép đôi</string>
+    <string name="match_score_label">Độ phù hợp</string>
+    <string name="match_score_percent">%1$d%%</string>
+    <string name="match_distance">Cách %1$s km</string>
+    <string name="match_source_auto">Tự động</string>
+    <string name="match_source_manual">Thủ công</string>
+    <string name="match_your_post_label">Bài của bạn</string>
+    <string name="match_matched_label">Có thể khớp với</string>
+    <string name="match_card_hint">Nhấn để xem bài khớp</string>
+    <string name="matches_empty">Chưa có gợi ý nào. Khi hệ thống tìm thấy bài có khả năng khớp với bài đã duyệt của bạn, nó sẽ hiển thị ở đây.</string>
+    <string name="matches_need_login">Vui lòng đăng nhập để xem gợi ý ghép đôi.</string>
+    <string name="matches_load_error">Không thể tải gợi ý (mã %1$d).</string>
+    <string name="matches_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
 </resources>

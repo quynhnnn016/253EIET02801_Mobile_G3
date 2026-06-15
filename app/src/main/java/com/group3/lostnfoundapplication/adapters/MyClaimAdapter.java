@@ -1,5 +1,7 @@
 package com.group3.lostnfoundapplication.adapters;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -67,13 +69,21 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
         }
 
         void bind(Claim claim, OnClaimClickListener listener) {
-            // Post title — the /claims/my endpoint returns postId as a plain ObjectId string.
-            // Show it shortened as "Post #abc123…" until populate is added.
-            String postId = claim.getPostId();
-            if (postId != null && postId.length() > 8) {
-                tvTitle.setText("Post #" + postId.substring(postId.length() - 8).toUpperCase());
+            Context ctx = itemView.getContext();
+
+            // Post title — GET /claims/my populates target_post_id → { _id, title, status }.
+            // Fall back to a short id reference if a non-populating endpoint is used.
+            String title = claim.getPostTitle();
+            if (title != null && !title.isEmpty()) {
+                tvTitle.setText(title);
             } else {
-                tvTitle.setText(postId != null ? postId : "—");
+                String postId = claim.getPostId();
+                if (postId != null && postId.length() > 8) {
+                    tvTitle.setText(ctx.getString(R.string.claim_post_ref,
+                            postId.substring(postId.length() - 8).toUpperCase()));
+                } else {
+                    tvTitle.setText(postId != null ? postId : "—");
+                }
             }
 
             // Claim message
@@ -83,12 +93,12 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
             // Date
             String date = claim.getCreatedAt();
             tvDate.setText(date != null
-                    ? PostUiHelper.relativeTime(itemView.getContext(), date)
+                    ? PostUiHelper.relativeTime(ctx, date)
                     : "—");
 
-            // Status badge
+            // Status badge — localized label + color by status.
             String status = claim.getStatus() != null ? claim.getStatus().toUpperCase() : "";
-            tvStatus.setText(status);
+            tvStatus.setText(claimStatusLabel(ctx, status));
             tvStatus.setTextColor(Color.WHITE);
             int badgeColor;
             switch (status) {
@@ -98,11 +108,23 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
                 case "CANCELLED":          badgeColor = 0xFF757575; break; // grey
                 default:                   badgeColor = 0xFFFF9800; break; // orange (PENDING)
             }
-            tvStatus.getBackground().setTint(badgeColor);
+            tvStatus.setBackgroundTintList(ColorStateList.valueOf(badgeColor));
 
             itemView.setOnClickListener(v -> {
                 if (listener != null) listener.onClaimClick(claim);
             });
+        }
+
+        /** Maps a backend claim status to a localized label, falling back to the raw value. */
+        private String claimStatusLabel(Context ctx, String status) {
+            switch (status) {
+                case "PENDING":            return ctx.getString(R.string.claim_status_pending);
+                case "UNDER_VERIFICATION": return ctx.getString(R.string.claim_status_under_verification);
+                case "SUCCESSFUL":         return ctx.getString(R.string.claim_status_successful);
+                case "REJECTED":           return ctx.getString(R.string.claim_status_rejected);
+                case "CANCELLED":          return ctx.getString(R.string.claim_status_cancelled);
+                default:                   return status;
+            }
         }
     }
 }
