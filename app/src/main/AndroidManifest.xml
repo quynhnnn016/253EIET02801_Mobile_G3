@@ -82,6 +82,12 @@
             android:exported="false"
             android:label="@string/myposts_title" />
 
+        <!-- Suggested Matches Screen -->
+        <activity
+            android:name=".activities.MatchesActivity"
+            android:exported="false"
+            android:label="@string/matches_title" />
+
         <!-- Claim Review Screen (post owner reviews incoming claims) -->
         <activity
             android:name=".activities.ClaimReviewActivity"

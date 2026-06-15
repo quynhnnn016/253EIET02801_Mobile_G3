@@ -5,6 +5,7 @@ import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
+import com.group3.lostnfoundapplication.models.Match;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
 import com.group3.lostnfoundapplication.models.UpdateProfileRequest;
@@ -181,4 +182,15 @@ public interface ApiService {
      */
     @GET("claims/{id}")
     Call<Claim> getClaimById(@Path("id") String claimId);
+
+    // ── Matches (suggestions) ───────────────────────────────────────────────
+
+    /**
+     * GET /matches/my-suggestions — potential LOST&#8596;FOUND matches for the
+     * signed-in user's APPROVED posts. The backend already filters to score &gt;= 60
+     * and sorts by score descending; each item carries {@code my_post} +
+     * {@code matched_post} (see {@link com.group3.lostnfoundapplication.models.Match}).
+     */
+    @GET("matches/my-suggestions")
+    Call<List<Match>> getMySuggestions();
 }

@@ -8,9 +8,18 @@ public class Claim {
     @SerializedName("_id")
     private String id;
 
-    // "target_post_id" in GET response, "post_id" in POST request body
+    /**
+     * The claimed post. Like {@code claimant_user_id}, this key carries two shapes:
+     * a plain ObjectId <b>string</b> in most endpoints ({@code POST /claims},
+     * {@code GET /claims?post_id=}, review, single-claim), but a <b>populated object</b>
+     * {@code { _id, title, status }} in {@code GET /claims/my} (findByUser does
+     * {@code .populate("target_post_id", "title status")}). {@link StringOrPostTypeAdapter}
+     * folds both into one {@link Post} so we can show the post title when available
+     * while {@link #getPostId()} still returns the id for navigation.
+     */
     @SerializedName(value = "target_post_id", alternate = {"post_id"})
-    private String postId;
+    @JsonAdapter(StringOrPostTypeAdapter.class)
+    private Post targetPost;
 
     /**
      * The claimant. The backend sends {@code claimant_user_id} as a plain id
@@ -57,8 +66,28 @@ public class Claim {
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
-    public String getPostId() { return postId; }
-    public void setPostId(String postId) { this.postId = postId; }
+    public Post getTargetPost() { return targetPost; }
+    public void setTargetPost(Post targetPost) { this.targetPost = targetPost; }
+
+    /** @return the claimed post's id regardless of populate shape, or null. */
+    public String getPostId() {
+        return targetPost != null ? targetPost.getId() : null;
+    }
+
+    public void setPostId(String postId) {
+        if (targetPost == null) targetPost = new Post();
+        targetPost.setId(postId);
+    }
+
+    /** @return the claimed post's title when the endpoint populated it (e.g. /claims/my), else null. */
+    public String getPostTitle() {
+        return targetPost != null ? targetPost.getTitle() : null;
+    }
+
+    /** @return the claimed post's status when populated, else null. */
+    public String getPostStatus() {
+        return targetPost != null ? targetPost.getStatus() : null;
+    }
 
     public User getClaimant() { return claimant; }
     public void setClaimant(User claimant) { this.claimant = claimant; }

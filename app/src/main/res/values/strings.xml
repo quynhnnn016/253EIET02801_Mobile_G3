@@ -228,6 +228,8 @@
     <string name="claim_status_successful">Accepted</string>
     <string name="claim_status_rejected">Rejected</string>
     <string name="claim_status_cancelled">Cancelled</string>
+    <!-- Fallback label when an endpoint doesn't populate the claimed post's title -->
+    <string name="claim_post_ref">Post #%1$s</string>
 
     <!-- Post detail: info block + claim dialog -->
     <string name="detail_post_info">Date posted: %1$s\nUpdated: %2$s\nPosted by: %3$s</string>
@@ -336,4 +338,20 @@
     <string name="sort_label">Sort:</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
+
+    <!-- Suggested matches -->
+    <string name="matches_title">Suggested matches</string>
+    <string name="cd_matches">Suggested matches</string>
+    <string name="match_score_label">Match score</string>
+    <string name="match_score_percent">%1$d%%</string>
+    <string name="match_distance">%1$s km away</string>
+    <string name="match_source_auto">Auto</string>
+    <string name="match_source_manual">Manual</string>
+    <string name="match_your_post_label">Your post</string>
+    <string name="match_matched_label">Possible match</string>
+    <string name="match_card_hint">Tap to view the matching post</string>
+    <string name="matches_empty">No suggestions yet. When the system finds a possible match for your approved posts, it\'ll show up here.</string>
+    <string name="matches_need_login">Please sign in to see your match suggestions.</string>
+    <string name="matches_load_error">Couldn\'t load suggestions (code %1$d).</string>
+    <string name="matches_connect_error">Connection error. Please try again.</string>
 </resources>

@@ -3,53 +3,53 @@ package com.group3.lostnfoundapplication.models;
 import com.google.gson.annotations.SerializedName;
 
 /**
- * Represents a potential match between a "lost" post and a "found" post.
- * Fields are matched to the backend JSON schema; @SerializedName is applied
- * wherever the Java field name differs from the JSON key.
+ * A potential match (suggestion) between the signed-in user's post and an
+ * opposite-type post, as returned by {@code GET /api/matches/my-suggestions}.
+ *
+ * <p>The backend (MatchesService.findSuggestionsByUser) returns, per suggestion:
+ * <pre>{ _id, score, text_score, distance_km, source, created_at, my_post, matched_post }</pre>
+ * where {@code score} / {@code text_score} are <b>integer percentages 0-100</b>
+ * (already multiplied by 100 and rounded server-side), and {@code my_post} /
+ * {@code matched_post} are trimmed {@link Post} objects selecting
+ * {@code _id, title, post_type, category, images, location, status, metadata}.</p>
+ *
+ * <p>NOTE: this model was rewritten to match the real response. The earlier shape
+ * (lostPostId/foundPostId/lostUserId, score as a 0..1 double) was never emitted by
+ * the backend and is gone.</p>
  */
 public class Match {
 
-    /** MongoDB ObjectId string */
+    /** MongoDB ObjectId string of the match document. */
     @SerializedName("_id")
     private String id;
 
-    /** ObjectId of the "lost" post */
-    @SerializedName("lostPostId")
-    private String lostPostId;
-
-    /** ObjectId of the "found" post */
-    @SerializedName("foundPostId")
-    private String foundPostId;
-
-    /**
-     * Similarity / confidence score between 0.0 and 1.0
-     * returned by the matching algorithm.
-     */
+    /** Composite match score as an integer percentage 0-100 (already ×100 server-side). */
     @SerializedName("score")
-    private double score;
+    private int score;
 
-    /**
-     * Match lifecycle status:
-     * "pending" | "accepted" | "rejected" | "completed"
-     */
-    @SerializedName("status")
-    private String status;
+    /** Text-similarity sub-score as an integer percentage 0-100, or null if not computed. */
+    @SerializedName("text_score")
+    private Integer textScore;
 
-    /** UID of the user who initiated or owns the lost post */
-    @SerializedName("lostUserId")
-    private String lostUserId;
+    /** Distance between the two posts in km, or null when unknown / out of range (&gt;50km). */
+    @SerializedName("distance_km")
+    private Double distanceKm;
 
-    /** UID of the user who owns the found post */
-    @SerializedName("foundUserId")
-    private String foundUserId;
+    /** Origin of the suggestion: "auto" (matching algorithm) or "manual" (a finder linked it). */
+    @SerializedName("source")
+    private String source;
 
-    /** ISO-8601 creation timestamp */
-    @SerializedName("createdAt")
+    /** ISO-8601 creation timestamp. */
+    @SerializedName("created_at")
     private String createdAt;
 
-    /** ISO-8601 last-update timestamp */
-    @SerializedName("updatedAt")
-    private String updatedAt;
+    /** The signed-in user's own post in this pairing. */
+    @SerializedName("my_post")
+    private Post myPost;
+
+    /** The opposite-type post matched to {@link #myPost}. */
+    @SerializedName("matched_post")
+    private Post matchedPost;
 
     // -------------------------------------------------------------------------
     // Constructors
@@ -64,27 +64,29 @@ public class Match {
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
-    public String getLostPostId() { return lostPostId; }
-    public void setLostPostId(String lostPostId) { this.lostPostId = lostPostId; }
+    public int getScore() { return score; }
+    public void setScore(int score) { this.score = score; }
 
-    public String getFoundPostId() { return foundPostId; }
-    public void setFoundPostId(String foundPostId) { this.foundPostId = foundPostId; }
+    public Integer getTextScore() { return textScore; }
+    public void setTextScore(Integer textScore) { this.textScore = textScore; }
 
-    public double getScore() { return score; }
-    public void setScore(double score) { this.score = score; }
+    public Double getDistanceKm() { return distanceKm; }
+    public void setDistanceKm(Double distanceKm) { this.distanceKm = distanceKm; }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public String getLostUserId() { return lostUserId; }
-    public void setLostUserId(String lostUserId) { this.lostUserId = lostUserId; }
-
-    public String getFoundUserId() { return foundUserId; }
-    public void setFoundUserId(String foundUserId) { this.foundUserId = foundUserId; }
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
-    public String getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+    public Post getMyPost() { return myPost; }
+    public void setMyPost(Post myPost) { this.myPost = myPost; }
+
+    public Post getMatchedPost() { return matchedPost; }
+    public void setMatchedPost(Post matchedPost) { this.matchedPost = matchedPost; }
+
+    /** True when this suggestion was created manually by a finder ({@code source == "manual"}). */
+    public boolean isManual() {
+        return "manual".equalsIgnoreCase(source);
+    }
 }

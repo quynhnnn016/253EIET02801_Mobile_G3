@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_alignParentStart="true"
-            android:layout_toStartOf="@id/btnMyPosts">
+            android:layout_toStartOf="@id/btnMatches">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -76,6 +76,17 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_my_posts"
             android:src="@android:drawable/ic_menu_agenda"
+            app:tint="#1976D2" />
+
+        <ImageButton
+            android:id="@+id/btnMatches"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/btnMyPosts"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_matches"
+            android:src="@drawable/ic_match"
             app:tint="#1976D2" />
 
     </RelativeLayout>

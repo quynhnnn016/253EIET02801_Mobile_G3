@@ -17,6 +17,7 @@ import com.group3.lostnfoundapplication.activities.CreatePostActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.activities.ManageProfileActivity;
 import com.group3.lostnfoundapplication.activities.MyPostsActivity;
+import com.group3.lostnfoundapplication.activities.MatchesActivity;
 import com.group3.lostnfoundapplication.activities.SearchActivity;
 import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
 import com.group3.lostnfoundapplication.models.Post;
@@ -76,6 +77,13 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnMyPosts).setOnClickListener(v -> {
             checkLoginAndRun(() -> {
                 Intent intent = new Intent(MainActivity.this, MyPostsActivity.class);
+                startActivity(intent);
+            });
+        });
+
+        findViewById(R.id.btnMatches).setOnClickListener(v -> {
+            checkLoginAndRun(() -> {
+                Intent intent = new Intent(MainActivity.this, MatchesActivity.class);
                 startActivity(intent);
             });
         });
