@@ -286,4 +286,5 @@
     <string name="matches_need_login">Vui lòng đăng nhập để xem gợi ý ghép đôi.</string>
     <string name="matches_load_error">Không thể tải gợi ý (mã %1$d).</string>
     <string name="matches_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+    <string name="login_guest_btn">Tiếp tục với vai trò Khách</string>
 </resources>

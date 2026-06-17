@@ -5,6 +5,8 @@ import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
+import com.group3.lostnfoundapplication.models.Notification;
+import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.models.Match;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
@@ -193,4 +195,22 @@ public interface ApiService {
      */
     @GET("matches/my-suggestions")
     Call<List<Match>> getMySuggestions();
+
+    // ── Notifications ────────────────────────────────────────────────────────
+
+    /** GET /notifications — list all notifications for the current user. */
+    @GET("notifications")
+    Call<List<Notification>> getNotifications();
+
+    /** GET /notifications/unread-count — returns { count: N }. */
+    @GET("notifications/unread-count")
+    Call<UnreadCountResponse> getUnreadCount();
+
+    /** PATCH /notifications/:id/read — mark a single notification as read. */
+    @PATCH("notifications/{id}/read")
+    Call<Notification> markNotificationRead(@Path("id") String id);
+
+    /** PATCH /notifications/mark-all-read — mark all notifications as read. */
+    @PATCH("notifications/mark-all-read")
+    Call<Map<String, Object>> markAllRead();
 }
