@@ -107,6 +107,12 @@
             android:label="@string/profile_edit_btn"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Notification Center -->
+        <activity
+            android:name=".activities.NotificationActivity"
+            android:exported="false"
+            android:label="@string/notification_title" />
+
     </application>
 
 </manifest>

@@ -354,4 +354,22 @@
     <string name="matches_need_login">Please sign in to see your match suggestions.</string>
     <string name="matches_load_error">Couldn\'t load suggestions (code %1$d).</string>
     <string name="matches_connect_error">Connection error. Please try again.</string>
+
+    <!-- Bottom Navigation tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_create">Create</string>
+    <string name="tab_manage">Manage</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Notification Center -->
+    <string name="notification_title">Notifications</string>
+    <string name="notification_mark_all_read">Mark all read</string>
+    <string name="notification_empty">No notifications yet</string>
+    <string name="notification_new_badge">New</string>
+    <string name="notification_load_error">Couldn\'t load notifications</string>
+    <string name="notification_connect_error">Connection error. Please try again.</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="notification_mark_all_success">All notifications marked as read</string>
+    <string name="notification_login_required">Please sign in to view notifications</string>
 </resources>

@@ -38,4 +38,14 @@
 
     <!-- Error -->
     <color name="error">#F44336</color>
+
+    <!-- Bottom Navigation -->
+    <color name="bottom_nav_active">#1A237E</color>
+    <color name="bottom_nav_inactive">#9E9E9E</color>
+    <color name="bottom_nav_bg">#FFFFFF</color>
+
+    <!-- Notification -->
+    <color name="notification_unread_bg">#E8EAF6</color>
+    <color name="badge_red">#F44336</color>
+    <color name="notification_new_badge">#FF6D00</color>
 </resources>

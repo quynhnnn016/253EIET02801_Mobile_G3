@@ -4,57 +4,65 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 
-import com.group3.lostnfoundapplication.activities.PostDetailActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.group3.lostnfoundapplication.activities.CreatePostActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
-import com.group3.lostnfoundapplication.activities.ManageProfileActivity;
-import com.group3.lostnfoundapplication.activities.MyPostsActivity;
-import com.group3.lostnfoundapplication.activities.MatchesActivity;
-import com.group3.lostnfoundapplication.activities.SearchActivity;
-import com.group3.lostnfoundapplication.adapters.PostCardAdapter;
-import com.group3.lostnfoundapplication.models.Post;
-import com.group3.lostnfoundapplication.models.User;
-import com.group3.lostnfoundapplication.activities.LoginActivity;
+import com.group3.lostnfoundapplication.activities.NotificationActivity;
+import com.group3.lostnfoundapplication.fragments.ManageFragment;
+import com.group3.lostnfoundapplication.fragments.HomeFragment;
+import com.group3.lostnfoundapplication.fragments.ProfileFragment;
+import com.group3.lostnfoundapplication.fragments.SearchFragment;
+import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Main Activity showing the paginated feed of lost and found posts.
+ * Main Activity with Bottom Navigation Bar (5 tabs).
+ * Uses Fragment show/hide approach to avoid recreating fragments when switching tabs,
+ * preserving scroll state and preventing flicker.
+ *
+ * <p>Tabs:
+ * <ol>
+ *   <li>Home — feed of posts</li>
+ *   <li>Search — keyword + filter search</li>
+ *   <li>Create — opens CreatePostActivity (not a fragment)</li>
+ *   <li>My Claims — reuses ProfileClaimsFragment</li>
+ *   <li>Profile — full profile with ViewPager2 tabs</li>
+ * </ol>
  */
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
-    private static final int PAGE_SIZE = 10;
 
-    private RecyclerView rvFeed;
-    private ProgressBar pbLoadingMore;
-    private PostCardAdapter adapter;
+    // Fragment tags for show/hide management
+    private static final String TAG_HOME       = "frag_home";
+    private static final String TAG_SEARCH     = "frag_search";
+    private static final String TAG_MANAGE     = "frag_manage";
+    private static final String TAG_PROFILE    = "frag_profile";
 
-    private int currentPage = 1;
-    private boolean isLoading = false;
-    private boolean isLastPage = false;
+    private BottomNavigationView bottomNavigation;
+    private TextView tvBadgeCount;
+    private View layoutBellIcon;
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        // ── Authentication Guard Removed ──
-        // Guest mode enabled: users can browse the feed without logging in.
-    }
+    /** Tracks which fragment tag is currently active (visible). */
+    private String activeFragmentTag = TAG_HOME;
+
+    /** Tracks the previously selected tab ID so the Create tab can restore it. */
+    private int previousTabId = R.id.nav_home;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,263 +70,218 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         ApiClient.init(this);
 
-        Log.d(TAG, "Token exists — proceeding to load feed.");
+        Log.d(TAG, "MainActivity created — setting up Bottom Navigation.");
 
-        // Bind Views
-        rvFeed        = findViewById(R.id.rvFeed);
-        pbLoadingMore = findViewById(R.id.pbLoadingMore);
+        // Bind views
+        bottomNavigation = findViewById(R.id.bottomNavigation);
+        tvBadgeCount     = findViewById(R.id.tvBadgeCount);
+        layoutBellIcon   = findViewById(R.id.layoutBellIcon);
 
-        // Set Click Listeners for navigation
-        findViewById(R.id.btnSearch).setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, SearchActivity.class);
-            startActivity(intent);
-        });
-
-        findViewById(R.id.btnMyPosts).setOnClickListener(v -> {
-            checkLoginAndRun(() -> {
-                Intent intent = new Intent(MainActivity.this, MyPostsActivity.class);
+        // Bell icon click → open NotificationActivity
+        layoutBellIcon.setOnClickListener(v -> {
+            if (SessionManager.isLoggedIn(this)) {
+                Intent intent = new Intent(this, NotificationActivity.class);
                 startActivity(intent);
-            });
+            } else {
+                showLoginDialog();
+            }
         });
 
-        findViewById(R.id.btnMatches).setOnClickListener(v -> {
-            checkLoginAndRun(() -> {
-                Intent intent = new Intent(MainActivity.this, MatchesActivity.class);
-                startActivity(intent);
-            });
-        });
+        // Setup fragments (only on first creation, not on config change)
+        if (savedInstanceState == null) {
+            setupFragments();
+        } else {
+            // Restore active fragment tag after config change
+            activeFragmentTag = savedInstanceState.getString("activeFragmentTag", TAG_HOME);
+            previousTabId = savedInstanceState.getInt("previousTabId", R.id.nav_home);
+        }
 
-        findViewById(R.id.btnProfile).setOnClickListener(v -> {
-            checkLoginAndRun(() -> {
-                Intent intent = new Intent(MainActivity.this, ManageProfileActivity.class);
-                startActivity(intent);
-            });
-        });
-
-        findViewById(R.id.fabAddPost).setOnClickListener(v -> {
-            checkLoginAndRun(() -> {
-                Intent intent = new Intent(MainActivity.this, CreatePostActivity.class);
-                startActivity(intent);
-            });
-        });
-
-        // Setup RecyclerView & Adapter
-        setupRecyclerView();
-
-        // Initial Load
-        loadFeedData(true);
+        // Setup bottom navigation
+        setupBottomNavigation();
     }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("activeFragmentTag", activeFragmentTag);
+        outState.putInt("previousTabId", previousTabId);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Poll unread count when app resumes
+        fetchUnreadCount();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Fragment setup — show/hide approach
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Adds all fragments initially, showing only the Home tab.
+     * This ensures fragments exist for show/hide without recreation.
+     */
+    private void setupFragments() {
+        FragmentManager fm = getSupportFragmentManager();
+        FragmentTransaction ft = fm.beginTransaction();
+
+        HomeFragment homeFragment = new HomeFragment();
+        SearchFragment searchFragment = new SearchFragment();
+        ManageFragment manageFragment = new ManageFragment();
+        ProfileFragment profileFragment = new ProfileFragment();
+
+        ft.add(R.id.fragmentContainer, homeFragment,     TAG_HOME);
+        ft.add(R.id.fragmentContainer, searchFragment,   TAG_SEARCH);
+        ft.add(R.id.fragmentContainer, manageFragment,   TAG_MANAGE);
+        ft.add(R.id.fragmentContainer, profileFragment,  TAG_PROFILE);
+
+        // Show Home, hide rest
+        ft.show(homeFragment);
+        ft.hide(searchFragment);
+        ft.hide(manageFragment);
+        ft.hide(profileFragment);
+
+        ft.commit();
+        activeFragmentTag = TAG_HOME;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Bottom Navigation
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void setupBottomNavigation() {
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+
+            if (itemId == R.id.nav_create) {
+                // Create tab: open CreatePostActivity, don't switch fragment
+                checkLoginAndRun(() -> {
+                    Intent intent = new Intent(this, CreatePostActivity.class);
+                    startActivity(intent);
+                });
+                // Restore previous tab selection (don't stay on Create)
+                bottomNavigation.post(() -> bottomNavigation.setSelectedItemId(previousTabId));
+                return false; // Don't actually select this tab
+            }
+
+            // Track previous tab for Create-tab restoration
+            previousTabId = itemId;
+
+            if (itemId == R.id.nav_home) {
+                switchFragment(TAG_HOME);
+            } else if (itemId == R.id.nav_search) {
+                switchFragment(TAG_SEARCH);
+            } else if (itemId == R.id.nav_manage) {
+                checkLoginAndRun(() -> switchFragment(TAG_MANAGE));
+                if (!SessionManager.isLoggedIn(this)) {
+                    return false;
+                }
+            } else if (itemId == R.id.nav_profile) {
+                switchFragment(TAG_PROFILE);
+            }
+
+            return true;
+        });
+
+        // Default selection
+        bottomNavigation.setSelectedItemId(R.id.nav_home);
+    }
+
+    /**
+     * Switches visible fragment using show/hide — avoids recreation,
+     * preserves scroll position and fragment state.
+     */
+    private void switchFragment(String targetTag) {
+        if (targetTag.equals(activeFragmentTag)) return;
+
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment currentFragment = fm.findFragmentByTag(activeFragmentTag);
+        Fragment targetFragment = fm.findFragmentByTag(targetTag);
+
+        if (currentFragment != null && targetFragment != null) {
+            fm.beginTransaction()
+                    .hide(currentFragment)
+                    .show(targetFragment)
+                    .commit();
+            activeFragmentTag = targetTag;
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Notification badge
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Polls GET /notifications/unread-count when app resumes.
+     * Updates the red badge on the bell icon.
+     */
+    private void fetchUnreadCount() {
+        if (!SessionManager.isLoggedIn(this)) {
+            tvBadgeCount.setVisibility(View.GONE);
+            return;
+        }
+
+        ApiClient.getService().getUnreadCount().enqueue(new Callback<UnreadCountResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<UnreadCountResponse> call,
+                                   @NonNull Response<UnreadCountResponse> response) {
+                if (isFinishing()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    int count = response.body().getCount();
+                    updateBadge(count);
+                } else {
+                    Log.e(TAG, "GET /notifications/unread-count failed: " + response.code());
+                    tvBadgeCount.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UnreadCountResponse> call, @NonNull Throwable t) {
+                Log.e(TAG, "Unread count fetch failed: " + t.getMessage());
+                // Silently hide badge on failure
+                if (!isFinishing()) {
+                    tvBadgeCount.setVisibility(View.GONE);
+                }
+            }
+        });
+    }
+
+    /**
+     * Updates the red badge count on the bell icon.
+     * Hides badge when count is 0, caps display at "99+".
+     */
+    private void updateBadge(int count) {
+        if (count <= 0) {
+            tvBadgeCount.setVisibility(View.GONE);
+        } else {
+            tvBadgeCount.setVisibility(View.VISIBLE);
+            tvBadgeCount.setText(count > 99 ? "99+" : String.valueOf(count));
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Auth guard
+    // ─────────────────────────────────────────────────────────────────────────
 
     private void checkLoginAndRun(Runnable action) {
         if (SessionManager.isLoggedIn(this)) {
             action.run();
         } else {
-            new androidx.appcompat.app.AlertDialog.Builder(this)
+            showLoginDialog();
+        }
+    }
+
+    private void showLoginDialog() {
+        new AlertDialog.Builder(this)
                 .setTitle(R.string.auth_guard_title)
                 .setMessage(R.string.auth_guard_message)
                 .setPositiveButton(R.string.auth_guard_login_btn, (dialog, which) -> {
-                    Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                    Intent intent = new Intent(this, LoginActivity.class);
                     intent.putExtra("is_from_protected_action", true);
                     startActivity(intent);
                 })
                 .setNegativeButton(R.string.auth_guard_cancel_btn, null)
                 .show();
-        }
-    }
-
-    private void setupRecyclerView() {
-        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
-        rvFeed.setLayoutManager(layoutManager);
-
-        adapter = new PostCardAdapter(post -> {
-            // Navigate to Post Detail Screen
-            Intent intent = new Intent(MainActivity.this, PostDetailActivity.class);
-            intent.putExtra(PostDetailActivity.EXTRA_POST_ID, post.getId());
-            startActivity(intent);
-        });
-        rvFeed.setAdapter(adapter);
-
-        // Setup Scroll Listener for Pagination
-        rvFeed.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                super.onScrolled(recyclerView, dx, dy);
-
-                if (dy > 0) { // Only check scroll down
-                    int visibleItemCount = layoutManager.getChildCount();
-                    int totalItemCount = layoutManager.getItemCount();
-                    int firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition();
-
-                    if (!isLoading && !isLastPage) {
-                        if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount
-                                && firstVisibleItemPosition >= 0
-                                && totalItemCount >= PAGE_SIZE) {
-                            loadFeedData(false);
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    /**
-     * Loads feed data from NestJS backend API. Falls back to realistic local mock data
-     * if the server is offline to facilitate seamless frontend UI testing.
-     *
-     * @param isFirstPage true if clearing previous results and loading page 1, false for loading more.
-     */
-    private void loadFeedData(boolean isFirstPage) {
-        isLoading = true;
-        if (isFirstPage) {
-            currentPage = 1;
-            isLastPage = false;
-            adapter.clear();
-        }
-
-        pbLoadingMore.setVisibility(View.VISIBLE);
-
-        Log.d(TAG, "Loading feed data page: " + currentPage);
-
-        // Call Retrofit service (mapped to NestJS GET /api/posts)
-        ApiClient.getService().getPosts(currentPage, PAGE_SIZE).enqueue(new Callback<List<Post>>() {
-            @Override
-            public void onResponse(@NonNull Call<List<Post>> call, @NonNull Response<List<Post>> response) {
-                isLoading = false;
-                pbLoadingMore.setVisibility(View.GONE);
-
-                if (response.isSuccessful() && response.body() != null) {
-                    List<Post> posts = response.body();
-                    Log.d(TAG, "GET /api/posts request succeeded! Code: " + response.code());
-
-                    if (posts != null && !posts.isEmpty()) {
-                        Log.d(TAG, "Parsed " + posts.size() + " posts from NestJS backend:");
-                        for (int i = 0; i < posts.size(); i++) {
-                            Log.d(TAG, String.format(" Post [%d]: ID=%s, Title=%s, Type=%s, Status=%s",
-                                    i, posts.get(i).getId(), posts.get(i).getTitle(), posts.get(i).getType(), posts.get(i).getStatus()));
-                        }
-
-                        adapter.appendPosts(posts);
-                        // GET /api/items returns the complete result set in one array
-                        // (no server-side pagination), so there are no further pages to
-                        // load — marking last page prevents duplicate re-fetches on scroll.
-                        isLastPage = true;
-                        Log.d(TAG, "Loaded full result set (" + posts.size() + " posts); no further pages.");
-                    } else {
-                        isLastPage = true;
-                        Log.d(TAG, "No posts returned from API.");
-                        if (isFirstPage) {
-                            Toast.makeText(MainActivity.this, R.string.feed_empty, Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                } else {
-                    Log.e(TAG, "GET /api/items failed. Code: " + response.code() + " ErrorBody: " + response.errorBody());
-                    handleNetworkFailure(isFirstPage, getString(R.string.feed_server_error, response.code()));
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<List<Post>> call, @NonNull Throwable t) {
-                isLoading = false;
-                pbLoadingMore.setVisibility(View.GONE);
-
-                Log.e(TAG, "Network call GET /api/items failed due to: " + t.getMessage(), t);
-                handleNetworkFailure(isFirstPage, getString(R.string.feed_connect_failed));
-            }
-        });
-    }
-
-    /**
-     * Gracefully handles server offline states by presenting beautiful mock data.
-     */
-    private void handleNetworkFailure(boolean isFirstPage, String errorMessage) {
-        if (isFirstPage) {
-            Log.w(TAG, "Backend NestJS server is offline or unreachable. " +
-                    "FALLING BACK TO LOCAL MOCK DATA for layout & navigation testing.");
-            
-            Toast.makeText(this, getString(R.string.feed_demo_mode, errorMessage), Toast.LENGTH_LONG).show();
-
-            List<Post> mockList = getMockPosts();
-            adapter.setPosts(mockList);
-            isLastPage = true; // No more mock pages in demo mode
-        } else {
-            Toast.makeText(this, R.string.feed_load_more_failed, Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    /**
-     * Helper generator that returns high-fidelity mock data.
-     */
-    private List<Post> getMockPosts() {
-        List<Post> list = new ArrayList<>();
-
-        // Post 1: LOST
-        Post p1 = new Post();
-        p1.setId("mock_id_001");
-        p1.setTitle("Thất lạc ví da màu nâu chứa CCCD và bằng lái xe");
-        p1.setCategory("wallets");
-        p1.setType("lost");
-        p1.setStatus("open");
-        p1.setCreatedAt(java.time.Instant.now().minusSeconds(7200).toString()); // 2 hours ago
-        p1.setAuthorId("user_101");
-        User u1 = new User();
-        u1.setDisplayName("Trần Thanh Nam");
-        p1.setAuthor(u1);
-        List<String> images1 = new ArrayList<>();
-        images1.add("https://images.unsplash.com/photo-1627124357627-c10b7d19c0d6?w=400");
-        p1.setImageUrls(images1);
-        list.add(p1);
-
-        // Post 2: FOUND
-        Post p2 = new Post();
-        p2.setId("mock_id_002");
-        p2.setTitle("Nhặt được chìa khóa xe máy Honda Smartkey kèm móc khóa gấu bông");
-        p2.setCategory("keys");
-        p2.setType("found");
-        p2.setStatus("open");
-        p2.setCreatedAt(java.time.Instant.now().minusSeconds(18000).toString()); // 5 hours ago
-        p2.setAuthorId("user_102");
-        User u2 = new User();
-        u2.setDisplayName("Nguyễn Thị Lan");
-        p2.setAuthor(u2);
-        List<String> images2 = new ArrayList<>();
-        images2.add("https://images.unsplash.com/photo-1582139329536-e7284fece509?w=400");
-        p2.setImageUrls(images2);
-        list.add(p2);
-
-        // Post 3: MATCHED (LOST)
-        Post p3 = new Post();
-        p3.setId("mock_id_003");
-        p3.setTitle("Tìm kiếm mèo Anh lông ngắn màu xám, bị lạc ở khu vực Thủ Đức");
-        p3.setCategory("pets");
-        p3.setType("lost");
-        p3.setStatus("matched");
-        p3.setCreatedAt(java.time.Instant.now().minusSeconds(86400).toString()); // 1 day ago
-        p3.setAuthorId("user_103");
-        User u3 = new User();
-        u3.setDisplayName("Phạm Minh Hoàng");
-        p3.setAuthor(u3);
-        List<String> images3 = new ArrayList<>();
-        images3.add("https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400");
-        p3.setImageUrls(images3);
-        list.add(p3);
-
-        // Post 4: CLAIMED (FOUND)
-        Post p4 = new Post();
-        p4.setId("mock_id_004");
-        p4.setTitle("Nhặt được iPhone 13 Pro Max màu vàng rơi ở công viên");
-        p4.setCategory("electronics");
-        p4.setType("found");
-        p4.setStatus("claimed");
-        p4.setCreatedAt(java.time.Instant.now().minusSeconds(172800).toString()); // 2 days ago
-        p4.setAuthorId("user_104");
-        User u4 = new User();
-        u4.setDisplayName("Lê Anh Tuấn");
-        p4.setAuthor(u4);
-        List<String> images4 = new ArrayList<>();
-        images4.add("https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400");
-        p4.setImageUrls(images4);
-        list.add(p4);
-
-        return list;
     }
 }
