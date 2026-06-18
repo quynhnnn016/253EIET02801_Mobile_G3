@@ -100,7 +100,7 @@
                 android:visibility="gone"
                 app:backgroundTint="#5E35B1"
                 app:cornerRadius="8dp"
-                app:icon="@android:drawable/ic_menu_camera"
+                app:icon="@drawable/ic_qr_code"
                 app:iconGravity="textStart"
                 app:iconSize="14dp"
                 style="@style/Widget.MaterialComponents.Button" />

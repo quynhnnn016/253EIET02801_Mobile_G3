@@ -216,7 +216,7 @@
                         android:textSize="14sp"
                         app:backgroundTint="#FF6D00"
                         app:cornerRadius="12dp"
-                        app:icon="@android:drawable/ic_menu_send"
+                        app:icon="@android:drawable/ic_dialog_email"
                         app:iconGravity="textStart" />
 
                 </LinearLayout>

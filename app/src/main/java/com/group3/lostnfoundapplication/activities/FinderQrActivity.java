@@ -43,7 +43,7 @@ public class FinderQrActivity extends AppCompatActivity {
     private ImageView    ivQrCode;
     private TextView     tvShortCode;
     private TextView     tvCountdown;
-    private TextView     tvExpiredBanner;
+    private View         tvExpiredBanner;
     private ProgressBar  progressBar;
     private View         cardQr;
 
@@ -53,7 +53,9 @@ public class FinderQrActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Log.d(TAG, "onCreate start");
         setContentView(R.layout.activity_finder_qr);
+        Log.d(TAG, "setContentView done");
 
         claimId = getIntent().getStringExtra(EXTRA_CLAIM_ID);
         long acceptedAtMs = getIntent().getLongExtra(EXTRA_ACCEPTED_AT, System.currentTimeMillis());
@@ -70,6 +72,8 @@ public class FinderQrActivity extends AppCompatActivity {
         tvExpiredBanner = findViewById(R.id.tvExpiredBanner);
         progressBar     = findViewById(R.id.progressBar);
         cardQr          = findViewById(R.id.cardQr);
+        Log.d(TAG, "views found: ivQrCode=" + ivQrCode + " tvCountdown=" + tvCountdown
+                + " progressBar=" + progressBar + " cardQr=" + cardQr);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
