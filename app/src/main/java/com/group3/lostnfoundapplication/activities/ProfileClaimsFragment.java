@@ -1,6 +1,7 @@
 package com.group3.lostnfoundapplication.activities;
 
 import android.content.Intent;
+import android.util.Log;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -73,12 +74,26 @@ public class ProfileClaimsFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        adapter = new MyClaimAdapter(claim -> {
-            // Navigate to the post detail of the claimed post
-            String postId = claim.getPostId();
-            if (postId != null) {
-                Intent intent = new Intent(requireContext(), PostDetailActivity.class);
-                intent.putExtra(PostDetailActivity.EXTRA_POST_ID, postId);
+        adapter = new MyClaimAdapter(new MyClaimAdapter.OnClaimClickListener() {
+            @Override
+            public void onClaimClick(Claim claim) {
+                String postId = claim.getPostId();
+                if (postId != null) {
+                    Intent intent = new Intent(requireContext(), PostDetailActivity.class);
+                    intent.putExtra(PostDetailActivity.EXTRA_POST_ID, postId);
+                    startActivity(intent);
+                }
+            }
+
+            @Override
+            public void onShowQr(Claim claim) {
+                String claimId = claim.getId();
+                if (claimId == null) return;
+                // Parse accepted time from updated_at for countdown calculation
+                long acceptedAtMs = parseIsoToMillis(claim.getUpdatedAt());
+                Intent intent = new Intent(requireContext(), FinderQrActivity.class);
+                intent.putExtra(FinderQrActivity.EXTRA_CLAIM_ID, claimId);
+                intent.putExtra(FinderQrActivity.EXTRA_ACCEPTED_AT, acceptedAtMs);
                 startActivity(intent);
             }
         });
@@ -157,5 +172,22 @@ public class ProfileClaimsFragment extends Fragment {
         tvEmpty.setText(message);
         llEmpty.setVisibility(View.VISIBLE);
         rvClaims.setVisibility(View.GONE);
+    }
+
+    /** Converts an ISO-8601 string (e.g. "2025-06-18T10:30:00.000Z") to epoch millis. */
+    private long parseIsoToMillis(String iso) {
+        if (iso == null || iso.isEmpty()) return System.currentTimeMillis();
+        try {
+            // SimpleDateFormat not available before API 26; use manual parsing or fallback.
+            java.text.SimpleDateFormat sdf =
+                    new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                            java.util.Locale.US);
+            sdf.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            java.util.Date date = sdf.parse(iso);
+            return date != null ? date.getTime() : System.currentTimeMillis();
+        } catch (Exception e) {
+            Log.w(TAG, "Could not parse date: " + iso);
+            return System.currentTimeMillis();
+        }
     }
 }

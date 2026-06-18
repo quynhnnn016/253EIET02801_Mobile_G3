@@ -113,6 +113,25 @@
             android:exported="false"
             android:label="@string/notification_title" />
 
+        <!-- QR Handover — Finder's QR display screen -->
+        <activity
+            android:name=".activities.FinderQrActivity"
+            android:exported="false"
+            android:label="@string/qr_screen_title" />
+
+        <!-- QR Handover — Owner's confirmation screen -->
+        <activity
+            android:name=".activities.HandoverConfirmActivity"
+            android:exported="false"
+            android:label="@string/handover_confirm_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- QR Handover — Success screen -->
+        <activity
+            android:name=".activities.HandoverSuccessActivity"
+            android:exported="false"
+            android:label="@string/handover_success_title" />
+
     </application>
 
 </manifest>

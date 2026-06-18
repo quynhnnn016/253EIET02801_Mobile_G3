@@ -11,6 +11,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.utils.PostUiHelper;
@@ -26,6 +27,7 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
 
     public interface OnClaimClickListener {
         void onClaimClick(Claim claim);
+        void onShowQr(Claim claim);
     }
 
     private final List<Claim> claims = new ArrayList<>();
@@ -58,14 +60,16 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
     public int getItemCount() { return claims.size(); }
 
     static class ClaimViewHolder extends RecyclerView.ViewHolder {
-        private final TextView tvTitle, tvStatus, tvMessage, tvDate;
+        private final TextView      tvTitle, tvStatus, tvMessage, tvDate;
+        private final MaterialButton btnShowQr;
 
         ClaimViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvTitle   = itemView.findViewById(R.id.tvClaimPostTitle);
-            tvStatus  = itemView.findViewById(R.id.tvClaimStatus);
-            tvMessage = itemView.findViewById(R.id.tvClaimMessage);
-            tvDate    = itemView.findViewById(R.id.tvClaimDate);
+            tvTitle    = itemView.findViewById(R.id.tvClaimPostTitle);
+            tvStatus   = itemView.findViewById(R.id.tvClaimStatus);
+            tvMessage  = itemView.findViewById(R.id.tvClaimMessage);
+            tvDate     = itemView.findViewById(R.id.tvClaimDate);
+            btnShowQr  = itemView.findViewById(R.id.btnShowQr);
         }
 
         void bind(Claim claim, OnClaimClickListener listener) {
@@ -109,6 +113,16 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
                 default:                   badgeColor = 0xFFFF9800; break; // orange (PENDING)
             }
             tvStatus.setBackgroundTintList(ColorStateList.valueOf(badgeColor));
+
+            // Show QR button only for SUCCESSFUL claims (Finder can display QR to Owner)
+            if ("SUCCESSFUL".equals(status)) {
+                btnShowQr.setVisibility(View.VISIBLE);
+                btnShowQr.setOnClickListener(v -> {
+                    if (listener != null) listener.onShowQr(claim);
+                });
+            } else {
+                btnShowQr.setVisibility(View.GONE);
+            }
 
             itemView.setOnClickListener(v -> {
                 if (listener != null) listener.onClaimClick(claim);
