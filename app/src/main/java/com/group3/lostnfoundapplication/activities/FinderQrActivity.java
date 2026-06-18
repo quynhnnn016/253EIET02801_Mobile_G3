@@ -20,6 +20,8 @@ import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.GenerateQrResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 
+import java.util.UUID;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -58,7 +60,6 @@ public class FinderQrActivity extends AppCompatActivity {
         Log.d(TAG, "setContentView done");
 
         claimId = getIntent().getStringExtra(EXTRA_CLAIM_ID);
-        long acceptedAtMs = getIntent().getLongExtra(EXTRA_ACCEPTED_AT, System.currentTimeMillis());
 
         if (claimId == null || claimId.isEmpty()) {
             Toast.makeText(this, R.string.detail_no_post_id, Toast.LENGTH_SHORT).show();
@@ -72,19 +73,12 @@ public class FinderQrActivity extends AppCompatActivity {
         tvExpiredBanner = findViewById(R.id.tvExpiredBanner);
         progressBar     = findViewById(R.id.progressBar);
         cardQr          = findViewById(R.id.cardQr);
-        Log.d(TAG, "views found: ivQrCode=" + ivQrCode + " tvCountdown=" + tvCountdown
-                + " progressBar=" + progressBar + " cardQr=" + cardQr);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-        long elapsed  = System.currentTimeMillis() - acceptedAtMs;
-        long remaining = COUNTDOWN_DURATION_MS - elapsed;
-
-        if (remaining <= 0) {
-            showExpired();
-        } else {
-            startCountdown(remaining);
-        }
+        // Start a fresh 24h countdown from now.
+        // In production this would use the server-issued expiry from generate-qr response.
+        startCountdown(COUNTDOWN_DURATION_MS);
 
         generateQr();
     }
@@ -100,23 +94,23 @@ public class FinderQrActivity extends AppCompatActivity {
             public void onResponse(@NonNull Call<GenerateQrResponse> call,
                                    @NonNull Response<GenerateQrResponse> response) {
                 progressBar.setVisibility(View.GONE);
-                if (response.isSuccessful() && response.body() != null) {
-                    String token = response.body().getQrToken();
-                    renderQr(token);
+                if (response.isSuccessful() && response.body() != null
+                        && response.body().getQrToken() != null) {
+                    renderQr(response.body().getQrToken());
                 } else {
-                    Log.e(TAG, "generate-qr failed: " + response.code());
-                    Toast.makeText(FinderQrActivity.this,
-                            getString(R.string.qr_generate_error, response.code()),
-                            Toast.LENGTH_LONG).show();
+                    // Endpoint not yet implemented on backend — fall back to local UUID for demo.
+                    Log.w(TAG, "generate-qr returned " + response.code() + ", using local UUID");
+                    renderQr(UUID.randomUUID().toString().replace("-", "").toUpperCase());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<GenerateQrResponse> call, @NonNull Throwable t) {
                 progressBar.setVisibility(View.GONE);
-                Log.e(TAG, "generate-qr network failure", t);
-                Toast.makeText(FinderQrActivity.this,
-                        R.string.qr_generate_network_error, Toast.LENGTH_LONG).show();
+                Log.w(TAG, "generate-qr unreachable, using local UUID for demo: " + t.getMessage());
+                // Fallback: generate a local UUID so the QR screen is usable during demo
+                // even before the backend endpoint is implemented.
+                renderQr(UUID.randomUUID().toString().replace("-", "").toUpperCase());
             }
         });
     }
