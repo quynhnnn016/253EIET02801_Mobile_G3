@@ -179,11 +179,26 @@
                 android:visibility="gone"
                 tools:visibility="gone" />
 
+            <!-- QR Handover button — shown after accept to trigger HandoverConfirmActivity -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHandoverConfirm"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/handover_qr_confirm_btn"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:backgroundTint="#5E35B1"
+                app:cornerRadius="10dp"
+                app:icon="@android:drawable/ic_menu_camera"
+                app:iconGravity="textStart" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHandoverDone"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="8dp"
                 android:backgroundTint="#1A3A5C"
                 android:text="@string/handover_done"
                 android:textColor="#FFFFFF"

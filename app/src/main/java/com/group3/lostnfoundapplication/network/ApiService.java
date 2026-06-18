@@ -1,8 +1,10 @@
 package com.group3.lostnfoundapplication.network;
 
 import com.group3.lostnfoundapplication.models.Claim;
+import com.group3.lostnfoundapplication.models.ConfirmHandoverRequest;
 import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
+import com.group3.lostnfoundapplication.models.GenerateQrResponse;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Notification;
@@ -168,6 +170,22 @@ public interface ApiService {
      */
     @PATCH("claims/{id}/review")
     Call<Claim> reviewClaim(@Path("id") String id, @Body ReviewClaimRequest request);
+
+    /**
+     * POST /claims/:id/generate-qr — Finder generates a QR token (stored server-side).
+     * Returns { qr_token, expires_at }. The token is displayed as a QR code by the Finder
+     * and manually entered (last 6 chars) or bypassed by the Owner during handover.
+     */
+    @POST("claims/{id}/generate-qr")
+    Call<GenerateQrResponse> generateQr(@Path("id") String claimId);
+
+    /**
+     * POST /claims/:id/confirm-handover — Owner submits the QR token to confirm handover.
+     * Backend validates token, sets Claim → RETURNED, Post → "returned".
+     * For demo bypass, pass token = "BYPASS_DEMO".
+     */
+    @POST("claims/{id}/confirm-handover")
+    Call<Claim> confirmHandover(@Path("id") String claimId, @Body ConfirmHandoverRequest request);
 
     /**
      * PATCH /claims/:id/confirm-return — Owner confirms the item was physically returned.

@@ -1,6 +1,7 @@
 package com.group3.lostnfoundapplication.activities;
 
 import android.app.Dialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -329,6 +330,25 @@ public class ClaimReviewActivity extends AppCompatActivity
 
         if (!hasPhone && !hasEmail) {
             tvNoContact.setVisibility(View.VISIBLE);
+        }
+
+        // "Xác nhận bàn giao" → opens HandoverConfirmActivity so owner can verify QR token.
+        MaterialButton btnHandover = dialog.findViewById(R.id.btnHandoverConfirm);
+        if (btnHandover != null) {
+            final String finderName = name;
+            final String finalClaimId = claim != null ? claim.getId() : null;
+            if (finalClaimId != null) {
+                btnHandover.setVisibility(View.VISIBLE);
+                btnHandover.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    Intent intent = new Intent(ClaimReviewActivity.this,
+                            HandoverConfirmActivity.class);
+                    intent.putExtra(HandoverConfirmActivity.EXTRA_CLAIM_ID, finalClaimId);
+                    intent.putExtra(HandoverConfirmActivity.EXTRA_FINDER_NAME, finderName);
+                    startActivity(intent);
+                    finish();
+                });
+            }
         }
 
         // Closing returns to the detail screen, which reloads the post and shows

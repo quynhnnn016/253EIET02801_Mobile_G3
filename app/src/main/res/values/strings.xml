@@ -362,6 +362,39 @@
     <string name="tab_manage">Manage</string>
     <string name="tab_profile">Profile</string>
 
+    <!-- QR Handover — Finder side -->
+    <string name="qr_screen_title">Your QR Code</string>
+    <string name="qr_countdown_label">This code expires in</string>
+    <string name="qr_expired_message">This QR code has expired. Please contact the item owner directly.</string>
+    <string name="qr_code_desc">QR code for item handover</string>
+    <string name="qr_short_code_label">Manual code (last 6 characters)</string>
+    <string name="qr_instruction">Show this QR code to the item owner to confirm the handover. If they cannot scan, give them the 6-character code below.</string>
+    <string name="qr_show_btn">My QR</string>
+    <string name="qr_generate_error">Could not generate QR code (code %1$d). Please try again.</string>
+    <string name="qr_generate_network_error">Network error. Could not generate QR code.</string>
+    <string name="qr_render_error">Could not display QR code. Please try again.</string>
+
+    <!-- QR Handover — Owner side (HandoverConfirmActivity) -->
+    <string name="handover_confirm_title">Confirm Handover</string>
+    <string name="handover_confirm_heading">Scan or Enter Code</string>
+    <string name="handover_confirm_subheading">Ask the Finder to show their QR code, then enter the 6-character code or use the demo bypass.</string>
+    <string name="handover_manual_option_title">Enter 6-character code</string>
+    <string name="handover_code_hint">e.g. AB12CD</string>
+    <string name="handover_code_length_error">Code must be exactly 6 characters</string>
+    <string name="handover_confirm_code_btn">Confirm with code</string>
+    <string name="handover_or_divider">OR</string>
+    <string name="handover_bypass_title">Demo mode</string>
+    <string name="handover_bypass_desc">Use this button when testing on an emulator without a real QR scan.</string>
+    <string name="handover_bypass_btn">Confirm now (demo bypass)</string>
+    <string name="handover_invalid_token">Invalid or expired QR token. Please ask the Finder to regenerate their code.</string>
+    <string name="handover_confirm_error">Handover confirmation failed (code %1$d).</string>
+    <string name="handover_qr_confirm_btn">Confirm Handover via QR</string>
+
+    <!-- QR Handover — Success screen -->
+    <string name="handover_success_title">Handover Complete!</string>
+    <string name="handover_success_subtitle">The item has been successfully returned to its owner.</string>
+    <string name="handover_success_subtitle_named">%1$s has received the item. Thank you for your help!</string>
+
     <!-- Notification Center -->
     <string name="notification_title">Notifications</string>
     <string name="notification_mark_all_read">Mark all read</string>
