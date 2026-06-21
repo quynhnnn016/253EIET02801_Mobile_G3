@@ -1,5 +1,6 @@
 package com.group3.lostnfoundapplication.adapters;
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +16,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.utils.PostUiHelper;
+import com.group3.lostnfoundapplication.utils.SubscriptionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,6 +90,7 @@ public class PostCardAdapter extends RecyclerView.Adapter<PostCardAdapter.PostVi
         private final ImageView ivThumbnail;
         private final TextView tvTypeBadge;
         private final TextView tvStatusBadge;
+        private final TextView tvAuthorTierBadge;
         private final TextView tvTitle;
         private final TextView tvCategory;
         private final TextView tvPostTime;
@@ -95,13 +98,14 @@ public class PostCardAdapter extends RecyclerView.Adapter<PostCardAdapter.PostVi
 
         public PostViewHolder(@NonNull View itemView) {
             super(itemView);
-            ivThumbnail   = itemView.findViewById(R.id.ivThumbnail);
-            tvTypeBadge   = itemView.findViewById(R.id.tvTypeBadge);
-            tvStatusBadge = itemView.findViewById(R.id.tvStatusBadge);
-            tvTitle       = itemView.findViewById(R.id.tvTitle);
-            tvCategory    = itemView.findViewById(R.id.tvCategory);
-            tvPostTime    = itemView.findViewById(R.id.tvPostTime);
-            cardPost      = itemView.findViewById(R.id.cardPost);
+            ivThumbnail       = itemView.findViewById(R.id.ivThumbnail);
+            tvTypeBadge       = itemView.findViewById(R.id.tvTypeBadge);
+            tvStatusBadge     = itemView.findViewById(R.id.tvStatusBadge);
+            tvAuthorTierBadge = itemView.findViewById(R.id.tvAuthorTierBadge);
+            tvTitle           = itemView.findViewById(R.id.tvTitle);
+            tvCategory        = itemView.findViewById(R.id.tvCategory);
+            tvPostTime        = itemView.findViewById(R.id.tvPostTime);
+            cardPost          = itemView.findViewById(R.id.cardPost);
         }
 
         public void bind(Post post, OnPostClickListener listener) {
@@ -124,6 +128,20 @@ public class PostCardAdapter extends RecyclerView.Adapter<PostCardAdapter.PostVi
             PostUiHelper.applyTypeBadge(tvTypeBadge, post.getType());
             // Hide the status badge for APPROVED posts (redundant in the feed).
             PostUiHelper.applyStatusBadge(tvStatusBadge, post.getStatus(), true);
+
+            // Poster tier badge (PRO/PREMIUM) — only when the author is populated
+            // with a paid subscription_tier (needs T3 to include it in the list).
+            String authorTier = post.getAuthor() != null
+                    ? post.getAuthor().getSubscriptionTier() : null;
+            if (SubscriptionUtils.isPaid(authorTier)) {
+                String norm = SubscriptionUtils.normalize(authorTier);
+                tvAuthorTierBadge.setVisibility(View.VISIBLE);
+                tvAuthorTierBadge.setText("★ " + norm);
+                tvAuthorTierBadge.setBackgroundTintList(
+                        ColorStateList.valueOf(SubscriptionUtils.badgeColor(norm)));
+            } else {
+                tvAuthorTierBadge.setVisibility(View.GONE);
+            }
 
             tvPostTime.setText(PostUiHelper.relativeTime(itemView.getContext(), post.getCreatedAt()));
 

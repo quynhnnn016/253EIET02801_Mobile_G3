@@ -90,6 +90,25 @@
                 android:textSize="12sp"
                 tools:text="Submitted 2 days ago" />
 
+            <!-- Only visible while the claim can still be cancelled by its owner
+                 (PENDING / UNDER_VERIFICATION). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelClaim"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="4dp"
+                android:text="@string/claim_cancel_btn"
+                android:textColor="#D32F2F"
+                android:textSize="12sp"
+                android:visibility="gone"
+                app:cornerRadius="8dp"
+                app:icon="@android:drawable/ic_menu_close_clear_cancel"
+                app:iconGravity="textStart"
+                app:iconSize="14dp"
+                app:iconTint="#D32F2F"
+                tools:visibility="visible" />
+
             <!-- Only visible when claim status = SUCCESSFUL -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnShowQr"

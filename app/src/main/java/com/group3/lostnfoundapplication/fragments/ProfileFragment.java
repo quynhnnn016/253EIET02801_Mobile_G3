@@ -2,6 +2,7 @@ package com.group3.lostnfoundapplication.fragments;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -29,9 +30,12 @@ import com.group3.lostnfoundapplication.activities.EditProfileActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.activities.ProfileClaimsFragment;
 import com.group3.lostnfoundapplication.activities.ProfilePostsFragment;
+import com.group3.lostnfoundapplication.activities.SubscriptionActivity;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.LocaleUtils;
 import com.group3.lostnfoundapplication.utils.SessionManager;
+import com.group3.lostnfoundapplication.utils.SubscriptionUtils;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -54,6 +58,7 @@ public class ProfileFragment extends Fragment {
     private TextView tvProfileName;
     private TextView tvProfileEmail;
     private TextView tvProfilePhone;
+    private TextView tvProfileTierBadge;
     private MaterialButton btnEditProfile;
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
@@ -88,6 +93,7 @@ public class ProfileFragment extends Fragment {
         tvProfileName       = view.findViewById(R.id.tvProfileName);
         tvProfileEmail      = view.findViewById(R.id.tvProfileEmail);
         tvProfilePhone      = view.findViewById(R.id.tvProfilePhone);
+        tvProfileTierBadge  = view.findViewById(R.id.tvProfileTierBadge);
         btnEditProfile      = view.findViewById(R.id.btnEditProfile);
         viewPager           = view.findViewById(R.id.viewPager);
         tabLayout           = view.findViewById(R.id.tabLayout);
@@ -97,6 +103,9 @@ public class ProfileFragment extends Fragment {
     private void wireListeners(View view) {
         btnEditProfile.setOnClickListener(v -> openEditProfile());
         btnSettings.setOnClickListener(v -> showSettingsDialog());
+
+        tvProfileTierBadge.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), SubscriptionActivity.class)));
 
         // Login prompt button
         View btnLoginPrompt = view.findViewById(R.id.btnLoginPrompt);
@@ -162,6 +171,9 @@ public class ProfileFragment extends Fragment {
                     .placeholder(android.R.drawable.ic_menu_myplaces)
                     .into(ivAvatar);
         }
+
+        // Tier unknown from cache → show the FREE/upgrade chip until the API loads.
+        applyTierBadge(null);
     }
 
     private void refreshProfileFromApi() {
@@ -201,6 +213,26 @@ public class ProfileFragment extends Fragment {
                     .placeholder(android.R.drawable.ic_menu_myplaces)
                     .into(ivAvatar);
         }
+
+        applyTierBadge(user.getSubscriptionTier());
+    }
+
+    /**
+     * Renders the tier chip next to the name: PRO/PREMIUM show the tier in its
+     * accent colour; FREE shows an orange "Upgrade" call-to-action. Tapping it
+     * always opens {@link SubscriptionActivity}.
+     */
+    private void applyTierBadge(String tier) {
+        if (tvProfileTierBadge == null) return;
+        String norm = SubscriptionUtils.normalize(tier);
+        if (SubscriptionUtils.isPaid(norm)) {
+            tvProfileTierBadge.setText(norm);
+            tvProfileTierBadge.setBackgroundTintList(
+                    ColorStateList.valueOf(SubscriptionUtils.badgeColor(norm)));
+        } else {
+            tvProfileTierBadge.setText(getString(R.string.sub_btn_upgrade));
+            tvProfileTierBadge.setBackgroundTintList(ColorStateList.valueOf(0xFFFF6D00));
+        }
     }
 
     // ── Navigation ───────────────────────────────────────────────────────────
@@ -237,11 +269,31 @@ public class ProfileFragment extends Fragment {
                 .setTitle(getString(R.string.profile_settings_title))
                 .setItems(new CharSequence[]{
                         getString(R.string.profile_edit_btn),
+                        getString(R.string.settings_language_item),
                         getString(R.string.action_logout)
                 }, (dialog, which) -> {
-                    if (which == 0) openEditProfile();
-                    else            confirmLogout();
+                    if      (which == 0) openEditProfile();
+                    else if (which == 1) showLanguageDialog();
+                    else                 confirmLogout();
                 })
+                .show();
+    }
+
+    /** Lets the signed-in user switch EN/VI without going back to the login screen. */
+    private void showLanguageDialog() {
+        boolean english = LocaleUtils.isEnglish();
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.settings_language_dialog_title)
+                .setSingleChoiceItems(
+                        new CharSequence[]{
+                                getString(R.string.lang_option_english),
+                                getString(R.string.lang_option_vietnamese)
+                        },
+                        english ? 0 : 1,
+                        (dialog, which) -> {
+                            LocaleUtils.setLanguage(which == 0 ? LocaleUtils.LANG_EN : LocaleUtils.LANG_VI);
+                            dialog.dismiss();
+                        })
                 .show();
     }
 
@@ -282,6 +334,8 @@ public class ProfileFragment extends Fragment {
         @NonNull
         @Override
         public Fragment createFragment(int position) {
+            // Tab 0 = Subscription (current plan + upgrade); tab 1 = Orders (TBD).
+            if (position == 0) return new SubscriptionFragment();
             return new PlaceholderFragment();
         }
     }

@@ -21,6 +21,7 @@ import com.group3.lostnfoundapplication.MainActivity;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.LocaleUtils;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.util.HashMap;
@@ -38,6 +39,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputEditText etEmail, etPassword;
     private MaterialButton btnLogin, btnGoogleSignIn;
     private TextView tvForgotPassword, tvRegister, tvGuest;
+    private TextView tvLangEn, tvLangVi;
     private ProgressBar progressBar;
 
     @Override
@@ -58,6 +60,7 @@ public class LoginActivity extends AppCompatActivity {
 
         bindViews();
         setupClickListeners();
+        setupLanguageToggle();
         runEntranceAnimation();
     }
 
@@ -71,14 +74,41 @@ public class LoginActivity extends AppCompatActivity {
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
         tvRegister       = findViewById(R.id.tvRegister);
         tvGuest          = findViewById(R.id.tvGuest);
+        tvLangEn         = findViewById(R.id.tvLangEn);
+        tvLangVi         = findViewById(R.id.tvLangVi);
         progressBar      = findViewById(R.id.progressBar);
+    }
+
+    // ── EN/VI language toggle ───────────────────────────────────────────────
+
+    private void setupLanguageToggle() {
+        applyLanguageHighlight();
+        tvLangEn.setOnClickListener(v -> {
+            if (!LocaleUtils.isEnglish()) LocaleUtils.setLanguage(LocaleUtils.LANG_EN);
+        });
+        tvLangVi.setOnClickListener(v -> {
+            if (LocaleUtils.isEnglish()) LocaleUtils.setLanguage(LocaleUtils.LANG_VI);
+        });
+    }
+
+    /** Highlights whichever segment matches the active language. */
+    private void applyLanguageHighlight() {
+        boolean english = LocaleUtils.isEnglish();
+        tvLangEn.setBackground(english
+                ? androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_lang_segment_selected)
+                : null);
+        tvLangVi.setBackground(!english
+                ? androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_lang_segment_selected)
+                : null);
+        tvLangEn.setTextColor(english ? 0xFF1565C0 : 0xFFFFFFFF);
+        tvLangVi.setTextColor(!english ? 0xFF1565C0 : 0xFFFFFFFF);
     }
 
     private void setupClickListeners() {
         btnLogin.setOnClickListener(v -> attemptLogin());
 
         btnGoogleSignIn.setOnClickListener(v ->
-                Toast.makeText(this, "Google sign-in — coming soon!", Toast.LENGTH_SHORT).show());
+                Toast.makeText(this, R.string.login_google_soon, Toast.LENGTH_SHORT).show());
 
         tvForgotPassword.setOnClickListener(v ->
                 startActivity(new Intent(this, ForgotPasswordActivity.class)));
@@ -133,7 +163,7 @@ public class LoginActivity extends AppCompatActivity {
                     String token = lr.getAccessToken();
                     Log.d(TAG, "✅ Login OK — token: " + (token != null ? token.substring(0, Math.min(30, token.length())) + "..." : "NULL"));
                     if (token == null || token.isEmpty()) {
-                        Toast.makeText(LoginActivity.this, "Server không trả về token", Toast.LENGTH_LONG).show();
+                        Toast.makeText(LoginActivity.this, R.string.login_no_token_error, Toast.LENGTH_LONG).show();
                         return;
                     }
                     String userId = (lr.getUser() != null) ? lr.getUser().getUid() : null;
@@ -149,8 +179,8 @@ public class LoginActivity extends AppCompatActivity {
                     navigateToMain();
                 } else {
                     String msg = response.code() == 401
-                            ? "Email hoặc mật khẩu không đúng"
-                            : "Đăng nhập thất bại (lỗi " + response.code() + ")";
+                            ? getString(R.string.login_invalid_credentials)
+                            : getString(R.string.error_login_failed, response.code());
                     Toast.makeText(LoginActivity.this, msg, Toast.LENGTH_LONG).show();
                 }
             }
@@ -160,7 +190,7 @@ public class LoginActivity extends AppCompatActivity {
                 setLoading(false);
                 Log.e(TAG, "Login network error", t);
                 Toast.makeText(LoginActivity.this,
-                        "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                        getString(R.string.error_connection_with_detail, t.getMessage()), Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -202,4 +232,3 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 }
-

@@ -31,7 +31,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Manage your posts and claims"
+            android:text="@string/manage_subtitle"
             android:textColor="#E0E0E0"
             android:layout_marginTop="4dp"
             android:textSize="14sp" />
@@ -58,7 +58,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sign in to manage your items"
+            android:text="@string/manage_login_required_title"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
@@ -67,7 +67,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="You need to be logged in to view your posts and track your claims."
+            android:text="@string/manage_login_required_message"
             android:textSize="14sp"
             android:textColor="@color/text_secondary"
             android:textAlignment="center"

@@ -90,6 +90,26 @@
                     android:textAllCaps="true"
                     tools:text="OPEN"
                     tools:backgroundTint="#EAEAEA" />
+
+                <!-- Poster tier badge (PRO/PREMIUM) — hidden for FREE/unknown -->
+                <TextView
+                    android:id="@+id/tvAuthorTierBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/badge_background"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:visibility="gone"
+                    tools:text="★ PRO"
+                    tools:backgroundTint="#F9A825"
+                    tools:visibility="visible" />
             </LinearLayout>
 
             <!-- Title -->

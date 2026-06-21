@@ -25,6 +25,14 @@ public class User {
     @SerializedName("phone")
     private String phone;
 
+    /**
+     * Subscription tier: "FREE" | "PRO" | "PREMIUM". Added by T3's subscription
+     * backend (Phase 3); absent → treat as FREE (see
+     * {@link com.group3.lostnfoundapplication.utils.SubscriptionUtils}).
+     */
+    @SerializedName("subscription_tier")
+    private String subscriptionTier;
+
     /** ISO-8601 timestamp string from the REST API. */
     @SerializedName("created_at")
     private String createdAt;
@@ -59,6 +67,9 @@ public class User {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getSubscriptionTier() { return subscriptionTier; }
+    public void setSubscriptionTier(String subscriptionTier) { this.subscriptionTier = subscriptionTier; }
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }

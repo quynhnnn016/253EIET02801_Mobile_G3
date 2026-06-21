@@ -1,8 +1,7 @@
 package com.group3.lostnfoundapplication.network;
 
+import com.group3.lostnfoundapplication.models.AffiliateProduct;
 import com.group3.lostnfoundapplication.models.Claim;
-import com.group3.lostnfoundapplication.models.ConfirmHandoverRequest;
-import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.GenerateQrResponse;
 import com.group3.lostnfoundapplication.models.LoginRequest;
@@ -13,6 +12,7 @@ import com.group3.lostnfoundapplication.models.Match;
 import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
 import com.group3.lostnfoundapplication.models.UpdateProfileRequest;
+import com.group3.lostnfoundapplication.models.UpgradeSubscriptionRequest;
 import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.models.User;
 
@@ -163,10 +163,11 @@ public interface ApiService {
     Call<List<Claim>> getMyClaims();
 
     /**
-     * PATCH /claims/:id/review — Accept / reject / cancel a claim.
-     * Use {@link ReviewClaimRequest#ACTION_ACCEPT}, _REJECT, or _CANCEL as the action value.
-     * On ACCEPT the returned Claim includes a populated "claimant_user" object
-     * with email and phone for the handover contact card (Task 6 UI).
+     * PATCH /claims/:id/review — advance a claim along its lifecycle. Pass one of
+     * {@link ReviewClaimRequest#ACTION_UNDER_VERIFICATION} (owner selects this
+     * claimant; others auto-rejected), {@link ReviewClaimRequest#ACTION_SUCCESSFUL}
+     * (owner completes handover → post RETURNED), {@link ReviewClaimRequest#ACTION_REJECTED}
+     * (owner), or {@link ReviewClaimRequest#ACTION_CANCELLED} (claimant).
      */
     @PATCH("claims/{id}/review")
     Call<Claim> reviewClaim(@Path("id") String id, @Body ReviewClaimRequest request);
@@ -179,29 +180,10 @@ public interface ApiService {
     @POST("claims/{id}/generate-qr")
     Call<GenerateQrResponse> generateQr(@Path("id") String claimId);
 
-    /**
-     * POST /claims/:id/confirm-handover — Owner submits the QR token to confirm handover.
-     * Backend validates token, sets Claim → RETURNED, Post → "returned".
-     * For demo bypass, pass token = "BYPASS_DEMO".
-     */
-    @POST("claims/{id}/confirm-handover")
-    Call<Claim> confirmHandover(@Path("id") String claimId, @Body ConfirmHandoverRequest request);
-
-    /**
-     * PATCH /claims/:id/confirm-return — Owner confirms the item was physically returned.
-     * Sets Claim status → RETURNED and Post status → "returned".
-     * If the backend uses a different path (e.g. PATCH /items/:id), call updatePost() instead
-     * with {"status": "returned"} and remove this declaration.
-     */
-    @PATCH("claims/{id}/confirm-return")
-    Call<Claim> confirmReturn(@Path("id") String claimId, @Body ConfirmReturnedRequest request);
-
-    /**
-     * GET /claims/:id — Fetch a single claim by ID with full claimant_user populated.
-     * Used after Accept to refresh contact info if the PATCH response doesn't include it.
-     */
-    @GET("claims/{id}")
-    Call<Claim> getClaimById(@Path("id") String claimId);
+    // NOTE: handover/return is completed via reviewClaim(id, action="SUCCESSFUL")
+    // above — the backend's review() sets the claim SUCCESSFUL and the post
+    // RETURNED in one step. There is no separate confirm-handover/confirm-return
+    // endpoint, so none is declared here.
 
     // ── Matches (suggestions) ───────────────────────────────────────────────
 
@@ -231,4 +213,32 @@ public interface ApiService {
     /** PATCH /notifications/mark-all-read — mark all notifications as read. */
     @PATCH("notifications/mark-all-read")
     Call<Map<String, Object>> markAllRead();
+
+    // ── Affiliate products (Affiliate Suggest) ───────────────────────────────
+
+    /**
+     * GET /affiliate-products?category=… — sponsored "buy-it-again" products that
+     * match a lost item's category. Returned only for the post owner's LOST detail
+     * widget and the LNF Shop screen. Backend owned by T3.
+     */
+    @GET("affiliate-products")
+    Call<List<AffiliateProduct>> getAffiliateProducts(@Query("category") String category);
+
+    /**
+     * POST /affiliate-products/:id/click — record an affiliate click (revenue
+     * tracking) and return the product, including the {@code affiliate_url} to open.
+     */
+    @POST("affiliate-products/{id}/click")
+    Call<Map<String, Object>> trackAffiliateClick(@Path("id") String productId);
+
+    // ── Subscription (mock payment) ──────────────────────────────────────────
+
+    /**
+     * POST /subscriptions/upgrade — upgrade the signed-in user to a paid tier with
+     * a mock payment token. Returns the updated {@link User} (incl.
+     * {@code subscription_tier}). Backend owned by T3 (Phase 3); the current tier
+     * itself is read from {@code subscription_tier} on {@code GET /users/profile}.
+     */
+    @POST("subscriptions/upgrade")
+    Call<User> upgradeSubscription(@Body UpgradeSubscriptionRequest request);
 }

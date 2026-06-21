@@ -51,7 +51,7 @@ public class CreateClaimActivity extends AppCompatActivity {
 
         postId = getIntent().getStringExtra(EXTRA_POST_ID);
         if (postId == null || postId.isEmpty()) {
-            Toast.makeText(this, "Thiếu ID bài đăng", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.detail_no_post_id, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -63,7 +63,7 @@ public class CreateClaimActivity extends AppCompatActivity {
                 selectedImageUri = uri;
                 ivProofPreview.setImageURI(uri);
                 ivProofPreview.setVisibility(View.VISIBLE);
-                tvImageStatus.setText("Đã chọn 1 ảnh");
+                tvImageStatus.setText(R.string.claim_return_image_selected);
             }
         });
 
@@ -88,7 +88,7 @@ public class CreateClaimActivity extends AppCompatActivity {
 
     private void submit() {
         btnSubmitClaim.setEnabled(false);
-        btnSubmitClaim.setText("Đang xử lý...");
+        btnSubmitClaim.setText(R.string.claim_processing);
 
         CreateClaimRequest request = new CreateClaimRequest(postId);
         String msg = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
@@ -100,14 +100,14 @@ public class CreateClaimActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<Claim> call, @NonNull Response<Claim> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    Toast.makeText(CreateClaimActivity.this, "Yêu cầu đã được gửi!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(CreateClaimActivity.this, R.string.claim_return_success, Toast.LENGTH_LONG).show();
                     setResult(RESULT_OK);
                     finish();
                 } else {
                     resetBtn();
                     String err = response.code() == 403
-                            ? "Bạn không có quyền gửi yêu cầu này"
-                            : "Gửi thất bại (lỗi " + response.code() + ")";
+                            ? getString(R.string.claim_return_forbidden)
+                            : getString(R.string.claim_return_failed, response.code());
                     Toast.makeText(CreateClaimActivity.this, err, Toast.LENGTH_LONG).show();
                 }
             }
@@ -116,13 +116,13 @@ public class CreateClaimActivity extends AppCompatActivity {
             public void onFailure(@NonNull Call<Claim> call, @NonNull Throwable t) {
                 Log.e(TAG, "Network error", t);
                 resetBtn();
-                Toast.makeText(CreateClaimActivity.this, "Lỗi kết nối mạng", Toast.LENGTH_SHORT).show();
+                Toast.makeText(CreateClaimActivity.this, R.string.claim_network_error, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     private void resetBtn() {
         btnSubmitClaim.setEnabled(true);
-        btnSubmitClaim.setText("Gửi yêu cầu nhận lại");
+        btnSubmitClaim.setText(R.string.claim_return_request_btn);
     }
 }
