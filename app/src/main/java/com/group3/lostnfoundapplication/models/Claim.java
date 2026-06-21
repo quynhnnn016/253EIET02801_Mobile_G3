@@ -123,9 +123,15 @@ public class Claim {
 
     // ── Convenience helpers for the handover UI ──────────────────────────────
 
-    /** Returns claimant email, or null if the user object was not populated. */
+    /**
+     * Returns claimant email. Prefers {@code claimant_user} (accept/handover flow),
+     * falls back to {@code claimant} — the claimant_user_id object populated with
+     * "name email phone" by {@code GET /claims?post_id=} (findByPost) — so the
+     * review screen's handover dialog can show the email without a separate fetch.
+     */
     public String getClaimantEmail() {
-        return claimantUser != null ? claimantUser.getEmail() : null;
+        if (claimantUser != null && claimantUser.getEmail() != null) return claimantUser.getEmail();
+        return claimant != null ? claimant.getEmail() : null;
     }
 
     /** Returns claimant phone. Prefers claimantUser (handover flow), falls back to claimant (review endpoint). */

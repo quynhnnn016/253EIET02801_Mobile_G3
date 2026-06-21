@@ -72,6 +72,7 @@
 
     <!-- Scrollable Detail Content -->
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollDetail"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@id/layoutBottomAction"
@@ -522,6 +523,92 @@
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── Affiliate "Gợi ý mua lại" section ───────────────────────────
+                 Shown only on a LOST post viewed by its owner (wired in
+                 PostDetailActivity). Products come from GET /affiliate-products. -->
+            <LinearLayout
+                android:id="@+id/layoutAffiliateSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:orientation="vertical"
+                android:paddingTop="16dp"
+                android:paddingBottom="20dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <!-- Header: icon + title + "see all" -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/affiliate_section_title"
+                        android:src="@android:drawable/ic_menu_view"
+                        app:tint="#FF6D00" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/affiliate_section_title"
+                        android:textColor="#222222"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvAffiliateSeeAll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:padding="4dp"
+                        android:text="@string/affiliate_see_all"
+                        android:textColor="#FF6D00"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <!-- Subtitle -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/affiliate_section_subtitle"
+                    android:textColor="#777777"
+                    android:textSize="13sp" />
+
+                <ProgressBar
+                    android:id="@+id/pbAffiliate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="16dp"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvAffiliateProducts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="4dp"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:listitem="@layout/item_affiliate_product" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

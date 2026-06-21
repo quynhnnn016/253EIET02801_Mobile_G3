@@ -84,14 +84,15 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                     Toast.makeText(ForgotPasswordActivity.this, R.string.forgot_password_success, Toast.LENGTH_LONG).show();
                     finish();
                 } else {
-                    Toast.makeText(ForgotPasswordActivity.this, "Không thể gửi yêu cầu. Vui lòng thử lại sau.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(ForgotPasswordActivity.this, R.string.forgot_password_generic_error, Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<Map<String, Object>> call, @NonNull Throwable t) {
                 setLoading(false);
-                Toast.makeText(ForgotPasswordActivity.this, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(ForgotPasswordActivity.this,
+                        getString(R.string.error_connection_with_detail, t.getMessage()), Toast.LENGTH_LONG).show();
             }
         });
     }

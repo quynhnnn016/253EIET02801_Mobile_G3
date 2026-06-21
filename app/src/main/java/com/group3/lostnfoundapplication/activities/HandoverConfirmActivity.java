@@ -16,7 +16,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Claim;
-import com.group3.lostnfoundapplication.models.ConfirmHandoverRequest;
+import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
 import com.group3.lostnfoundapplication.network.ApiClient;
 
 import retrofit2.Call;
@@ -27,12 +27,14 @@ import retrofit2.Response;
  * Owner-side handover confirmation screen.
  *
  * Two paths:
- *  1. Manual code — owner enters the 6-char suffix of the Finder's QR token.
- *  2. Demo bypass — skips code entry, sends "BYPASS_DEMO" as the token so the
- *     backend can still log the handover event.
+ *  1. Manual code — owner enters the 6-char suffix of the Finder's QR code.
+ *  2. Demo bypass — skips code entry.
  *
- * Both paths call POST /claims/:id/confirm-handover and, on success, open
- * HandoverSuccessActivity and finish the stack back to ClaimReviewActivity.
+ * The QR code is a local verification aid (the backend has no QR endpoint); both
+ * paths finalise the deal with the real {@code PATCH /claims/:id/review} call
+ * ({@code action = SUCCESSFUL}), which sets the claim SUCCESSFUL and the post
+ * RETURNED. On success it opens HandoverSuccessActivity and finishes the stack
+ * back to ClaimReviewActivity.
  */
 public class HandoverConfirmActivity extends AppCompatActivity {
 
@@ -101,12 +103,16 @@ public class HandoverConfirmActivity extends AppCompatActivity {
     private void callConfirmHandover(String token) {
         if (inFlight) return;
         inFlight = true;
+        Log.d(TAG, "Finalising handover for claim " + claimId + " (code=" + token + ")");
         progressBar.setVisibility(View.VISIBLE);
         btnConfirmCode.setEnabled(false);
         btnBypass.setEnabled(false);
 
+        // The QR/short code is a local verification aid only — the backend has no
+        // confirm-handover endpoint. Finalise via the real review action: SUCCESSFUL
+        // marks the claim done and closes the post (→ RETURNED).
         ApiClient.getService()
-                .confirmHandover(claimId, new ConfirmHandoverRequest(token))
+                .reviewClaim(claimId, new ReviewClaimRequest(ReviewClaimRequest.ACTION_SUCCESSFUL))
                 .enqueue(new Callback<Claim>() {
                     @Override
                     public void onResponse(@NonNull Call<Claim> call,
@@ -117,7 +123,7 @@ public class HandoverConfirmActivity extends AppCompatActivity {
                         if (response.isSuccessful()) {
                             openSuccess();
                         } else {
-                            Log.e(TAG, "confirm-handover failed: " + response.code());
+                            Log.e(TAG, "review SUCCESSFUL failed: " + response.code());
                             btnBypass.setEnabled(true);
                             String msg;
                             switch (response.code()) {
@@ -135,7 +141,7 @@ public class HandoverConfirmActivity extends AppCompatActivity {
                         inFlight = false;
                         progressBar.setVisibility(View.GONE);
                         btnBypass.setEnabled(true);
-                        Log.e(TAG, "confirm-handover network failure", t);
+                        Log.e(TAG, "review SUCCESSFUL network failure", t);
                         Toast.makeText(HandoverConfirmActivity.this,
                                 R.string.confirm_returned_connect_error, Toast.LENGTH_SHORT).show();
                     }

@@ -194,10 +194,10 @@ public class NotificationActivity extends AppCompatActivity {
     // ─────────────────────────────────────────────────────────────────────────
 
     /**
-     * Navigates to the screen related to the notification.
-     * - type contains "claim" → PostDetailActivity (using related_id as post ID)
-     * - type contains "post"  → PostDetailActivity
-     * - default               → PostDetailActivity
+     * Navigates to the screen related to the notification — always the post detail,
+     * keyed by {@code related_id}. When the notification signals that a post was
+     * closed by its owner or auto-archived, also asks PostDetailActivity to jump to
+     * and highlight the affiliate "buy-it-again" widget.
      */
     private void navigateToRelated(Notification notification) {
         String relatedId = notification.getRelatedId();
@@ -205,17 +205,14 @@ public class NotificationActivity extends AppCompatActivity {
 
         String type = notification.getType() != null ? notification.getType().toLowerCase() : "";
 
-        if (type.contains("claim")) {
-            // Navigate to the post detail (the claim is tied to a post)
-            // In future, could navigate to ClaimReviewActivity if the user is the post owner
-            Intent intent = new Intent(this, PostDetailActivity.class);
-            intent.putExtra(PostDetailActivity.EXTRA_POST_ID, relatedId);
-            startActivity(intent);
-        } else {
-            // Default: navigate to post detail
-            Intent intent = new Intent(this, PostDetailActivity.class);
-            intent.putExtra(PostDetailActivity.EXTRA_POST_ID, relatedId);
-            startActivity(intent);
+        Intent intent = new Intent(this, PostDetailActivity.class);
+        intent.putExtra(PostDetailActivity.EXTRA_POST_ID, relatedId);
+
+        // Post closed/archived → surface the affiliate suggestions to the owner.
+        if (type.contains("post_closed_by_user") || type.contains("archived") || type.contains("closed")) {
+            intent.putExtra(PostDetailActivity.EXTRA_SHOW_AFFILIATE, true);
         }
+
+        startActivity(intent);
     }
 }

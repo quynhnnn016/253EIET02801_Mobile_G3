@@ -13,6 +13,24 @@
     android:orientation="vertical"
     android:background="#F0F2F5">
 
+    <!-- Subscription claim-slot indicator (X/Y by tier) -->
+    <TextView
+        android:id="@+id/tvClaimSlotBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#E8F0FE"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:textColor="#1565C0"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="Gói FREE • Còn 2/3 lượt yêu cầu"
+        tools:visibility="visible" />
+
     <!-- Filter chips -->
     <LinearLayout
         android:layout_width="match_parent"
