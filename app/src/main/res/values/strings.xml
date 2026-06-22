@@ -497,6 +497,9 @@
     <string name="settings_language_dialog_title">Choose language</string>
     <string name="lang_option_english">English</string>
     <string name="lang_option_vietnamese">Tiếng Việt</string>
+    <string name="lang_restart_title">Restart Required</string>
+    <string name="lang_restart_message">The language has been changed. Do you want to restart the application now to apply the new settings?</string>
+    <string name="lang_restart_button">Restart App</string>
 
     <!-- Cancel claim (claimant) -->
     <string name="claim_cancel_btn">Cancel</string>

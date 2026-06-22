@@ -11,7 +11,7 @@ import com.google.gson.annotations.SerializedName;
  */
 public class UpgradeSubscriptionRequest {
 
-    @SerializedName("tier")
+    @SerializedName("plan")
     private String tier;
 
     @SerializedName("mock_payment_token")

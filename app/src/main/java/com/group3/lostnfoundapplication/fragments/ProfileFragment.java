@@ -279,7 +279,6 @@ public class ProfileFragment extends Fragment {
                 .show();
     }
 
-    /** Lets the signed-in user switch EN/VI without going back to the login screen. */
     private void showLanguageDialog() {
         boolean english = LocaleUtils.isEnglish();
         new AlertDialog.Builder(requireContext())
@@ -291,9 +290,31 @@ public class ProfileFragment extends Fragment {
                         },
                         english ? 0 : 1,
                         (dialog, which) -> {
-                            LocaleUtils.setLanguage(which == 0 ? LocaleUtils.LANG_EN : LocaleUtils.LANG_VI);
-                            dialog.dismiss();
+                            String newLang = which == 0 ? LocaleUtils.LANG_EN : LocaleUtils.LANG_VI;
+                            boolean changed = (english && which == 1) || (!english && which == 0);
+                            if (changed) {
+                                LocaleUtils.setLanguage(newLang);
+                                dialog.dismiss();
+                                promptAppRestart();
+                            } else {
+                                dialog.dismiss();
+                            }
                         })
+                .show();
+    }
+
+    private void promptAppRestart() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.lang_restart_title)
+                .setMessage(R.string.lang_restart_message)
+                .setPositiveButton(R.string.lang_restart_button, (dialog, which) -> {
+                    android.content.Intent intent = new android.content.Intent(requireContext(), com.group3.lostnfoundapplication.MainActivity.class);
+                    intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    Runtime.getRuntime().exit(0);
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .setCancelable(false)
                 .show();
     }
 

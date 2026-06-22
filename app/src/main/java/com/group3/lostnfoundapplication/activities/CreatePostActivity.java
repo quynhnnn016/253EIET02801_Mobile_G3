@@ -278,9 +278,9 @@ public class CreatePostActivity extends AppCompatActivity {
         // Images from Cloudinary upload
         body.put("images", new ArrayList<>(uploadedImageUrls));
 
-        // Post type — backend accepts both "post_type" and "type" (see CreatePostDto)
+        // Post type — determined by RadioButton ID, not displayed text (locale-safe)
         RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
-        body.put("post_type", rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND");
+        body.put("post_type", rbSelected.getId() == R.id.rbLost ? "LOST" : "FOUND");
 
         // Do NOT send status — backend auto-sets "PENDING_SYSTEM"
 

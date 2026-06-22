@@ -59,8 +59,8 @@ public class HomeFragment extends Fragment {
 
         setupRecyclerView();
 
-        // Only load data on first creation; show/hide preserves state
-        if (savedInstanceState == null && adapter.getItemCount() == 0) {
+        // Load data if feed is empty (handles first creation and locale config changes)
+        if (adapter.getItemCount() == 0) {
             loadFeedData(true);
         }
 

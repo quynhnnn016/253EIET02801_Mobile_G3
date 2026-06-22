@@ -29,8 +29,12 @@ public class Post {
     private String category;
 
     /**
-     * Post type: "LOST" | "FOUND"
+     * Post type: "LOST" | "FOUND". Backend changed the key to `post_type`
+     * but we keep `type` as fallback.
      */
+    @SerializedName("post_type")
+    private String postType;
+
     @SerializedName("type")
     private String type;
 
@@ -138,8 +142,13 @@ public class Post {
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
 
-    public String getType() { return type; }
+    public String getType() { 
+        return (postType != null && !postType.isEmpty()) ? postType : type; 
+    }
     public void setType(String type) { this.type = type; }
+    
+    public String getPostType() { return postType; }
+    public void setPostType(String postType) { this.postType = postType; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

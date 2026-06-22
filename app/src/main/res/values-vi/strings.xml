@@ -379,6 +379,9 @@
     <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
     <string name="lang_option_english">English</string>
     <string name="lang_option_vietnamese">Tiếng Việt</string>
+    <string name="lang_restart_title">Yêu cầu Khởi động lại</string>
+    <string name="lang_restart_message">Ngôn ngữ đã được thay đổi. Bạn có muốn khởi động lại ứng dụng ngay để áp dụng cài đặt mới không?</string>
+    <string name="lang_restart_button">Khởi động lại</string>
 
     <!-- Hủy claim (người gửi claim) -->
     <string name="claim_cancel_btn">Hủy</string>
