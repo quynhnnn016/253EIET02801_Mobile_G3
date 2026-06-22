@@ -24,7 +24,7 @@ public class Notification {
     private boolean isRead;
 
     /** The related entity ID — could be a post ID or claim ID depending on type. */
-    @SerializedName("related_id")
+    @SerializedName(value = "related_id", alternate = {"relatedId", "postId", "post_id", "claim_id", "claimId"})
     private String relatedId;
 
     @SerializedName(value = "created_at", alternate = {"createdAt"})

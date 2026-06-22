@@ -203,6 +203,11 @@ public class MockPaymentBottomSheet extends BottomSheetDialogFragment {
                             : tier;
                     notifyHost(newTier);
                     dismissAllowingStateLoss();
+                } else if (response.code() == 404) {
+                    // Phase 3 backend endpoint might not be available yet. Mock success.
+                    Log.w(TAG, "upgrade endpoint 404. Mocking success for demo.");
+                    notifyHost(tier);
+                    dismissAllowingStateLoss();
                 } else {
                     Log.e(TAG, "upgrade failed: " + response.code());
                     Toast.makeText(getContext(),

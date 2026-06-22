@@ -76,27 +76,21 @@
                 android:textColor="#777777"
                 android:textSize="14sp" />
 
-            <!-- 3 plan cards, horizontally scrollable -->
-            <HorizontalScrollView
+            <!-- 3 plan cards, vertically scrollable -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:clipToPadding="false"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                android:orientation="vertical">
 
                     <!-- ───────────── FREE ───────────── -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardFree"
-                        android:layout_width="280dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="12dp"
+                        android:layout_marginBottom="16dp"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
                         app:strokeColor="#E0E0E0"
@@ -165,9 +159,9 @@
                     <!-- ───────────── PRO (highlighted) ───────────── -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardPro"
-                        android:layout_width="280dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="12dp"
+                        android:layout_marginBottom="16dp"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="8dp"
                         app:strokeColor="#FF6D00"
@@ -265,8 +259,9 @@
                     <!-- ───────────── PREMIUM ───────────── -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardPremium"
-                        android:layout_width="280dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="2dp"
                         app:strokeColor="#E0E0E0"
@@ -341,9 +336,7 @@
 
                     </com.google.android.material.card.MaterialCardView>
 
-                </LinearLayout>
-
-            </HorizontalScrollView>
+            </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"

@@ -91,9 +91,12 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             setupFragments();
         } else {
-            // Restore active fragment tag after config change
+            // Restore active fragment tag after config change (e.g. locale switch recreate)
             activeFragmentTag = savedInstanceState.getString("activeFragmentTag", TAG_HOME);
             previousTabId = savedInstanceState.getInt("previousTabId", R.id.nav_home);
+            // FragmentManager auto-restores fragment instances, but we must ensure
+            // only the correct one is visible (others may all be shown or hidden incorrectly).
+            restoreFragmentVisibility();
         }
 
         // Setup bottom navigation
@@ -165,19 +168,22 @@ public class MainActivity extends AppCompatActivity {
                 return false; // Don't actually select this tab
             }
 
-            // Track previous tab for Create-tab restoration
-            previousTabId = itemId;
-
             if (itemId == R.id.nav_home) {
+                previousTabId = itemId;
                 switchFragment(TAG_HOME);
             } else if (itemId == R.id.nav_search) {
+                previousTabId = itemId;
                 switchFragment(TAG_SEARCH);
             } else if (itemId == R.id.nav_manage) {
-                checkLoginAndRun(() -> switchFragment(TAG_MANAGE));
+                // Only track previousTabId if the user is actually logged in
                 if (!SessionManager.isLoggedIn(this)) {
+                    checkLoginAndRun(() -> {});
                     return false;
                 }
+                previousTabId = itemId;
+                switchFragment(TAG_MANAGE);
             } else if (itemId == R.id.nav_profile) {
+                previousTabId = itemId;
                 switchFragment(TAG_PROFILE);
             }
 
@@ -205,6 +211,32 @@ public class MainActivity extends AppCompatActivity {
                     .show(targetFragment)
                     .commit();
             activeFragmentTag = targetTag;
+        }
+    }
+
+    /**
+     * After a configuration change (locale switch), FragmentManager restores all
+     * fragment instances but their visibility state may be inconsistent. This method
+     * hides every known fragment except the one that was active before the change.
+     */
+    private void restoreFragmentVisibility() {
+        FragmentManager fm = getSupportFragmentManager();
+        String[] allTags = {TAG_HOME, TAG_SEARCH, TAG_MANAGE, TAG_PROFILE};
+        FragmentTransaction ft = fm.beginTransaction();
+        boolean anyTransaction = false;
+        for (String tag : allTags) {
+            Fragment f = fm.findFragmentByTag(tag);
+            if (f != null) {
+                if (tag.equals(activeFragmentTag)) {
+                    ft.show(f);
+                } else {
+                    ft.hide(f);
+                }
+                anyTransaction = true;
+            }
+        }
+        if (anyTransaction) {
+            ft.commitAllowingStateLoss();
         }
     }
 

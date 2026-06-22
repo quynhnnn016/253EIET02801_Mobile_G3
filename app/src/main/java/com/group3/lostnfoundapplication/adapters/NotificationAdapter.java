@@ -130,10 +130,11 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
                 layoutItem.setBackgroundColor(0xFFFFFFFF); // white
             }
 
-            // Click listener
+            // Click listener — use getBindingAdapterPosition() to avoid stale captured position
             itemView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onNotificationClick(notification, position);
+                int adapterPos = getBindingAdapterPosition();
+                if (listener != null && adapterPos != RecyclerView.NO_ID) {
+                    listener.onNotificationClick(notification, adapterPos);
                 }
             });
         }
