@@ -63,13 +63,13 @@ public class SubscriptionActivity extends AppCompatActivity
                     currentTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
                     renderPlans();
                 } else {
-                    Log.e(TAG, "GET /users/profile failed: " + response.code());
+                    Log.e(TAG, "GET /auth/profile failed: " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
-                Log.e(TAG, "GET /users/profile network error", t);
+                Log.e(TAG, "GET /auth/profile network error", t);
             }
         });
     }

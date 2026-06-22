@@ -17,6 +17,7 @@ import com.google.android.material.button.MaterialButton;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.NotificationAdapter;
 import com.group3.lostnfoundapplication.models.Notification;
+import com.group3.lostnfoundapplication.models.NotificationResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 
 import java.util.List;
@@ -88,16 +89,16 @@ public class NotificationActivity extends AppCompatActivity {
         layoutEmpty.setVisibility(View.GONE);
         rvNotifications.setVisibility(View.GONE);
 
-        ApiClient.getService().getNotifications().enqueue(new Callback<List<Notification>>() {
+        ApiClient.getService().getNotifications().enqueue(new Callback<NotificationResponse>() {
             @Override
-            public void onResponse(@NonNull Call<List<Notification>> call,
-                                   @NonNull Response<List<Notification>> response) {
+            public void onResponse(@NonNull Call<NotificationResponse> call,
+                                   @NonNull Response<NotificationResponse> response) {
                 if (isFinishing()) return;
                 progressBar.setVisibility(View.GONE);
 
                 if (response.isSuccessful() && response.body() != null) {
-                    List<Notification> notifications = response.body();
-                    if (notifications.isEmpty()) {
+                    List<Notification> notifications = response.body().getNotifications();
+                    if (notifications == null || notifications.isEmpty()) {
                         layoutEmpty.setVisibility(View.VISIBLE);
                         rvNotifications.setVisibility(View.GONE);
                     } else {
@@ -114,7 +115,7 @@ public class NotificationActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(@NonNull Call<List<Notification>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<NotificationResponse> call, @NonNull Throwable t) {
                 if (isFinishing()) return;
                 progressBar.setVisibility(View.GONE);
                 layoutEmpty.setVisibility(View.VISIBLE);

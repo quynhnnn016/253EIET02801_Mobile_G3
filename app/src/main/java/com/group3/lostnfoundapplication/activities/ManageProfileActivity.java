@@ -164,13 +164,13 @@ public class ManageProfileActivity extends AppCompatActivity {
                             loadedUser.getPhone(),
                             loadedUser.getPhotoUrl());
                 } else {
-                    Log.e(TAG, "GET /users/profile failed. Code: " + response.code());
+                    Log.e(TAG, "GET /auth/profile failed. Code: " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
-                Log.e(TAG, "GET /users/profile network failure", t);
+                Log.e(TAG, "GET /auth/profile network failure", t);
                 // Cached data is already showing — no extra Toast needed
             }
         });

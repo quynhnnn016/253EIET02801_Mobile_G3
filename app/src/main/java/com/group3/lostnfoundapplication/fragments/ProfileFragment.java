@@ -190,13 +190,13 @@ public class ProfileFragment extends Fragment {
                             loadedUser.getPhone(),
                             loadedUser.getPhotoUrl());
                 } else {
-                    Log.e(TAG, "GET /users/profile failed. Code: " + response.code());
+                    Log.e(TAG, "GET /auth/profile failed. Code: " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
-                Log.e(TAG, "GET /users/profile network failure", t);
+                Log.e(TAG, "GET /auth/profile network failure", t);
             }
         });
     }

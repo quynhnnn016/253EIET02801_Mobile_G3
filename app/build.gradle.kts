@@ -1,7 +1,33 @@
 import java.util.Properties
+import java.net.NetworkInterface
+import java.net.Inet4Address
 
 plugins {
     alias(libs.plugins.android.application)
+}
+
+fun getLocalIpAddress(): String {
+    try {
+        val interfaces = NetworkInterface.getNetworkInterfaces()
+        while (interfaces.hasMoreElements()) {
+            val iface = interfaces.nextElement()
+            if (iface.isLoopback || !iface.isUp) continue
+            val addresses = iface.inetAddresses
+            while (addresses.hasMoreElements()) {
+                val addr = addresses.nextElement()
+                if (addr is Inet4Address && !addr.isLoopbackAddress) {
+                    val ip = addr.hostAddress
+                    // Ưu tiên dải IP phổ biến của Wifi/LAN
+                    if (ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172.")) {
+                        return ip
+                    }
+                }
+            }
+        }
+    } catch (e: Exception) {
+        // ignore
+    }
+    return "10.0.2.2" // Mặc định cho Emulator nếu không tìm thấy
 }
 
 val localProperties = Properties()
@@ -11,7 +37,9 @@ if (localPropertiesFile.exists()) {
         localProperties.load(stream)
     }
 }
-val localIp = localProperties.getProperty("api.local_ip") ?: "10.0.2.2"
+
+// Ưu tiên lấy từ local.properties, nếu không có thì tự động dò tìm IP máy tính
+val localIp = localProperties.getProperty("api.local_ip") ?: getLocalIpAddress()
 
 android {
     namespace = "com.group3.lostnfoundapplication"

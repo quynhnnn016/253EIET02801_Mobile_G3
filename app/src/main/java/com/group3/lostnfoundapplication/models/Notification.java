@@ -20,14 +20,14 @@ public class Notification {
     @SerializedName("message")
     private String message;
 
-    @SerializedName("is_read")
+    @SerializedName(value = "is_read", alternate = {"isRead"})
     private boolean isRead;
 
     /** The related entity ID — could be a post ID or claim ID depending on type. */
     @SerializedName("related_id")
     private String relatedId;
 
-    @SerializedName("created_at")
+    @SerializedName(value = "created_at", alternate = {"createdAt"})
     private String createdAt;
 
     public Notification() {}

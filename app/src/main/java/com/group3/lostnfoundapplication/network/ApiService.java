@@ -7,6 +7,7 @@ import com.group3.lostnfoundapplication.models.GenerateQrResponse;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
 import com.group3.lostnfoundapplication.models.Notification;
+import com.group3.lostnfoundapplication.models.NotificationResponse;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.models.Match;
 import com.group3.lostnfoundapplication.models.Post;
@@ -55,17 +56,17 @@ public interface ApiService {
 
     /**
      * Get the profile of the currently authenticated user.
-     * Endpoint: GET /users/profile
+     * Endpoint: GET /auth/profile
      */
-    @GET("users/profile")
+    @GET("auth/profile")
     Call<User> getProfile();
 
     /**
      * Update the profile of the currently authenticated user.
      * Writable fields: name, phone. Email changes require re-verification.
-     * Endpoint: PATCH /users/profile
+     * Endpoint: PATCH /auth/profile
      */
-    @PATCH("users/profile")
+    @PATCH("auth/profile")
     Call<User> updateProfile(@Body UpdateProfileRequest request);
 
     // ── Posts ─────────────────────────────────────────────────────────────────
@@ -200,7 +201,7 @@ public interface ApiService {
 
     /** GET /notifications — list all notifications for the current user. */
     @GET("notifications")
-    Call<List<Notification>> getNotifications();
+    Call<NotificationResponse> getNotifications();
 
     /** GET /notifications/unread-count — returns { count: N }. */
     @GET("notifications/unread-count")

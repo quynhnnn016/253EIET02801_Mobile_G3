@@ -31,7 +31,7 @@ public class Post {
     /**
      * Post type: "LOST" | "FOUND"
      */
-    @SerializedName("post_type")
+    @SerializedName("type")
     private String type;
 
     /**
@@ -87,9 +87,12 @@ public class Post {
     @SerializedName("images")
     private List<String> imageUrls;
 
-    /** UID of the user who created this post */
+    /**
+     * UID of the user who created this post.
+     * Backend may return this as a String (ID) or a populated Object.
+     */
     @SerializedName("created_by_user_id")
-    private String authorId;
+    private Object createdByUserId;
 
     /** Populated User details of the author (only present on some endpoints) */
     @SerializedName("author")
@@ -106,11 +109,11 @@ public class Post {
      * ISO-8601 creation timestamp. Mongoose's { timestamps: true } emits the key
      * as camelCase "createdAt".
      */
-    @SerializedName("createdAt")
+    @SerializedName(value = "createdAt", alternate = {"created_at"})
     private String createdAt;
 
     /** ISO-8601 last-update timestamp ("updatedAt" from Mongoose timestamps). */
-    @SerializedName("updatedAt")
+    @SerializedName(value = "updatedAt", alternate = {"updated_at"})
     private String updatedAt;
 
     // -------------------------------------------------------------------------
@@ -197,10 +200,43 @@ public class Post {
     public List<String> getImageUrls() { return imageUrls; }
     public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }
 
-    public String getAuthorId() { return authorId; }
-    public void setAuthorId(String authorId) { this.authorId = authorId; }
+    public String getAuthorId() {
+        if (createdByUserId instanceof String) {
+            return (String) createdByUserId;
+        } else if (createdByUserId instanceof Map) {
+            // If populated by Mongoose, it's a Map
+            Map<?, ?> map = (Map<?, ?>) createdByUserId;
+            Object id = map.get("_id");
+            if (id == null) id = map.get("id");
+            return id != null ? String.valueOf(id) : null;
+        }
+        return null;
+    }
 
-    public User getAuthor() { return author; }
+    public void setAuthorId(String authorId) {
+        this.createdByUserId = authorId;
+    }
+
+    public User getAuthor() {
+        if (author != null) return author;
+        if (createdByUserId instanceof Map) {
+            // Attempt to "pseudo-parse" from the Map if it was populated
+            try {
+                Map<?, ?> map = (Map<?, ?>) createdByUserId;
+                User u = new User();
+                Object id = map.get("_id");
+                if (id == null) id = map.get("id");
+                u.setUid(id != null ? String.valueOf(id) : null);
+                u.setDisplayName((String) map.get("name"));
+                u.setEmail((String) map.get("email"));
+                u.setPhotoUrl((String) map.get("photoUrl"));
+                u.setPhone((String) map.get("phone"));
+                u.setSubscriptionTier((String) map.get("subscription_tier"));
+                return u;
+            } catch (Exception ignored) {}
+        }
+        return null;
+    }
     public void setAuthor(User author) { this.author = author; }
 
     public String getCreatedByName() { return createdByName; }

@@ -34,7 +34,7 @@ public class User {
     private String subscriptionTier;
 
     /** ISO-8601 timestamp string from the REST API. */
-    @SerializedName("created_at")
+    @SerializedName(value = "created_at", alternate = {"createdAt"})
     private String createdAt;
 
     // -------------------------------------------------------------------------
