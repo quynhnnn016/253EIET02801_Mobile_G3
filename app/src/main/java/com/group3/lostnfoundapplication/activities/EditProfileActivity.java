@@ -21,6 +21,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.models.MeResponse;
 import com.group3.lostnfoundapplication.models.UpdateProfileRequest;
 import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.models.User;
@@ -254,15 +255,15 @@ public class EditProfileActivity extends AppCompatActivity {
         final String finalPhone = phone;
         ApiClient.getService()
                 .updateProfile(new UpdateProfileRequest(finalName, finalPhone, uploadedPhotoUrl))
-                .enqueue(new Callback<User>() {
+                .enqueue(new Callback<MeResponse>() {
                     @Override
-                    public void onResponse(@NonNull Call<User> call,
-                                           @NonNull Response<User> response) {
+                    public void onResponse(@NonNull Call<MeResponse> call,
+                                           @NonNull Response<MeResponse> response) {
                         setLoading(false);
                         if (response.isSuccessful()) {
                             // Persist fresh values to the cache so the Profile header
                             // updates without waiting for the next GET to come back.
-                            User updated = response.body();
+                            User updated = response.body() != null ? response.body().getUser() : null;
                             SessionManager.saveUserProfile(
                                     EditProfileActivity.this,
                                     updated != null ? updated.getDisplayName() : finalName,
@@ -285,9 +286,9 @@ public class EditProfileActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
+                    public void onFailure(@NonNull Call<MeResponse> call, @NonNull Throwable t) {
                         setLoading(false);
-                        Log.e(TAG, "PATCH /users/profile network failure", t);
+                        Log.e(TAG, "PATCH /me network failure", t);
                         Toast.makeText(EditProfileActivity.this,
                                 R.string.myposts_connect_error, Toast.LENGTH_SHORT).show();
                     }

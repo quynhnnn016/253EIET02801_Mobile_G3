@@ -8,6 +8,7 @@ import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.GenerateQrResponse;
 import com.group3.lostnfoundapplication.models.LoginRequest;
 import com.group3.lostnfoundapplication.models.LoginResponse;
+import com.group3.lostnfoundapplication.models.MeResponse;
 import com.group3.lostnfoundapplication.models.Notification;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.models.Match;
@@ -56,18 +57,19 @@ public interface ApiService {
 
     /**
      * Get the profile of the currently authenticated user.
-     * Endpoint: GET /users/profile
+     * Endpoint: GET /me — returns { message, user: { … } } (see {@link MeResponse}).
+     * NOTE: the old "users/profile" path does not exist on the backend (404).
      */
-    @GET("users/profile")
-    Call<User> getProfile();
+    @GET("me")
+    Call<MeResponse> getProfile();
 
     /**
      * Update the profile of the currently authenticated user.
      * Writable fields: name, phone. Email changes require re-verification.
-     * Endpoint: PATCH /users/profile
+     * Endpoint: PATCH /me — returns { message, user: { … } } (see {@link MeResponse}).
      */
-    @PATCH("users/profile")
-    Call<User> updateProfile(@Body UpdateProfileRequest request);
+    @PATCH("me")
+    Call<MeResponse> updateProfile(@Body UpdateProfileRequest request);
 
     // ── Posts ─────────────────────────────────────────────────────────────────
 

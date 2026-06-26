@@ -29,6 +29,7 @@ import com.group3.lostnfoundapplication.activities.EditProfileActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.activities.ProfileClaimsFragment;
 import com.group3.lostnfoundapplication.activities.ProfilePostsFragment;
+import com.group3.lostnfoundapplication.models.MeResponse;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
@@ -165,12 +166,12 @@ public class ProfileFragment extends Fragment {
     }
 
     private void refreshProfileFromApi() {
-        ApiClient.getService().getProfile().enqueue(new Callback<User>() {
+        ApiClient.getService().getProfile().enqueue(new Callback<MeResponse>() {
             @Override
-            public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
+            public void onResponse(@NonNull Call<MeResponse> call, @NonNull Response<MeResponse> response) {
                 if (!isAdded()) return;
-                if (response.isSuccessful() && response.body() != null) {
-                    loadedUser = response.body();
+                if (response.isSuccessful() && response.body() != null && response.body().getUser() != null) {
+                    loadedUser = response.body().getUser();
                     bindLiveProfile(loadedUser);
                     SessionManager.saveUserProfile(requireContext(),
                             loadedUser.getDisplayName(),
@@ -178,13 +179,13 @@ public class ProfileFragment extends Fragment {
                             loadedUser.getPhone(),
                             loadedUser.getPhotoUrl());
                 } else {
-                    Log.e(TAG, "GET /users/profile failed. Code: " + response.code());
+                    Log.e(TAG, "GET /me failed. Code: " + response.code());
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
-                Log.e(TAG, "GET /users/profile network failure", t);
+            public void onFailure(@NonNull Call<MeResponse> call, @NonNull Throwable t) {
+                Log.e(TAG, "GET /me network failure", t);
             }
         });
     }

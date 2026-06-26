@@ -1,5 +1,6 @@
 package com.group3.lostnfoundapplication.models;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
@@ -87,9 +88,18 @@ public class Post {
     @SerializedName("images")
     private List<String> imageUrls;
 
-    /** UID of the user who created this post */
+    /**
+     * The post author. The backend's {@code created_by_user_id} key carries two
+     * shapes depending on the endpoint: a plain ObjectId <b>string</b>, or a
+     * <b>populated user object</b> {@code { _id, name, email, phone }} (e.g. the
+     * feed GET /items now populates it). {@link StringOrUserTypeAdapter} folds
+     * both into one {@link User} so the list parse never crashes — mapping this
+     * key to a plain String made Gson throw the moment it met the object form,
+     * which silently dropped the whole feed into demo/mock mode.
+     */
     @SerializedName("created_by_user_id")
-    private String authorId;
+    @JsonAdapter(StringOrUserTypeAdapter.class)
+    private User createdByUser;
 
     /** Populated User details of the author (only present on some endpoints) */
     @SerializedName("author")
@@ -197,10 +207,15 @@ public class Post {
     public List<String> getImageUrls() { return imageUrls; }
     public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }
 
-    public String getAuthorId() { return authorId; }
-    public void setAuthorId(String authorId) { this.authorId = authorId; }
+    public String getAuthorId() {
+        return createdByUser != null ? createdByUser.getUid() : null;
+    }
+    public void setAuthorId(String authorId) {
+        if (createdByUser == null) createdByUser = new User();
+        createdByUser.setUid(authorId);
+    }
 
-    public User getAuthor() { return author; }
+    public User getAuthor() { return author != null ? author : createdByUser; }
     public void setAuthor(User author) { this.author = author; }
 
     public String getCreatedByName() { return createdByName; }

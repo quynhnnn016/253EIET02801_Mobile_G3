@@ -9,8 +9,11 @@ import com.google.gson.annotations.SerializedName;
  */
 public class User {
 
-    /** MongoDB _id — login response trả về "id", các endpoint khác trả về "_id" */
-    @SerializedName(value = "_id", alternate = {"id"})
+    /**
+     * MongoDB _id. The key varies by endpoint: login returns "id", most endpoints
+     * return "_id", and GET/PATCH /api/me returns "userId".
+     */
+    @SerializedName(value = "_id", alternate = {"id", "userId"})
     private String uid;
 
     @SerializedName("name")

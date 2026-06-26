@@ -133,7 +133,15 @@ public class ApiClient {
                 Request authenticated = originalRequest.newBuilder()
                         .header("Authorization", "Bearer " + token)
                         .build();
-                return chain.proceed(authenticated);
+                Response response = chain.proceed(authenticated);
+                // A 401 on a request that DID carry a token means the token is
+                // expired/invalid. Clear the stale session so the app stops
+                // reusing a dead token and the auth guards prompt a fresh login.
+                if (response.code() == 401) {
+                    Log.w(TAG, "⚠️ 401 with attached token — session expired. Clearing session.");
+                    com.group3.lostnfoundapplication.utils.SessionManager.clear(appContext);
+                }
+                return response;
             }
 
             Log.e(TAG, "❌ NO TOKEN in SessionManager — request will be unauthorized: " + originalRequest.url());
