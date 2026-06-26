@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -21,6 +22,8 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.button.MaterialButton;
@@ -28,7 +31,9 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.adapters.AffiliateProductAdapter;
 import com.group3.lostnfoundapplication.adapters.ImagePagerAdapter;
+import com.group3.lostnfoundapplication.models.AffiliateProduct;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
@@ -39,6 +44,8 @@ import com.group3.lostnfoundapplication.utils.PostUiHelper;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.List;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -53,6 +60,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class PostDetailActivity extends AppCompatActivity {
+
+    private static final String TAG = "PostDetail";
 
     public static final String EXTRA_POST_ID = "com.group3.lostnfoundapplication.EXTRA_POST_ID";
 
@@ -70,6 +79,11 @@ public class PostDetailActivity extends AppCompatActivity {
     private TextView tvPostInfoDate, tvClaimDescription, tvClaimSectionTitle;
     private LinearLayout layoutClaimSection;
     private MaterialButton btnClaimAction, btnCallContact, btnViewClaims, btnConfirmReturned;
+
+    // Affiliate products carousel
+    private LinearLayout layoutAffiliateSection;
+    private RecyclerView rvAffiliateProducts;
+    private AffiliateProductAdapter affiliateAdapter;
 
     /** Id of the accepted (SUCCESSFUL) claim — needed to confirm the handover. */
     private String acceptedClaimId = null;
@@ -168,6 +182,13 @@ public class PostDetailActivity extends AppCompatActivity {
         btnConfirmReturned  = findViewById(R.id.btnConfirmReturned);
         tvClaimSectionTitle = findViewById(R.id.tvClaimSectionTitle);
         btnToolbarBack      = findViewById(R.id.btnToolbarBack);
+
+        layoutAffiliateSection = findViewById(R.id.layoutAffiliateSection);
+        rvAffiliateProducts    = findViewById(R.id.rvAffiliateProducts);
+        affiliateAdapter = new AffiliateProductAdapter(this::openAffiliateProduct);
+        rvAffiliateProducts.setLayoutManager(
+                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        rvAffiliateProducts.setAdapter(affiliateAdapter);
 
         btnToolbarBack.setOnClickListener(v -> finish());
 
@@ -268,6 +289,9 @@ public class PostDetailActivity extends AppCompatActivity {
                 author));
 
         bindImages(post.getImageUrls());
+
+        // Sponsored product suggestions matched to this item's category.
+        loadAffiliateProducts(post.getCategory());
 
         // Localized type + status badges (labels/colors come from PostUiHelper).
         PostUiHelper.applyTypeBadge(tvDetailTypeBadge, post.getType());
@@ -689,6 +713,152 @@ public class PostDetailActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.auth_guard_cancel_btn, null)
                 .show();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Affiliate products
+    // -------------------------------------------------------------------------
+
+    /**
+     * Loads sponsored product suggestions for the given item category from
+     * GET /affiliate-products?category=…. When the server returns no rows (null
+     * or empty) — or the request fails — we fall back to a local hard-coded list
+     * instead of hiding the widget, so the carousel is never empty in the demo.
+     */
+    private void loadAffiliateProducts(String category) {
+        final String cat = (category == null || category.trim().isEmpty())
+                ? "others" : category.trim().toLowerCase();
+
+        ApiClient.getService().getAffiliateProducts(cat).enqueue(new Callback<List<AffiliateProduct>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<AffiliateProduct>> call,
+                                   @NonNull Response<List<AffiliateProduct>> response) {
+                List<AffiliateProduct> list = response.isSuccessful() ? response.body() : null;
+                if (list == null || list.isEmpty()) {
+                    Log.d(TAG, "[Affiliate] using mock data for category: " + cat);
+                    showAffiliateProducts(getMockAffiliateProducts(cat));
+                } else {
+                    showAffiliateProducts(list);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<AffiliateProduct>> call, @NonNull Throwable t) {
+                // Network/parse error → same fallback so the widget still renders.
+                Log.d(TAG, "[Affiliate] using mock data for category: " + cat
+                        + " (request failed: " + t.getMessage() + ")");
+                showAffiliateProducts(getMockAffiliateProducts(cat));
+            }
+        });
+    }
+
+    /** Renders the carousel, hiding the whole section only if there is nothing to show. */
+    private void showAffiliateProducts(List<AffiliateProduct> products) {
+        if (products == null || products.isEmpty()) {
+            layoutAffiliateSection.setVisibility(View.GONE);
+            return;
+        }
+        affiliateAdapter.setProducts(products);
+        layoutAffiliateSection.setVisibility(View.VISIBLE);
+    }
+
+    /** Opens the product's affiliate URL in the browser. */
+    private void openAffiliateProduct(AffiliateProduct product) {
+        String url = product != null ? product.getAffiliateUrl() : null;
+        if (url == null || url.trim().isEmpty()) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())));
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.detail_no_phone, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Local hard-coded fallback list of affiliate products, keyed by item category.
+     * Used when the backend has no rows for the category (or the request fails),
+     * so the suggestion carousel is never empty during the demo.
+     */
+    private List<AffiliateProduct> getMockAffiliateProducts(String category) {
+        String cat = category == null ? "others" : category.trim().toLowerCase();
+        switch (cat) {
+            case "wallets":
+                return Arrays.asList(
+                        new AffiliateProduct("Ví da nam cao cấp chính hãng", "wallets",
+                                "https://cf.shopee.vn/file/sg-11134201-wallet-brown",
+                                "https://shopee.vn/search?keyword=v%C3%AD%20da%20nam", "₫299.000"),
+                        new AffiliateProduct("Ví nữ thời trang nhiều ngăn", "wallets",
+                                "https://cf.shopee.vn/file/sg-11134201-wallet-women",
+                                "https://shopee.vn/search?keyword=v%C3%AD%20n%E1%BB%AF", "₫189.000"),
+                        new AffiliateProduct("Ví đựng thẻ chống mất cắp RFID", "wallets",
+                                "https://cf.shopee.vn/file/sg-11134201-card-holder",
+                                "https://shopee.vn/search?keyword=v%C3%AD%20rfid", "₫129.000"));
+            case "electronics":
+                return Arrays.asList(
+                        new AffiliateProduct("Thẻ định vị Bluetooth chống thất lạc", "electronics",
+                                "https://cf.shopee.vn/file/sg-11134201-bluetooth-tracker",
+                                "https://shopee.vn/search?keyword=thi%E1%BA%BFt%20b%E1%BB%8B%20%C4%91%E1%BB%8Bnh%20v%E1%BB%8B", "₫159.000"),
+                        new AffiliateProduct("Sạc dự phòng 10000mAh", "electronics",
+                                "https://cf.shopee.vn/file/sg-11134201-powerbank",
+                                "https://shopee.vn/search?keyword=s%E1%BA%A1c%20d%E1%BB%B1%20ph%C3%B2ng", "₫349.000"),
+                        new AffiliateProduct("Tai nghe Bluetooth không dây", "electronics",
+                                "https://cf.shopee.vn/file/sg-11134201-earbuds",
+                                "https://shopee.vn/search?keyword=tai%20nghe%20bluetooth", "₫259.000"));
+            case "keys":
+                return Arrays.asList(
+                        new AffiliateProduct("Móc khóa định vị thông minh", "keys",
+                                "https://cf.shopee.vn/file/sg-11134201-key-finder",
+                                "https://shopee.vn/search?keyword=m%C3%B3c%20kh%C3%B3a%20%C4%91%E1%BB%8Bnh%20v%E1%BB%8B", "₫149.000"),
+                        new AffiliateProduct("Bao da đựng chìa khóa cao cấp", "keys",
+                                "https://cf.shopee.vn/file/sg-11134201-key-case",
+                                "https://shopee.vn/search?keyword=bao%20da%20ch%C3%ACa%20kh%C3%B3a", "₫99.000"),
+                        new AffiliateProduct("Móc khóa khắc tên theo yêu cầu", "keys",
+                                "https://cf.shopee.vn/file/sg-11134201-custom-keychain",
+                                "https://shopee.vn/search?keyword=m%C3%B3c%20kh%C3%B3a%20kh%E1%BA%AFc%20t%C3%AAn", "₫59.000"));
+            case "bags":
+                return Arrays.asList(
+                        new AffiliateProduct("Balo chống nước thời trang", "bags",
+                                "https://cf.shopee.vn/file/sg-11134201-backpack",
+                                "https://shopee.vn/search?keyword=balo%20ch%E1%BB%91ng%20n%C6%B0%E1%BB%9Bc", "₫399.000"),
+                        new AffiliateProduct("Túi đeo chéo nam nữ", "bags",
+                                "https://cf.shopee.vn/file/sg-11134201-crossbody-bag",
+                                "https://shopee.vn/search?keyword=t%C3%BAi%20%C4%91eo%20ch%C3%A9o", "₫219.000"),
+                        new AffiliateProduct("Thẻ định vị gắn hành lý", "bags",
+                                "https://cf.shopee.vn/file/sg-11134201-luggage-tag",
+                                "https://shopee.vn/search?keyword=th%E1%BA%BB%20%C4%91%E1%BB%8Bnh%20v%E1%BB%8B%20h%C3%A0nh%20l%C3%BD", "₫129.000"));
+            case "documents":
+                return Arrays.asList(
+                        new AffiliateProduct("Bao đựng giấy tờ tùy thân", "documents",
+                                "https://cf.shopee.vn/file/sg-11134201-document-holder",
+                                "https://shopee.vn/search?keyword=bao%20%C4%91%E1%BB%B1ng%20gi%E1%BA%A5y%20t%E1%BB%9D", "₫79.000"),
+                        new AffiliateProduct("Ví đựng hộ chiếu chống nước", "documents",
+                                "https://cf.shopee.vn/file/sg-11134201-passport-holder",
+                                "https://shopee.vn/search?keyword=v%C3%AD%20h%E1%BB%99%20chi%E1%BA%BFu", "₫119.000"),
+                        new AffiliateProduct("Túi hồ sơ khóa kéo A4", "documents",
+                                "https://cf.shopee.vn/file/sg-11134201-file-bag",
+                                "https://shopee.vn/search?keyword=t%C3%BAi%20h%E1%BB%93%20s%C6%A1", "₫49.000"));
+            case "pets":
+                return Arrays.asList(
+                        new AffiliateProduct("Vòng cổ định vị GPS cho thú cưng", "pets",
+                                "https://cf.shopee.vn/file/sg-11134201-pet-gps",
+                                "https://shopee.vn/search?keyword=v%C3%B2ng%20c%E1%BB%95%20gps%20th%C3%BA%20c%C6%B0ng", "₫459.000"),
+                        new AffiliateProduct("Thẻ tên khắc cho chó mèo", "pets",
+                                "https://cf.shopee.vn/file/sg-11134201-pet-tag",
+                                "https://shopee.vn/search?keyword=th%E1%BA%BB%20t%C3%AAn%20th%C3%BA%20c%C6%B0ng", "₫69.000"),
+                        new AffiliateProduct("Dây dắt kèm vòng cổ phản quang", "pets",
+                                "https://cf.shopee.vn/file/sg-11134201-pet-leash",
+                                "https://shopee.vn/search?keyword=d%C3%A2y%20d%E1%BA%AFt%20th%C3%BA%20c%C6%B0ng", "₫139.000"));
+            default:
+                return Arrays.asList(
+                        new AffiliateProduct("Thẻ định vị Bluetooth chống thất lạc", "others",
+                                "https://cf.shopee.vn/file/sg-11134201-bluetooth-tracker",
+                                "https://shopee.vn/search?keyword=thi%E1%BA%BFt%20b%E1%BB%8B%20ch%E1%BB%91ng%20th%E1%BA%A5t%20l%E1%BA%A1c", "₫159.000"),
+                        new AffiliateProduct("Móc khóa định vị thông minh", "others",
+                                "https://cf.shopee.vn/file/sg-11134201-key-finder",
+                                "https://shopee.vn/search?keyword=m%C3%B3c%20kh%C3%B3a%20%C4%91%E1%BB%8Bnh%20v%E1%BB%8B", "₫149.000"),
+                        new AffiliateProduct("Bao đựng giấy tờ tùy thân", "others",
+                                "https://cf.shopee.vn/file/sg-11134201-document-holder",
+                                "https://shopee.vn/search?keyword=bao%20%C4%91%E1%BB%B1ng%20gi%E1%BA%A5y%20t%E1%BB%9D", "₫79.000"));
         }
     }
 

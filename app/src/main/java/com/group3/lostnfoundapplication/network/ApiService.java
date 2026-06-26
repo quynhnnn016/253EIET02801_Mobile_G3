@@ -1,5 +1,6 @@
 package com.group3.lostnfoundapplication.network;
 
+import com.group3.lostnfoundapplication.models.AffiliateProduct;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.ConfirmHandoverRequest;
 import com.group3.lostnfoundapplication.models.ConfirmReturnedRequest;
@@ -231,4 +232,17 @@ public interface ApiService {
     /** PATCH /notifications/mark-all-read — mark all notifications as read. */
     @PATCH("notifications/mark-all-read")
     Call<Map<String, Object>> markAllRead();
+
+    // ── Affiliate products ─────────────────────────────────────────────────────
+
+    /**
+     * GET /affiliate-products?category=… — sponsored product suggestions read from
+     * the backend's {@code affiliate_products} collection, filtered by item category
+     * (wallets, electronics, keys, bags, documents, pets …). Shown as a horizontal
+     * carousel on the post-detail screen. If the collection has no rows for the
+     * category, the app falls back to a local hard-coded list (see
+     * {@code PostDetailActivity#getMockAffiliateProducts}).
+     */
+    @GET("affiliate-products")
+    Call<List<AffiliateProduct>> getAffiliateProducts(@Query("category") String category);
 }

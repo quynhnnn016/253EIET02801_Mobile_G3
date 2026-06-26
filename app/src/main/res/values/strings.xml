@@ -144,6 +144,7 @@
     <!-- Post detail -->
     <string name="detail_title">Post details</string>
     <string name="detail_description_header">Description</string>
+    <string name="affiliate_section_header">You may also need</string>
     <string name="detail_location_header">Location lost/found</string>
     <string name="detail_author_role">Posted by</string>
     <string name="detail_attributes_header">Identifying details</string>
