@@ -39,7 +39,8 @@ import retrofit2.Response;
  * call fails, so the user always reaches the store.</p>
  */
 public class AffiliateMarketplaceActivity extends AppCompatActivity
-        implements AffiliateProductAdapter.OnProductClickListener {
+        implements AffiliateProductAdapter.OnProductClickListener,
+        OrderConfirmBottomSheet.OnOrderConfirmedListener {
 
     public static final String EXTRA_CATEGORY = "affiliate_shop_category";
     /** Serializable {@code ArrayList<AffiliateProduct>} handed over from the widget. */
@@ -90,10 +91,22 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
         return new ArrayList<>();
     }
 
-    // ── "Mua ngay" — track click then open the affiliate URL ─────────────────
+    // ── "Mua ngay" — confirm via bottom sheet, then track + open the URL ──────
 
+    /**
+     * Tapping a product opens a confirmation sheet. The actual click tracking and
+     * external navigation happen in {@link #onProceedToBuy(AffiliateProduct)} once
+     * the user confirms (which also records a local mock order).
+     */
     @Override
     public void onProductClick(AffiliateProduct product) {
+        if (product == null) return;
+        OrderConfirmBottomSheet.newInstance(product)
+                .show(getSupportFragmentManager(), "order_confirm");
+    }
+
+    @Override
+    public void onProceedToBuy(AffiliateProduct product) {
         if (product == null) return;
         final String fallbackUrl = product.getAffiliateUrl();
 

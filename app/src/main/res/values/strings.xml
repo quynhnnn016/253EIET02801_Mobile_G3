@@ -423,6 +423,25 @@
     <string name="affiliate_no_url">Product link not available</string>
     <string name="affiliate_no_browser">No app available to open the link</string>
 
+    <!-- Affiliate mock order confirmation -->
+    <string name="order_confirm_title">Confirm purchase</string>
+    <string name="order_confirm_message">You\'re about to be taken to the store. Your order will be tracked under Profile → Orders.</string>
+    <string name="order_confirm_btn">Continue to buy</string>
+    <string name="order_cancel_btn">Cancel</string>
+
+    <!-- Profile → Orders tab -->
+    <string name="order_list_title">My Orders</string>
+    <string name="order_empty">You have no orders yet</string>
+    <string name="order_clear_all">Clear all</string>
+    <string name="order_clear_confirm">Remove all order history? This cannot be undone.</string>
+    <string name="order_status_pending">PENDING</string>
+    <string name="order_status_processing">PROCESSING</string>
+    <string name="order_status_delivered">DELIVERED</string>
+    <plurals name="order_count">
+        <item quantity="one">%d order</item>
+        <item quantity="other">%d orders</item>
+    </plurals>
+
     <!-- Subscription / Mock payment -->
     <string name="sub_title">Upgrade account</string>
     <string name="sub_headline">Unlock more with a plan</string>

@@ -355,9 +355,9 @@ public class ProfileFragment extends Fragment {
         @NonNull
         @Override
         public Fragment createFragment(int position) {
-            // Tab 0 = Subscription (current plan + upgrade); tab 1 = Orders (TBD).
+            // Tab 0 = Subscription (current plan + upgrade); tab 1 = Orders (mock).
             if (position == 0) return new SubscriptionFragment();
-            return new PlaceholderFragment();
+            return new OrdersFragment();
         }
     }
 
