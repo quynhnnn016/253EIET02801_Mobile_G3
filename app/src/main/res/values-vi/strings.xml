@@ -305,6 +305,24 @@
     <string name="affiliate_no_url">Không tìm thấy liên kết sản phẩm</string>
     <string name="affiliate_no_browser">Không có ứng dụng để mở liên kết</string>
 
+    <!-- Affiliate mock order confirmation -->
+    <string name="order_confirm_title">Xác nhận mua hàng</string>
+    <string name="order_confirm_message">Bạn sắp được chuyển đến trang mua hàng. Đơn hàng sẽ được theo dõi tại Profile → Đơn hàng.</string>
+    <string name="order_confirm_btn">Tiếp tục mua</string>
+    <string name="order_cancel_btn">Hủy</string>
+
+    <!-- Profile → Orders tab -->
+    <string name="order_list_title">Đơn hàng của tôi</string>
+    <string name="order_empty">Bạn chưa có đơn hàng nào</string>
+    <string name="order_clear_all">Xóa tất cả</string>
+    <string name="order_clear_confirm">Xóa toàn bộ lịch sử đơn hàng? Hành động này không thể hoàn tác.</string>
+    <string name="order_status_pending">CHỜ XỬ LÝ</string>
+    <string name="order_status_processing">ĐANG XỬ LÝ</string>
+    <string name="order_status_delivered">ĐÃ GIAO</string>
+    <plurals name="order_count">
+        <item quantity="other">%d đơn hàng</item>
+    </plurals>
+
     <!-- Nâng cấp gói / Thanh toán mô phỏng -->
     <string name="sub_title">Nâng cấp tài khoản</string>
     <string name="sub_headline">Mở khóa thêm nhiều đặc quyền</string>
@@ -391,4 +409,120 @@
     <string name="claim_cancel_keep">Giữ yêu cầu</string>
     <string name="claim_cancel_success">Đã hủy yêu cầu</string>
     <string name="claim_cancel_error">Không thể hủy yêu cầu (mã %1$d)</string>
+
+    <!-- ===== Bổ sung bản dịch VI còn thiếu (đồng bộ với values/strings.xml) ===== -->
+
+    <!-- Bottom navigation -->
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_search">Tìm kiếm</string>
+    <string name="tab_create">Đăng tin</string>
+    <string name="tab_manage">Quản lý</string>
+    <string name="tab_profile">Cá nhân</string>
+
+    <!-- Auth guard (yêu cầu đăng nhập) -->
+    <string name="auth_guard_title">Cần đăng nhập</string>
+    <string name="auth_guard_message">Vui lòng đăng nhập để sử dụng tính năng này.</string>
+    <string name="auth_guard_login_btn">Đăng nhập</string>
+    <string name="auth_guard_cancel_btn">Hủy</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_notifications">Thông báo</string>
+    <string name="cd_profile">Trang cá nhân</string>
+
+    <!-- Claim / chi tiết bài -->
+    <string name="claim_ownership_desc_lost">Bạn đã tìm thấy món đồ này? Hãy gửi tin nhắn và ảnh bằng chứng cho chủ sở hữu để họ xác minh và liên hệ với bạn.</string>
+    <string name="detail_claim_section_title_lost">Tôi có món đồ này</string>
+    <string name="error_phone_invalid">Số điện thoại phải có 9–11 chữ số</string>
+
+    <!-- Bộ lọc trạng thái bài đăng -->
+    <string name="filter_approved">Đang hiển thị</string>
+    <string name="filter_archived">Đã lưu trữ</string>
+    <string name="filter_needs_update">Cần chỉnh sửa</string>
+    <string name="filter_pending_admin">Chờ duyệt</string>
+    <string name="filter_pending_system">Chờ kiểm tra</string>
+    <string name="filter_rejected">Bị từ chối</string>
+    <string name="filter_returned">Đã trả</string>
+
+    <!-- Bàn giao (handover) -->
+    <string name="handover_bypass_btn">Xác nhận ngay (bỏ qua demo)</string>
+    <string name="handover_bypass_desc">Dùng nút này khi thử nghiệm trên máy ảo không quét được QR thật.</string>
+    <string name="handover_bypass_title">Chế độ demo</string>
+    <string name="handover_code_hint">ví dụ AB12CD</string>
+    <string name="handover_code_length_error">Mã phải gồm đúng 6 ký tự</string>
+    <string name="handover_confirm_code_btn">Xác nhận bằng mã</string>
+    <string name="handover_confirm_error">Xác nhận bàn giao thất bại (mã %1$d).</string>
+    <string name="handover_confirm_heading">Quét hoặc nhập mã</string>
+    <string name="handover_confirm_subheading">Yêu cầu người nhặt được hiển thị mã QR, sau đó nhập mã 6 ký tự hoặc dùng chế độ bỏ qua demo.</string>
+    <string name="handover_confirm_title">Xác nhận bàn giao</string>
+    <string name="handover_invalid_token">Mã QR không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu người nhặt được tạo lại mã.</string>
+    <string name="handover_manual_option_title">Nhập mã 6 ký tự</string>
+    <string name="handover_or_divider">HOẶC</string>
+    <string name="handover_qr_confirm_btn">Xác nhận bàn giao bằng QR</string>
+    <string name="handover_success_subtitle">Món đồ đã được trả lại cho chủ sở hữu thành công.</string>
+    <string name="handover_success_subtitle_named">%1$s đã nhận được món đồ. Cảm ơn sự giúp đỡ của bạn!</string>
+    <string name="handover_success_title">Bàn giao hoàn tất!</string>
+
+    <!-- Đăng xuất -->
+    <string name="logout_confirm_title">Đăng xuất?</string>
+    <string name="logout_confirm_message">Bạn sẽ được đưa về màn hình đăng nhập.</string>
+
+    <!-- Thông báo (notifications) -->
+    <string name="notification_title">Thông báo</string>
+    <string name="notification_empty">Chưa có thông báo nào</string>
+    <string name="notification_load_error">Không thể tải thông báo</string>
+    <string name="notification_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+    <string name="notification_login_required">Vui lòng đăng nhập để xem thông báo</string>
+    <string name="notification_mark_all_read">Đánh dấu tất cả đã đọc</string>
+    <string name="notification_mark_all_success">Đã đánh dấu tất cả thông báo là đã đọc</string>
+    <string name="notification_new_badge">Mới</string>
+
+    <!-- Trang cá nhân -->
+    <string name="profile_title">Trang cá nhân</string>
+    <string name="profile_avatar_desc">Ảnh đại diện</string>
+    <string name="profile_avatar_upload_error">Không thể tải ảnh lên. Vui lòng thử lại.</string>
+    <string name="profile_avatar_upload_success">Đã tải ảnh lên</string>
+    <string name="profile_change_photo">Đổi ảnh</string>
+    <string name="profile_claims_load_error">Không thể tải yêu cầu. Vui lòng thử lại.</string>
+    <string name="profile_coming_soon">🚧 Sắp ra mắt…</string>
+    <string name="profile_edit_avatar_desc">Đổi ảnh</string>
+    <string name="profile_edit_btn">Chỉnh sửa hồ sơ</string>
+    <string name="profile_edit_hint">Không thể thay đổi email tại đây vì lý do bảo mật.</string>
+    <string name="profile_email_desc">Biểu tượng email</string>
+    <string name="profile_field_email">Email (đã khóa)</string>
+    <string name="profile_field_name">Họ và tên</string>
+    <string name="profile_field_phone">Số điện thoại</string>
+    <string name="profile_load_error">Không thể tải hồ sơ. Vui lòng thử lại.</string>
+    <string name="profile_name_unknown">—</string>
+    <string name="profile_no_claims">Bạn chưa gửi yêu cầu nào.</string>
+    <string name="profile_no_email">—</string>
+    <string name="profile_no_phone">—</string>
+    <string name="profile_no_posts">Bạn chưa đăng bài nào.</string>
+    <string name="profile_phone_desc">Biểu tượng điện thoại</string>
+    <string name="profile_post_history">Lịch sử bài đăng</string>
+    <string name="profile_save_btn">Lưu thay đổi</string>
+    <string name="profile_settings_title">Cài đặt</string>
+    <string name="profile_tab_claims">Yêu cầu của tôi</string>
+    <string name="profile_tab_orders">Đơn hàng</string>
+    <string name="profile_tab_posts">Bài của tôi</string>
+    <string name="profile_tab_subscription">Gói dịch vụ</string>
+    <string name="profile_update_error">Cập nhật thất bại (mã %1$d).</string>
+    <string name="profile_update_success">Cập nhật hồ sơ thành công!</string>
+    <string name="profile_uploading_avatar">Đang tải ảnh lên…</string>
+
+    <!-- Mã QR bàn giao -->
+    <string name="qr_code_desc">Mã QR để bàn giao món đồ</string>
+    <string name="qr_countdown_label">Mã này hết hạn sau</string>
+    <string name="qr_expired_message">Mã QR này đã hết hạn. Vui lòng liên hệ trực tiếp với chủ sở hữu món đồ.</string>
+    <string name="qr_generate_error">Không thể tạo mã QR (mã %1$d). Vui lòng thử lại.</string>
+    <string name="qr_generate_network_error">Lỗi mạng. Không thể tạo mã QR.</string>
+    <string name="qr_instruction">Hiển thị mã QR này cho chủ sở hữu món đồ để xác nhận bàn giao. Nếu họ không quét được, hãy đưa mã 6 ký tự bên dưới.</string>
+    <string name="qr_render_error">Không thể hiển thị mã QR. Vui lòng thử lại.</string>
+    <string name="qr_screen_title">Mã QR của bạn</string>
+    <string name="qr_short_code_label">Mã thủ công (6 ký tự cuối)</string>
+    <string name="qr_show_btn">QR của tôi</string>
+
+    <!-- Sắp xếp -->
+    <string name="sort_label">Sắp xếp:</string>
+    <string name="sort_newest">Mới nhất trước</string>
+    <string name="sort_oldest">Cũ nhất trước</string>
 </resources>
