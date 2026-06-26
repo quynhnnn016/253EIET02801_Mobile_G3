@@ -135,6 +135,7 @@
     <!-- Post detail -->
     <string name="detail_title">Chi tiết tin đăng</string>
     <string name="detail_description_header">Mô tả chi tiết</string>
+    <string name="affiliate_section_header">Có thể bạn cần</string>
     <string name="detail_location_header">Địa điểm thất lạc/nhặt được</string>
     <string name="detail_author_role">Người đăng tin</string>
     <string name="detail_attributes_header">Đặc điểm nhận dạng</string>

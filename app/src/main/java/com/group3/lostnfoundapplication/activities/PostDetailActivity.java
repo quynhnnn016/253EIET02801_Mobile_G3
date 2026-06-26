@@ -700,7 +700,9 @@ public class PostDetailActivity extends AppCompatActivity {
                     layoutAffiliateSection.setVisibility(View.VISIBLE);
                     maybeHighlightAffiliate();
                 } else {
-                    layoutAffiliateSection.setVisibility(View.GONE);
+                    // Empty/null from the backend → fall back to local mock data
+                    // instead of hiding the widget.
+                    useMockAffiliateProducts(category);
                 }
             }
 
@@ -709,9 +711,93 @@ public class PostDetailActivity extends AppCompatActivity {
                 if (isFinishing()) return;
                 android.util.Log.w("DETAIL", "affiliate-products load failed", t);
                 pbAffiliate.setVisibility(View.GONE);
-                layoutAffiliateSection.setVisibility(View.GONE);
+                // Network/parse error → same local mock fallback.
+                useMockAffiliateProducts(category);
             }
         });
+    }
+
+    /**
+     * Fallback used when the backend returns no products (null/empty) or the
+     * request fails: render a hard-coded local list instead of hiding the widget,
+     * so the "Gợi ý mua lại" section is never empty during the demo.
+     */
+    private void useMockAffiliateProducts(String category) {
+        android.util.Log.d("Affiliate", "[Affiliate] using mock data for category: " + category);
+        List<AffiliateProduct> mock = getMockAffiliateProducts(category);
+        affiliateProducts.clear();
+        affiliateProducts.addAll(mock);
+        affiliateAdapter.setProducts(mock);
+        pbAffiliate.setVisibility(View.GONE);
+        rvAffiliateProducts.setVisibility(View.VISIBLE);
+        layoutAffiliateSection.setVisibility(View.VISIBLE);
+        maybeHighlightAffiliate();
+    }
+
+    /** Builds one mock product (default placeholder image + 0 clicks). */
+    private AffiliateProduct mockProduct(String name, String category, String url, String price) {
+        AffiliateProduct p = new AffiliateProduct();
+        p.setName(name);
+        p.setCategory(category);
+        p.setAffiliateUrl(url);
+        p.setPriceDisplay(price);
+        p.setImageUrl("https://picsum.photos/200");
+        p.setClickCount(0);
+        return p;
+    }
+
+    /**
+     * Hard-coded affiliate suggestions keyed by item category. Covers the seeded
+     * English keys (wallets, electronics, keys, bags, documents, pets) plus common
+     * Vietnamese category values, with a generic default for everything else.
+     */
+    private List<AffiliateProduct> getMockAffiliateProducts(String category) {
+        String cat = category == null ? "" : category.trim().toLowerCase();
+        List<AffiliateProduct> list = new ArrayList<>();
+        switch (cat) {
+            case "wallets":
+            case "ví tiền":
+                list.add(mockProduct("Ví da nam cao cấp chính hãng", cat, "https://shopee.vn/search?keyword=vi+da+nam", "₫299.000"));
+                list.add(mockProduct("Ví nữ thời trang nhiều ngăn", cat, "https://shopee.vn/search?keyword=vi+nu", "₫189.000"));
+                list.add(mockProduct("Ví đựng thẻ chống mất cắp RFID", cat, "https://shopee.vn/search?keyword=vi+rfid", "₫129.000"));
+                break;
+            case "electronics":
+            case "thiết bị điện tử":
+                list.add(mockProduct("Thẻ định vị Bluetooth chống thất lạc", cat, "https://shopee.vn/search?keyword=dinh+vi+bluetooth", "₫159.000"));
+                list.add(mockProduct("Sạc dự phòng 10000mAh", cat, "https://shopee.vn/search?keyword=sac+du+phong", "₫349.000"));
+                list.add(mockProduct("Tai nghe Bluetooth không dây", cat, "https://shopee.vn/search?keyword=tai+nghe+bluetooth", "₫259.000"));
+                break;
+            case "keys":
+            case "chìa khóa":
+                list.add(mockProduct("Móc khóa định vị thông minh", cat, "https://shopee.vn/search?keyword=moc+khoa+dinh+vi", "₫149.000"));
+                list.add(mockProduct("Bao da đựng chìa khóa cao cấp", cat, "https://shopee.vn/search?keyword=bao+da+chia+khoa", "₫99.000"));
+                list.add(mockProduct("Móc khóa khắc tên theo yêu cầu", cat, "https://shopee.vn/search?keyword=moc+khoa+khac+ten", "₫59.000"));
+                break;
+            case "bags":
+            case "túi xách & hành lý":
+                list.add(mockProduct("Balo chống nước thời trang", cat, "https://shopee.vn/search?keyword=balo+chong+nuoc", "₫399.000"));
+                list.add(mockProduct("Túi đeo chéo nam nữ", cat, "https://shopee.vn/search?keyword=tui+deo+cheo", "₫219.000"));
+                list.add(mockProduct("Thẻ định vị gắn hành lý", cat, "https://shopee.vn/search?keyword=the+dinh+vi+hanh+ly", "₫129.000"));
+                break;
+            case "documents":
+            case "id & documents":
+            case "giấy tờ":
+                list.add(mockProduct("Bao đựng giấy tờ tùy thân", cat, "https://shopee.vn/search?keyword=bao+dung+giay+to", "₫79.000"));
+                list.add(mockProduct("Ví đựng hộ chiếu chống nước", cat, "https://shopee.vn/search?keyword=vi+ho+chieu", "₫119.000"));
+                list.add(mockProduct("Túi hồ sơ khóa kéo A4", cat, "https://shopee.vn/search?keyword=tui+ho+so", "₫49.000"));
+                break;
+            case "pets":
+            case "thú cưng":
+                list.add(mockProduct("Vòng cổ định vị GPS cho thú cưng", cat, "https://shopee.vn/search?keyword=vong+co+gps+thu+cung", "₫459.000"));
+                list.add(mockProduct("Thẻ tên khắc cho chó mèo", cat, "https://shopee.vn/search?keyword=the+ten+thu+cung", "₫69.000"));
+                list.add(mockProduct("Dây dắt kèm vòng cổ phản quang", cat, "https://shopee.vn/search?keyword=day+dat+thu+cung", "₫139.000"));
+                break;
+            default:
+                list.add(mockProduct("Thẻ định vị Bluetooth chống thất lạc", "others", "https://shopee.vn/search?keyword=chong+that+lac", "₫159.000"));
+                list.add(mockProduct("Móc khóa định vị thông minh", "others", "https://shopee.vn/search?keyword=moc+khoa+dinh+vi", "₫149.000"));
+                list.add(mockProduct("Bao đựng giấy tờ tùy thân", "others", "https://shopee.vn/search?keyword=bao+dung+giay+to", "₫79.000"));
+        }
+        return list;
     }
 
     /** Widget card / "Xem ngay" tap: record the click, then open the LNF Shop. */
