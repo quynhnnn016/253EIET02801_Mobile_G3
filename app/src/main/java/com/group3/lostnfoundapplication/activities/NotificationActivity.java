@@ -17,6 +17,7 @@ import com.google.android.material.button.MaterialButton;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.NotificationAdapter;
 import com.group3.lostnfoundapplication.models.Notification;
+import com.group3.lostnfoundapplication.models.NotificationResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 
 import java.util.List;
@@ -88,16 +89,16 @@ public class NotificationActivity extends AppCompatActivity {
         layoutEmpty.setVisibility(View.GONE);
         rvNotifications.setVisibility(View.GONE);
 
-        ApiClient.getService().getNotifications().enqueue(new Callback<List<Notification>>() {
+        ApiClient.getService().getNotifications().enqueue(new Callback<NotificationResponse>() {
             @Override
-            public void onResponse(@NonNull Call<List<Notification>> call,
-                                   @NonNull Response<List<Notification>> response) {
+            public void onResponse(@NonNull Call<NotificationResponse> call,
+                                   @NonNull Response<NotificationResponse> response) {
                 if (isFinishing()) return;
                 progressBar.setVisibility(View.GONE);
 
                 if (response.isSuccessful() && response.body() != null) {
-                    List<Notification> notifications = response.body();
-                    if (notifications.isEmpty()) {
+                    List<Notification> notifications = response.body().getNotifications();
+                    if (notifications == null || notifications.isEmpty()) {
                         layoutEmpty.setVisibility(View.VISIBLE);
                         rvNotifications.setVisibility(View.GONE);
                     } else {
@@ -114,7 +115,7 @@ public class NotificationActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(@NonNull Call<List<Notification>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<NotificationResponse> call, @NonNull Throwable t) {
                 if (isFinishing()) return;
                 progressBar.setVisibility(View.GONE);
                 layoutEmpty.setVisibility(View.VISIBLE);
@@ -194,10 +195,10 @@ public class NotificationActivity extends AppCompatActivity {
     // ─────────────────────────────────────────────────────────────────────────
 
     /**
-     * Navigates to the screen related to the notification.
-     * - type contains "claim" → PostDetailActivity (using related_id as post ID)
-     * - type contains "post"  → PostDetailActivity
-     * - default               → PostDetailActivity
+     * Navigates to the screen related to the notification — always the post detail,
+     * keyed by {@code related_id}. When the notification signals that a post was
+     * closed by its owner or auto-archived, also asks PostDetailActivity to jump to
+     * and highlight the affiliate "buy-it-again" widget.
      */
     private void navigateToRelated(Notification notification) {
         String relatedId = notification.getRelatedId();
@@ -205,17 +206,14 @@ public class NotificationActivity extends AppCompatActivity {
 
         String type = notification.getType() != null ? notification.getType().toLowerCase() : "";
 
-        if (type.contains("claim")) {
-            // Navigate to the post detail (the claim is tied to a post)
-            // In future, could navigate to ClaimReviewActivity if the user is the post owner
-            Intent intent = new Intent(this, PostDetailActivity.class);
-            intent.putExtra(PostDetailActivity.EXTRA_POST_ID, relatedId);
-            startActivity(intent);
-        } else {
-            // Default: navigate to post detail
-            Intent intent = new Intent(this, PostDetailActivity.class);
-            intent.putExtra(PostDetailActivity.EXTRA_POST_ID, relatedId);
-            startActivity(intent);
+        Intent intent = new Intent(this, PostDetailActivity.class);
+        intent.putExtra(PostDetailActivity.EXTRA_POST_ID, relatedId);
+
+        // Post closed/archived → surface the affiliate suggestions to the owner.
+        if (type.contains("post_closed_by_user") || type.contains("archived") || type.contains("closed")) {
+            intent.putExtra(PostDetailActivity.EXTRA_SHOW_AFFILIATE, true);
         }
+
+        startActivity(intent);
     }
 }

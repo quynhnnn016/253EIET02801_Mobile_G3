@@ -373,8 +373,9 @@ public class EditPostActivity extends AppCompatActivity {
         
         updates.put("images", uploadedImageUrls);
 
+        // Post type — determined by RadioButton ID, not displayed text (locale-safe)
         RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
-        String type = rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND";
+        String type = rbSelected.getId() == R.id.rbLost ? "LOST" : "FOUND";
         updates.put("type", type);
 
         ApiClient.getService().updatePost(postId, updates).enqueue(new Callback<Post>() {

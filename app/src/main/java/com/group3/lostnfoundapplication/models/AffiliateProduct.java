@@ -2,15 +2,25 @@ package com.group3.lostnfoundapplication.models;
 
 import com.google.gson.annotations.SerializedName;
 
-/**
- * A single affiliate product suggestion shown on the post-detail screen.
- * Mapped to the backend's {@code affiliate_products} MongoDB collection
- * (GET /api/affiliate-products?category=…). Field names use @SerializedName
- * to match the snake_case JSON keys produced by the seed script.
- */
-public class AffiliateProduct {
+import java.io.Serializable;
 
-    @SerializedName("_id")
+/**
+ * A sponsored "buy-it-again" product surfaced by the Affiliate Suggest feature.
+ *
+ * <p>Backed by the real backend collection served at {@code GET /affiliate-products}
+ * (owned by T3). JSON keys follow this project's snake_case convention
+ * ({@code image_url}, {@code affiliate_url}, …); the Mongo id arrives as
+ * {@code _id} on list endpoints and {@code id} on some responses, so both are
+ * accepted.</p>
+ *
+ * <p>Implements {@link Serializable} so an already-loaded list can be handed to
+ * {@code AffiliateMarketplaceActivity} through an Intent extra without re-fetching.</p>
+ */
+public class AffiliateProduct implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @SerializedName(value = "_id", alternate = {"id"})
     private String id;
 
     @SerializedName("name")
@@ -32,17 +42,6 @@ public class AffiliateProduct {
     private int clickCount;
 
     public AffiliateProduct() { /* Required by Gson */ }
-
-    /** Convenience constructor used by the local mock fallback. */
-    public AffiliateProduct(String name, String category, String imageUrl,
-                            String affiliateUrl, String priceDisplay) {
-        this.name = name;
-        this.category = category;
-        this.imageUrl = imageUrl;
-        this.affiliateUrl = affiliateUrl;
-        this.priceDisplay = priceDisplay;
-        this.clickCount = 0;
-    }
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }

@@ -23,7 +23,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.group3.lostnfoundapplication.R;
-import com.group3.lostnfoundapplication.models.MeResponse;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
@@ -152,12 +151,11 @@ public class ManageProfileActivity extends AppCompatActivity {
 
     /** Fetch fresh data from backend; updates header and refreshes cache. */
     private void refreshProfileFromApi() {
-        ApiClient.getService().getProfile().enqueue(new Callback<MeResponse>() {
+        ApiClient.getService().getProfile().enqueue(new Callback<User>() {
             @Override
-            public void onResponse(@NonNull Call<MeResponse> call, @NonNull Response<MeResponse> response) {
-                if (!isFinishing() && response.isSuccessful()
-                        && response.body() != null && response.body().getUser() != null) {
-                    loadedUser = response.body().getUser();
+            public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
+                if (!isFinishing() && response.isSuccessful() && response.body() != null) {
+                    loadedUser = response.body();
                     bindLiveProfile(loadedUser);
                     // Keep cache fresh for next open
                     SessionManager.saveUserProfile(ManageProfileActivity.this,
@@ -166,13 +164,13 @@ public class ManageProfileActivity extends AppCompatActivity {
                             loadedUser.getPhone(),
                             loadedUser.getPhotoUrl());
                 } else {
-                    Log.e(TAG, "GET /me failed. Code: " + response.code());
+                    Log.e(TAG, "GET /auth/profile failed. Code: " + response.code());
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<MeResponse> call, @NonNull Throwable t) {
-                Log.e(TAG, "GET /me network failure", t);
+            public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
+                Log.e(TAG, "GET /auth/profile network failure", t);
                 // Cached data is already showing — no extra Toast needed
             }
         });

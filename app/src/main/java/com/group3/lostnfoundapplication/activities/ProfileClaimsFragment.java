@@ -3,15 +3,16 @@ package com.group3.lostnfoundapplication.activities;
 import android.content.Intent;
 import android.util.Log;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,7 +21,10 @@ import com.google.android.material.chip.ChipGroup;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.MyClaimAdapter;
 import com.group3.lostnfoundapplication.models.Claim;
+import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
+import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SubscriptionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,11 +52,16 @@ public class ProfileClaimsFragment extends Fragment {
     private RecyclerView rvClaims;
     private View         llEmpty;
     private TextView     tvEmpty;
+    private TextView     tvClaimSlotBanner;
     private ProgressBar  progressBar;
 
     private MyClaimAdapter adapter;
     private final List<Claim> allClaims = new ArrayList<>();
     private String selectedStatus = STATUS_ALL;
+
+    // Subscription claim-slot indicator state.
+    private String currentTier = SubscriptionUtils.TIER_FREE;
+    private boolean claimsLoaded = false;
 
     @Nullable
     @Override
@@ -65,11 +74,13 @@ public class ProfileClaimsFragment extends Fragment {
         rvClaims             = view.findViewById(R.id.rvClaims);
         llEmpty              = view.findViewById(R.id.llEmpty);
         tvEmpty              = view.findViewById(R.id.tvEmpty);
+        tvClaimSlotBanner    = view.findViewById(R.id.tvClaimSlotBanner);
         progressBar          = view.findViewById(R.id.progressBar);
 
         setupRecyclerView();
         setupChips();
         loadClaims();
+        loadTier();
         return view;
     }
 
@@ -95,6 +106,11 @@ public class ProfileClaimsFragment extends Fragment {
                 intent.putExtra(FinderQrActivity.EXTRA_CLAIM_ID, claimId);
                 intent.putExtra(FinderQrActivity.EXTRA_ACCEPTED_AT, acceptedAtMs);
                 startActivity(intent);
+            }
+
+            @Override
+            public void onCancel(Claim claim) {
+                confirmCancel(claim);
             }
         });
         rvClaims.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -129,7 +145,9 @@ public class ProfileClaimsFragment extends Fragment {
                 if (response.isSuccessful() && response.body() != null) {
                     allClaims.clear();
                     allClaims.addAll(response.body());
+                    claimsLoaded = true;
                     applyFilter();
+                    updateSlotBanner();
                 } else {
                     Log.e(TAG, "GET /claims/my failed: " + response.code());
                     showEmpty(response.code() == 401
@@ -172,6 +190,98 @@ public class ProfileClaimsFragment extends Fragment {
         tvEmpty.setText(message);
         llEmpty.setVisibility(View.VISIBLE);
         rvClaims.setVisibility(View.GONE);
+    }
+
+    // ── Subscription claim-slot indicator ────────────────────────────────────
+
+    /** Reads the current tier so the slot banner can show the right limit. */
+    private void loadTier() {
+        ApiClient.getService().getProfile().enqueue(new Callback<User>() {
+            @Override
+            public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    currentTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
+                    updateSlotBanner();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
+                Log.w(TAG, "Couldn't load tier for slot banner", t);
+            }
+        });
+    }
+
+    /**
+     * Renders "Bạn còn X/Y lượt yêu cầu" once claims are loaded. Used slots = claims
+     * still in play (PENDING / UNDER_VERIFICATION); Y depends on the tier.
+     */
+    private void updateSlotBanner() {
+        if (!claimsLoaded || tvClaimSlotBanner == null) return;
+
+        int used = 0;
+        for (Claim c : allClaims) {
+            String st = c.getStatus() != null ? c.getStatus().toUpperCase() : "";
+            if (STATUS_PENDING.equals(st) || STATUS_UNDER_VERIF.equals(st)) used++;
+        }
+
+        int limit = SubscriptionUtils.claimLimit(currentTier);
+        String text;
+        if (limit == SubscriptionUtils.UNLIMITED) {
+            text = getString(R.string.claim_slot_unlimited, currentTier);
+        } else {
+            int remaining = Math.max(0, limit - used);
+            text = getString(R.string.claim_slot_banner, currentTier, remaining, limit);
+        }
+        tvClaimSlotBanner.setText(text);
+        tvClaimSlotBanner.setVisibility(View.VISIBLE);
+    }
+
+    // ── Cancel claim (claimant) ──────────────────────────────────────────────
+
+    private void confirmCancel(Claim claim) {
+        if (claim == null || claim.getId() == null) return;
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.claim_cancel_confirm_title)
+                .setMessage(R.string.claim_cancel_confirm_message)
+                .setNegativeButton(R.string.claim_cancel_keep, null)
+                .setPositiveButton(R.string.claim_cancel_btn, (d, w) -> cancelClaim(claim.getId()))
+                .show();
+    }
+
+    /** Cancels the claimant's own claim via PATCH /claims/:id/review (action=CANCELLED). */
+    private void cancelClaim(String claimId) {
+        progressBar.setVisibility(View.VISIBLE);
+        ApiClient.getService()
+                .reviewClaim(claimId, new ReviewClaimRequest(ReviewClaimRequest.ACTION_CANCELLED))
+                .enqueue(new Callback<Claim>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Claim> call, @NonNull Response<Claim> response) {
+                        if (!isAdded()) return;
+                        progressBar.setVisibility(View.GONE);
+                        if (response.isSuccessful()) {
+                            Toast.makeText(requireContext(),
+                                    R.string.claim_cancel_success, Toast.LENGTH_SHORT).show();
+                            loadClaims(); // refresh list + slot banner
+                        } else {
+                            Log.e(TAG, "cancel claim failed: " + response.code());
+                            String err = response.code() == 403
+                                    ? getString(R.string.claim_review_forbidden)
+                                    : getString(R.string.claim_cancel_error, response.code());
+                            Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<Claim> call, @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        progressBar.setVisibility(View.GONE);
+                        Log.e(TAG, "cancel claim network error", t);
+                        Toast.makeText(requireContext(),
+                                R.string.claim_review_connect_error, Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     /** Converts an ISO-8601 string (e.g. "2025-06-18T10:30:00.000Z") to epoch millis. */

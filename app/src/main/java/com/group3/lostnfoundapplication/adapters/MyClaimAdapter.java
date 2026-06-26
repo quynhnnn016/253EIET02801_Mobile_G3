@@ -28,6 +28,7 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
     public interface OnClaimClickListener {
         void onClaimClick(Claim claim);
         void onShowQr(Claim claim);
+        void onCancel(Claim claim);
     }
 
     private final List<Claim> claims = new ArrayList<>();
@@ -61,7 +62,7 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
 
     static class ClaimViewHolder extends RecyclerView.ViewHolder {
         private final TextView      tvTitle, tvStatus, tvMessage, tvDate;
-        private final MaterialButton btnShowQr;
+        private final MaterialButton btnShowQr, btnCancel;
 
         ClaimViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -70,6 +71,7 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
             tvMessage  = itemView.findViewById(R.id.tvClaimMessage);
             tvDate     = itemView.findViewById(R.id.tvClaimDate);
             btnShowQr  = itemView.findViewById(R.id.btnShowQr);
+            btnCancel  = itemView.findViewById(R.id.btnCancelClaim);
         }
 
         void bind(Claim claim, OnClaimClickListener listener) {
@@ -122,6 +124,18 @@ public class MyClaimAdapter extends RecyclerView.Adapter<MyClaimAdapter.ClaimVie
                 });
             } else {
                 btnShowQr.setVisibility(View.GONE);
+            }
+
+            // Cancel is allowed by the claimant only while the claim is still live
+            // (PENDING / UNDER_VERIFICATION) — matches the backend review() guard.
+            if ("PENDING".equals(status) || "UNDER_VERIFICATION".equals(status)) {
+                btnCancel.setVisibility(View.VISIBLE);
+                btnCancel.setOnClickListener(v -> {
+                    if (listener != null) listener.onCancel(claim);
+                });
+            } else {
+                btnCancel.setVisibility(View.GONE);
+                btnCancel.setOnClickListener(null);
             }
 
             itemView.setOnClickListener(v -> {

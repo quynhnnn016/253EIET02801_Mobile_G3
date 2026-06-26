@@ -140,7 +140,7 @@ public class RegisterActivity extends AppCompatActivity {
                         finish();
                     }
                 } else {
-                    String errorMsg = "Đăng ký thất bại";
+                    String errorMsg = getString(R.string.register_failed_default);
                     try {
                         if (response.errorBody() != null) {
                              errorMsg = response.errorBody().string();
@@ -156,7 +156,8 @@ public class RegisterActivity extends AppCompatActivity {
             @Override
             public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
                 setLoading(false);
-                Toast.makeText(RegisterActivity.this, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(RegisterActivity.this,
+                        getString(R.string.error_connection_with_detail, t.getMessage()), Toast.LENGTH_LONG).show();
             }
         });
     }

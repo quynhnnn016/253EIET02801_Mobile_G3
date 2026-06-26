@@ -3,18 +3,21 @@ package com.group3.lostnfoundapplication.models;
 import com.google.gson.annotations.SerializedName;
 
 /**
- * Request body for PATCH /claims/:id/review
+ * Request body for PATCH /claims/:id/review.
  *
- * The backend expects an "action" field with one of the values below.
- * On ACCEPT the response Claim object will include a populated "claimant_user"
- * with email and phone — used by the handover UI (Task 6).
+ * The backend {@code ReviewClaimDto} accepts exactly one of the action values
+ * below (a 4-state claim lifecycle). The owner moves a claim
+ * {@code PENDING → UNDER_VERIFICATION → SUCCESSFUL}; either {@code SUCCESSFUL}
+ * (owner) closes the post (→ RETURNED), while {@code REJECTED} (owner) and
+ * {@code CANCELLED} (claimant) release it.
  */
 public class ReviewClaimRequest {
 
-    // Valid action values as string constants for call-sites.
-    public static final String ACTION_ACCEPT = "ACCEPT";
-    public static final String ACTION_REJECT = "REJECT";
-    public static final String ACTION_CANCEL = "CANCEL";
+    // Valid action values — must match server/src/claims/dto/review-claim.dto.ts.
+    public static final String ACTION_UNDER_VERIFICATION = "UNDER_VERIFICATION";
+    public static final String ACTION_SUCCESSFUL         = "SUCCESSFUL";
+    public static final String ACTION_REJECTED           = "REJECTED";
+    public static final String ACTION_CANCELLED          = "CANCELLED";
 
     @SerializedName("action")
     private String action;

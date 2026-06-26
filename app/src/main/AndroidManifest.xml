@@ -132,6 +132,29 @@
             android:exported="false"
             android:label="@string/handover_success_title" />
 
+        <!-- LNF Shop — affiliate marketplace -->
+        <activity
+            android:name=".activities.AffiliateMarketplaceActivity"
+            android:exported="false"
+            android:label="@string/affiliate_shop_title" />
+
+        <!-- Subscription plans -->
+        <activity
+            android:name=".activities.SubscriptionActivity"
+            android:exported="false"
+            android:label="@string/sub_title" />
+
+        <!-- Persists the EN/VI choice made via LocaleUtils.setLanguage() across app
+             restarts on API < 33 (API 33+ uses the OS per-app language setting). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
     </application>
 
 </manifest>

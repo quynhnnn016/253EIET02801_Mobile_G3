@@ -6,10 +6,13 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.AffiliateProduct;
 
@@ -17,35 +20,49 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Horizontal RecyclerView adapter for affiliate-product suggestions on the
- * post-detail screen. Tapping a card hands the product back to the activity
- * (which opens its affiliate URL).
+ * Renders affiliate product cards. The same adapter backs both the horizontal
+ * "Gợi ý mua lại" strip on the post-detail screen and the 2-column grid on the
+ * LNF Shop screen — the caller passes the per-item layout (which only differ in
+ * size and CTA label) while the bound view ids stay identical:
+ * {@code ivAffiliateImage}, {@code tvAffiliateName}, {@code tvAffiliatePrice},
+ * {@code btnAffiliateAction}.
  */
 public class AffiliateProductAdapter
         extends RecyclerView.Adapter<AffiliateProductAdapter.ProductViewHolder> {
 
-    private final List<AffiliateProduct> products = new ArrayList<>();
-    private final OnProductClickListener clickListener;
-
+    /** Fired when the user taps a card or its CTA ("Xem ngay" / "Mua ngay"). */
     public interface OnProductClickListener {
         void onProductClick(AffiliateProduct product);
     }
 
-    public AffiliateProductAdapter(OnProductClickListener clickListener) {
-        this.clickListener = clickListener;
+    @LayoutRes
+    private final int itemLayoutRes;
+    private final OnProductClickListener listener;
+    private final List<AffiliateProduct> products = new ArrayList<>();
+
+    public AffiliateProductAdapter(@LayoutRes int itemLayoutRes, OnProductClickListener listener) {
+        this.itemLayoutRes = itemLayoutRes;
+        this.listener = listener;
+    }
+
+    /** Replaces the list contents. */
+    public void setProducts(List<AffiliateProduct> newProducts) {
+        products.clear();
+        if (newProducts != null) products.addAll(newProducts);
+        notifyDataSetChanged();
     }
 
     @NonNull
     @Override
     public ProductViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_affiliate_product, parent, false);
+                .inflate(itemLayoutRes, parent, false);
         return new ProductViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
-        holder.bind(products.get(position), clickListener);
+        holder.bind(products.get(position), listener);
     }
 
     @Override
@@ -53,48 +70,41 @@ public class AffiliateProductAdapter
         return products.size();
     }
 
-    /** Replaces the full product list. */
-    public void setProducts(List<AffiliateProduct> list) {
-        this.products.clear();
-        if (list != null) {
-            this.products.addAll(list);
-        }
-        notifyDataSetChanged();
-    }
-
     static class ProductViewHolder extends RecyclerView.ViewHolder {
 
         private final ImageView ivImage;
         private final TextView tvName;
         private final TextView tvPrice;
+        private final View btnAction;
 
         ProductViewHolder(@NonNull View itemView) {
             super(itemView);
-            ivImage = itemView.findViewById(R.id.ivAffiliateImage);
-            tvName  = itemView.findViewById(R.id.tvAffiliateName);
-            tvPrice = itemView.findViewById(R.id.tvAffiliatePrice);
+            ivImage   = itemView.findViewById(R.id.ivAffiliateImage);
+            tvName    = itemView.findViewById(R.id.tvAffiliateName);
+            tvPrice   = itemView.findViewById(R.id.tvAffiliatePrice);
+            btnAction = itemView.findViewById(R.id.btnAffiliateAction);
         }
 
         void bind(AffiliateProduct product, OnProductClickListener listener) {
-            tvName.setText(product.getName() != null ? product.getName() : "");
-            tvPrice.setText(product.getPriceDisplay() != null ? product.getPriceDisplay() : "");
+            tvName.setText(product.getName());
 
-            String imageUrl = product.getImageUrl();
-            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
-                Glide.with(itemView.getContext())
-                        .load(imageUrl)
-                        .placeholder(android.R.drawable.ic_menu_gallery)
-                        .error(android.R.drawable.ic_menu_gallery)
-                        .into(ivImage);
-            } else {
-                ivImage.setImageResource(android.R.drawable.ic_menu_gallery);
-            }
+            String price = product.getPriceDisplay();
+            tvPrice.setText(price != null && !price.trim().isEmpty()
+                    ? price
+                    : itemView.getContext().getString(R.string.affiliate_price_unknown));
 
-            itemView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onProductClick(product);
-                }
-            });
+            Glide.with(itemView.getContext())
+                    .load(product.getImageUrl())
+                    .transform(new CenterCrop(), new RoundedCorners(16))
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_report_image)
+                    .into(ivImage);
+
+            View.OnClickListener click = v -> {
+                if (listener != null) listener.onProductClick(product);
+            };
+            itemView.setOnClickListener(click);
+            if (btnAction != null) btnAction.setOnClickListener(click);
         }
     }
 }

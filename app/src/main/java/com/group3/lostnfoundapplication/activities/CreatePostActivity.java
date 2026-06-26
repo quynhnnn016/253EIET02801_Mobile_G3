@@ -148,12 +148,12 @@ public class CreatePostActivity extends AppCompatActivity {
 
         String authToken = SessionManager.getAuthToken(this);
         if (authToken == null || authToken.isEmpty()) {
-            Toast.makeText(this, "Bạn chưa đăng nhập. Vui lòng đăng nhập lại!", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.error_not_logged_in, Toast.LENGTH_LONG).show();
             return;
         }
 
         btnSubmit.setEnabled(false);
-        btnSubmit.setText("Đang xử lý...");
+        btnSubmit.setText(R.string.create_submitting);
 
         if (!selectedImageUris.isEmpty()) {
             // Upload images to Cloudinary via backend first, then submit post
@@ -175,7 +175,7 @@ public class CreatePostActivity extends AppCompatActivity {
         final AtomicInteger completed = new AtomicInteger(0);
         final boolean[] aborted = {false};
 
-        btnSubmit.setText("Đang tải ảnh...");
+        btnSubmit.setText(R.string.create_uploading_images);
 
         for (Uri uri : selectedImageUris) {
             MultipartBody.Part part;
@@ -243,7 +243,7 @@ public class CreatePostActivity extends AppCompatActivity {
     // -------------------------------------------------------------------------
 
     private void submitPost() {
-        runOnUiThread(() -> btnSubmit.setText("Đang gửi bài..."));
+        runOnUiThread(() -> btnSubmit.setText(R.string.create_posting));
 
         // Build request body matching backend CreatePostDto exactly.
         // Backend expects flat fields: title, description, category, post_type,
@@ -278,9 +278,9 @@ public class CreatePostActivity extends AppCompatActivity {
         // Images from Cloudinary upload
         body.put("images", new ArrayList<>(uploadedImageUrls));
 
-        // Post type — backend accepts both "post_type" and "type" (see CreatePostDto)
+        // Post type — determined by RadioButton ID, not displayed text (locale-safe)
         RadioButton rbSelected = findViewById(rgPostType.getCheckedRadioButtonId());
-        body.put("post_type", rbSelected.getText().toString().contains("LOST") ? "LOST" : "FOUND");
+        body.put("post_type", rbSelected.getId() == R.id.rbLost ? "LOST" : "FOUND");
 
         // Do NOT send status — backend auto-sets "PENDING_SYSTEM"
 

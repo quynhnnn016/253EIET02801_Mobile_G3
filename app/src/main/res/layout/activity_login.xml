@@ -47,6 +47,43 @@
                 android:alpha="0.10"
                 android:background="@drawable/bg_circle_decoration" />
 
+            <!-- EN/VI language toggle pill -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/bg_lang_pill_outer"
+                android:orientation="horizontal"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/tvLangEn"
+                    android:layout_width="40dp"
+                    android:layout_height="28dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/lang_label_en"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLangVi"
+                    android:layout_width="40dp"
+                    android:layout_height="28dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/lang_label_vi"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
             <!-- Hero content: logo + tagline -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -152,7 +189,6 @@
                     android:inputType="textEmailAddress"
                     android:maxLines="1"
                     android:paddingVertical="16dp"
-                    android:text="quynhne@gmail.com"
                     android:textColor="@color/text_dark"
                     android:textSize="15sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -177,7 +213,6 @@
                     android:inputType="textPassword"
                     android:maxLines="1"
                     android:paddingVertical="16dp"
-                    android:text="password"
                     android:textColor="@color/text_dark"
                     android:textSize="15sp" />
             </com.google.android.material.textfield.TextInputLayout>

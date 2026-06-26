@@ -59,8 +59,8 @@ public class HomeFragment extends Fragment {
 
         setupRecyclerView();
 
-        // Only load data on first creation; show/hide preserves state
-        if (savedInstanceState == null && adapter.getItemCount() == 0) {
+        // Load data if feed is empty (handles first creation and locale config changes)
+        if (adapter.getItemCount() == 0) {
             loadFeedData(true);
         }
 
@@ -121,13 +121,14 @@ public class HomeFragment extends Fragment {
 
                 if (response.isSuccessful() && response.body() != null) {
                     List<Post> posts = response.body();
-                    Log.d(TAG, "GET /api/posts succeeded! Code: " + response.code());
+                    Log.d(TAG, "GET /api/items succeeded! Code: " + response.code());
 
                     if (posts != null && !posts.isEmpty()) {
                         Log.d(TAG, "Parsed " + posts.size() + " posts from backend.");
-                        adapter.appendPosts(posts);
+                        adapter.setPosts(posts); // Replace instead of append since server isn't paginating yet
+                        // Backend returns full list for now, so treat as last page
                         isLastPage = true;
-                        Log.d(TAG, "Loaded full result set (" + posts.size() + " posts).");
+                        Log.d(TAG, "Loaded result set (" + posts.size() + " posts).");
                     } else {
                         isLastPage = true;
                         if (isFirstPage) {

@@ -43,7 +43,8 @@
     <string name="error_email_invalid">Nhập địa chỉ email hợp lệ</string>
     <string name="error_password_empty">Vui lòng nhập mật khẩu</string>
     <string name="error_password_short">Mật khẩu phải có ít nhất 6 ký tự</string>
-    <string name="error_login_failed">Đăng nhập thất bại. Vui lòng thử lại.</string>
+    <string name="error_login_failed">Đăng nhập thất bại (mã %1$d). Vui lòng thử lại.</string>
+    <string name="login_invalid_credentials">Email hoặc mật khẩu không đúng</string>
 
     <!-- Main feed -->
     <string name="main_subtitle">Khám phá và tìm kiếm tin đăng quanh bạn</string>
@@ -288,4 +289,106 @@
     <string name="matches_load_error">Không thể tải gợi ý (mã %1$d).</string>
     <string name="matches_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
     <string name="login_guest_btn">Tiếp tục với vai trò Khách</string>
+
+    <!-- Gợi ý mua lại / LNF Shop -->
+    <string name="affiliate_section_title">Gợi ý mua lại</string>
+    <string name="affiliate_section_subtitle">Chưa tìm thấy? Mua lại sản phẩm tương tự</string>
+    <string name="affiliate_see_all">Xem tất cả ›</string>
+    <string name="affiliate_view_now">Xem ngay</string>
+    <string name="affiliate_buy_now">Mua ngay</string>
+    <string name="affiliate_price_unknown">Xem giá</string>
+    <string name="affiliate_shop_title">LNF Shop</string>
+    <string name="affiliate_shop_subtitle">Gợi ý cho: %1$s</string>
+    <string name="affiliate_banner_headline">Mua lại dễ dàng</string>
+    <string name="affiliate_banner_category">Danh mục: %1$s</string>
+    <string name="affiliate_empty">Hiện chưa có gợi ý sản phẩm</string>
+    <string name="affiliate_no_url">Không tìm thấy liên kết sản phẩm</string>
+    <string name="affiliate_no_browser">Không có ứng dụng để mở liên kết</string>
+
+    <!-- Nâng cấp gói / Thanh toán mô phỏng -->
+    <string name="sub_title">Nâng cấp tài khoản</string>
+    <string name="sub_headline">Mở khóa thêm nhiều đặc quyền</string>
+    <string name="sub_intro">Chọn gói phù hợp với cách bạn dùng LostNFound</string>
+    <string name="sub_most_popular">PHỔ BIẾN NHẤT</string>
+    <string name="sub_plan_free">FREE</string>
+    <string name="sub_plan_pro">PRO</string>
+    <string name="sub_plan_premium">PREMIUM</string>
+    <string name="sub_price_free">Miễn phí</string>
+    <string name="sub_price_pro">49.000đ</string>
+    <string name="sub_price_premium">99.000đ</string>
+    <string name="sub_per_month">/tháng</string>
+    <string name="sub_features_free">✓ 3 lượt yêu cầu nhận đồ\n✓ Đăng tin không giới hạn\n✓ Gợi ý ghép đôi tự động</string>
+    <string name="sub_features_pro">✓ 10 lượt yêu cầu nhận đồ\n✓ Huy hiệu PRO nổi bật\n✓ Ưu tiên hiển thị tin đăng\n✓ Mọi tính năng của FREE</string>
+    <string name="sub_features_premium">✓ Yêu cầu nhận đồ không giới hạn\n✓ Huy hiệu PREMIUM cao cấp\n✓ Hỗ trợ ưu tiên 24/7\n✓ Mọi tính năng của PRO</string>
+    <string name="sub_btn_upgrade">Nâng cấp</string>
+    <string name="sub_btn_current">Đang dùng</string>
+    <string name="sub_btn_included">Đã bao gồm</string>
+    <string name="sub_footnote">Thanh toán mô phỏng để demo — không thu phí thật.</string>
+    <string name="sub_current_header">Gói hiện tại của bạn</string>
+    <string name="sub_view_plans">Xem các gói &amp; nâng cấp</string>
+    <string name="pay_title">Thanh toán</string>
+    <string name="pay_plan_label">Gói %1$s • %2$s/tháng</string>
+    <string name="pay_card_number_hint">Số thẻ</string>
+    <string name="pay_card_name_hint">Tên chủ thẻ</string>
+    <string name="pay_expiry_hint">MM/YY</string>
+    <string name="pay_cvv_hint">CVV</string>
+    <string name="pay_card_placeholder">•••• •••• •••• ••••</string>
+    <string name="pay_brand">MOCKPAY</string>
+    <string name="pay_secure_note">Thanh toán mô phỏng • Không thu phí thật</string>
+    <string name="pay_button">Thanh toán %1$s</string>
+    <string name="pay_processing">Đang xử lý…</string>
+    <string name="pay_success">Nâng cấp thành công!</string>
+    <string name="pay_error">Thanh toán thất bại (mã %1$d)</string>
+    <string name="pay_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+    <string name="pay_invalid">Vui lòng nhập đầy đủ thông tin thẻ</string>
+    <string name="claim_slot_banner">Gói %1$s • Còn %2$d/%3$d lượt yêu cầu</string>
+    <string name="claim_slot_unlimited">Gói %1$s • Lượt yêu cầu không giới hạn</string>
+
+    <!-- Màn hình "gửi yêu cầu nhận lại" độc lập (CreateClaimActivity) -->
+    <string name="claim_return_request_btn">Gửi yêu cầu nhận lại</string>
+    <string name="claim_return_request_info">Điền thông tin để chứng minh đây là đồ vật của bạn. Chủ bài đăng sẽ xem xét và liên hệ lại.</string>
+    <string name="claim_return_hint_evidence">Mô tả bằng chứng (tùy chọn)</string>
+    <string name="claim_return_hint_secret">Thông tin bí mật (chỉ bạn và chủ bài biết)</string>
+    <string name="claim_return_image_label">Ảnh bằng chứng (tùy chọn)</string>
+    <string name="claim_return_select_image_btn">Chọn ảnh bằng chứng</string>
+    <string name="claim_return_image_selected">Đã chọn 1 ảnh</string>
+    <string name="claim_return_image_none">Chưa chọn ảnh</string>
+    <string name="claim_return_success">Yêu cầu đã được gửi!</string>
+    <string name="claim_return_forbidden">Bạn không có quyền gửi yêu cầu này</string>
+    <string name="claim_return_failed">Gửi thất bại (lỗi %1$d)</string>
+
+    <!-- Đăng bài — thêm trạng thái xử lý -->
+    <string name="error_not_logged_in">Bạn chưa đăng nhập. Vui lòng đăng nhập lại!</string>
+    <string name="create_uploading_images">Đang tải ảnh...</string>
+    <string name="create_posting">Đang gửi bài...</string>
+
+    <!-- Quên mật khẩu / Đăng ký — lỗi kết nối -->
+    <string name="forgot_password_generic_error">Không thể gửi yêu cầu. Vui lòng thử lại sau.</string>
+    <string name="error_connection_with_detail">Lỗi kết nối: %1$s</string>
+    <string name="login_no_token_error">Server không trả về token</string>
+    <string name="register_failed_default">Đăng ký thất bại</string>
+
+    <!-- Tab Quản lý -->
+    <string name="manage_subtitle">Quản lý tin đăng và yêu cầu của bạn</string>
+    <string name="manage_login_required_title">Đăng nhập để quản lý đồ vật của bạn</string>
+    <string name="manage_login_required_message">Bạn cần đăng nhập để xem tin đăng và theo dõi yêu cầu của mình.</string>
+
+    <!-- Chuyển ngôn ngữ -->
+    <string name="lang_label_en">EN</string>
+    <string name="lang_label_vi">VI</string>
+    <string name="settings_language_item">Ngôn ngữ</string>
+    <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
+    <string name="lang_option_english">English</string>
+    <string name="lang_option_vietnamese">Tiếng Việt</string>
+    <string name="lang_restart_title">Yêu cầu Khởi động lại</string>
+    <string name="lang_restart_message">Ngôn ngữ đã được thay đổi. Bạn có muốn khởi động lại ứng dụng ngay để áp dụng cài đặt mới không?</string>
+    <string name="lang_restart_button">Khởi động lại</string>
+
+    <!-- Hủy claim (người gửi claim) -->
+    <string name="claim_cancel_btn">Hủy</string>
+    <string name="claim_cancel_confirm_title">Hủy yêu cầu này?</string>
+    <string name="claim_cancel_confirm_message">Người đăng bài sẽ được thông báo và lượt yêu cầu này sẽ được giải phóng.</string>
+    <string name="claim_cancel_keep">Giữ yêu cầu</string>
+    <string name="claim_cancel_success">Đã hủy yêu cầu</string>
+    <string name="claim_cancel_error">Không thể hủy yêu cầu (mã %1$d)</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.group3.lostnfoundapplication.models;
 
-import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
@@ -30,9 +29,13 @@ public class Post {
     private String category;
 
     /**
-     * Post type: "LOST" | "FOUND"
+     * Post type: "LOST" | "FOUND". Backend changed the key to `post_type`
+     * but we keep `type` as fallback.
      */
     @SerializedName("post_type")
+    private String postType;
+
+    @SerializedName("type")
     private String type;
 
     /**
@@ -89,17 +92,11 @@ public class Post {
     private List<String> imageUrls;
 
     /**
-     * The post author. The backend's {@code created_by_user_id} key carries two
-     * shapes depending on the endpoint: a plain ObjectId <b>string</b>, or a
-     * <b>populated user object</b> {@code { _id, name, email, phone }} (e.g. the
-     * feed GET /items now populates it). {@link StringOrUserTypeAdapter} folds
-     * both into one {@link User} so the list parse never crashes — mapping this
-     * key to a plain String made Gson throw the moment it met the object form,
-     * which silently dropped the whole feed into demo/mock mode.
+     * UID of the user who created this post.
+     * Backend may return this as a String (ID) or a populated Object.
      */
     @SerializedName("created_by_user_id")
-    @JsonAdapter(StringOrUserTypeAdapter.class)
-    private User createdByUser;
+    private Object createdByUserId;
 
     /** Populated User details of the author (only present on some endpoints) */
     @SerializedName("author")
@@ -116,11 +113,11 @@ public class Post {
      * ISO-8601 creation timestamp. Mongoose's { timestamps: true } emits the key
      * as camelCase "createdAt".
      */
-    @SerializedName("createdAt")
+    @SerializedName(value = "createdAt", alternate = {"created_at"})
     private String createdAt;
 
     /** ISO-8601 last-update timestamp ("updatedAt" from Mongoose timestamps). */
-    @SerializedName("updatedAt")
+    @SerializedName(value = "updatedAt", alternate = {"updated_at"})
     private String updatedAt;
 
     // -------------------------------------------------------------------------
@@ -145,8 +142,13 @@ public class Post {
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
 
-    public String getType() { return type; }
+    public String getType() { 
+        return (postType != null && !postType.isEmpty()) ? postType : type; 
+    }
     public void setType(String type) { this.type = type; }
+    
+    public String getPostType() { return postType; }
+    public void setPostType(String postType) { this.postType = postType; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
@@ -208,14 +210,42 @@ public class Post {
     public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }
 
     public String getAuthorId() {
-        return createdByUser != null ? createdByUser.getUid() : null;
-    }
-    public void setAuthorId(String authorId) {
-        if (createdByUser == null) createdByUser = new User();
-        createdByUser.setUid(authorId);
+        if (createdByUserId instanceof String) {
+            return (String) createdByUserId;
+        } else if (createdByUserId instanceof Map) {
+            // If populated by Mongoose, it's a Map
+            Map<?, ?> map = (Map<?, ?>) createdByUserId;
+            Object id = map.get("_id");
+            if (id == null) id = map.get("id");
+            return id != null ? String.valueOf(id) : null;
+        }
+        return null;
     }
 
-    public User getAuthor() { return author != null ? author : createdByUser; }
+    public void setAuthorId(String authorId) {
+        this.createdByUserId = authorId;
+    }
+
+    public User getAuthor() {
+        if (author != null) return author;
+        if (createdByUserId instanceof Map) {
+            // Attempt to "pseudo-parse" from the Map if it was populated
+            try {
+                Map<?, ?> map = (Map<?, ?>) createdByUserId;
+                User u = new User();
+                Object id = map.get("_id");
+                if (id == null) id = map.get("id");
+                u.setUid(id != null ? String.valueOf(id) : null);
+                u.setDisplayName((String) map.get("name"));
+                u.setEmail((String) map.get("email"));
+                u.setPhotoUrl((String) map.get("photoUrl"));
+                u.setPhone((String) map.get("phone"));
+                u.setSubscriptionTier((String) map.get("subscription_tier"));
+                return u;
+            } catch (Exception ignored) {}
+        }
+        return null;
+    }
     public void setAuthor(User author) { this.author = author; }
 
     public String getCreatedByName() { return createdByName; }
