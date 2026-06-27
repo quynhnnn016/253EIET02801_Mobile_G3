@@ -323,6 +323,7 @@
     <string name="order_status_pending">CHỜ XỬ LÝ</string>
     <string name="order_status_processing">ĐANG XỬ LÝ</string>
     <string name="order_status_delivered">ĐÃ GIAO</string>
+    <string name="order_rebuy_btn">Mua lại</string>
     <plurals name="order_count">
         <item quantity="other">%d đơn hàng</item>
     </plurals>

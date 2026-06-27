@@ -1,12 +1,18 @@
 package com.group3.lostnfoundapplication.adapters;
 
+import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
+import android.text.TextUtils;
 import android.text.format.DateUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -53,8 +59,11 @@ public class MockOrderAdapter extends RecyclerView.Adapter<MockOrderAdapter.Orde
 
     static class OrderViewHolder extends RecyclerView.ViewHolder {
 
+        private static final String TAG = "MockOrderAdapter";
+
         private final ImageView ivImage;
         private final TextView tvName, tvPrice, tvTime, tvStatus;
+        private final View btnRebuy;
 
         OrderViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -63,6 +72,7 @@ public class MockOrderAdapter extends RecyclerView.Adapter<MockOrderAdapter.Orde
             tvPrice  = itemView.findViewById(R.id.tvOrderPrice);
             tvTime   = itemView.findViewById(R.id.tvOrderTime);
             tvStatus = itemView.findViewById(R.id.tvOrderStatus);
+            btnRebuy = itemView.findViewById(R.id.btnRebuy);
         }
 
         void bind(MockOrder order) {
@@ -86,6 +96,22 @@ public class MockOrderAdapter extends RecyclerView.Adapter<MockOrderAdapter.Orde
                     .placeholder(android.R.drawable.ic_menu_gallery)
                     .error(android.R.drawable.ic_menu_report_image)
                     .into(ivImage);
+
+            // "Buy again" — reopen the product's affiliate URL in an external store/browser.
+            btnRebuy.setOnClickListener(v -> openAffiliateUrl(v.getContext(), order.getAffiliateUrl()));
+        }
+
+        private void openAffiliateUrl(Context ctx, String url) {
+            if (TextUtils.isEmpty(url)) {
+                Toast.makeText(ctx, R.string.affiliate_no_url, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                ctx.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (android.content.ActivityNotFoundException e) {
+                Log.e(TAG, "No app to open " + url, e);
+                Toast.makeText(ctx, R.string.affiliate_no_browser, Toast.LENGTH_SHORT).show();
+            }
         }
 
         private void applyStatus(String status) {
@@ -94,11 +120,11 @@ public class MockOrderAdapter extends RecyclerView.Adapter<MockOrderAdapter.Orde
             switch (status) {
                 case MockOrder.STATUS_PENDING:
                     labelRes = R.string.order_status_pending;
-                    color = 0xFFF9A825; // amber
+                    color = 0xFF9E9E9E; // gray
                     break;
                 case MockOrder.STATUS_PROCESSING:
                     labelRes = R.string.order_status_processing;
-                    color = 0xFF1565C0; // blue
+                    color = 0xFFF9A825; // amber / orange
                     break;
                 default:
                     labelRes = R.string.order_status_delivered;
