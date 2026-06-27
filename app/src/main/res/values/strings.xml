@@ -422,6 +422,10 @@
     <string name="affiliate_empty">No product suggestions right now</string>
     <string name="affiliate_no_url">Product link not available</string>
     <string name="affiliate_no_browser">No app available to open the link</string>
+    <string name="affiliate_search_hint">Search products…</string>
+    <string name="affiliate_filter_all">All</string>
+    <string name="affiliate_empty_search">No matching products found</string>
+    <string name="affiliate_reset_filter">View all</string>
 
     <!-- Affiliate mock order confirmation -->
     <string name="order_confirm_title">Confirm purchase</string>
