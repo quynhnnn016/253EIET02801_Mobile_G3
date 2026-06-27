@@ -441,6 +441,7 @@
     <string name="order_status_pending">PENDING</string>
     <string name="order_status_processing">PROCESSING</string>
     <string name="order_status_delivered">DELIVERED</string>
+    <string name="order_rebuy_btn">Buy again</string>
     <plurals name="order_count">
         <item quantity="one">%d order</item>
         <item quantity="other">%d orders</item>
