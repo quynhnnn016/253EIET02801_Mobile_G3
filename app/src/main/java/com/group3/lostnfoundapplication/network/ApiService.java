@@ -226,6 +226,16 @@ public interface ApiService {
     Call<List<AffiliateProduct>> getAffiliateProducts(@Query("category") String category);
 
     /**
+     * GET /affiliate-products?category=…&keyword=… — sponsored products matching
+     * category and keyword (search on name).
+     */
+    @GET("affiliate-products")
+    Call<List<AffiliateProduct>> getAffiliateProductsWithKeyword(
+            @Query("category") String category,
+            @Query("keyword") String keyword
+    );
+
+    /**
      * POST /affiliate-products/:id/click — record an affiliate click (revenue
      * tracking) and return the product, including the {@code affiliate_url} to open.
      */

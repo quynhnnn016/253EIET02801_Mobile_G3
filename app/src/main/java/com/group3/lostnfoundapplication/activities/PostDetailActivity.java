@@ -42,6 +42,7 @@ import com.group3.lostnfoundapplication.models.Post;
 import com.group3.lostnfoundapplication.models.ReviewClaimRequest;
 import com.group3.lostnfoundapplication.models.UploadResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.AffiliateUtils;
 import com.group3.lostnfoundapplication.utils.PostUiHelper;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
@@ -666,24 +667,32 @@ public class PostDetailActivity extends AppCompatActivity {
     private void maybeShowAffiliate(Post post, boolean isOwner, boolean isLost) {
         if (isOwner && isLost) {
             affiliateCategory = post.getCategory();
-            loadAffiliateProducts(affiliateCategory);
+            String keyword = AffiliateUtils.extractKeywords(post.getTitle());
+            loadAffiliateProducts(affiliateCategory, keyword);
         } else {
             layoutAffiliateSection.setVisibility(View.GONE);
         }
     }
 
     /**
-     * Loads matching products from {@code GET /affiliate-products?category=…}.
+     * Loads matching products from {@code GET /affiliate-products?category=…&keyword=…}.
      * The section is hidden entirely when there are no products or the endpoint is
      * unavailable (so the screen degrades gracefully before T3 ships the backend).
      */
-    private void loadAffiliateProducts(String category) {
+    private void loadAffiliateProducts(String category, String keyword) {
         layoutAffiliateSection.setVisibility(View.VISIBLE);
         pbAffiliate.setVisibility(View.VISIBLE);
         rvAffiliateProducts.setVisibility(View.GONE);
         if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.GONE);
 
-        ApiClient.getService().getAffiliateProducts(category).enqueue(new Callback<List<AffiliateProduct>>() {
+        Call<List<AffiliateProduct>> call;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            call = ApiClient.getService().getAffiliateProductsWithKeyword(category, keyword);
+        } else {
+            call = ApiClient.getService().getAffiliateProducts(category);
+        }
+
+        call.enqueue(new Callback<List<AffiliateProduct>>() {
             @Override
             public void onResponse(@NonNull Call<List<AffiliateProduct>> call,
                                    @NonNull Response<List<AffiliateProduct>> response) {
