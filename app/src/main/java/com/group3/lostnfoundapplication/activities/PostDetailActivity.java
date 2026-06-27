@@ -118,6 +118,7 @@ public class PostDetailActivity extends AppCompatActivity {
     private RecyclerView rvAffiliateProducts;
     private ProgressBar pbAffiliate;
     private TextView tvAffiliateSeeAll;
+    private TextView tvAffiliateEmpty;
     private AffiliateProductAdapter affiliateAdapter;
     private final ArrayList<AffiliateProduct> affiliateProducts = new ArrayList<>();
     private String affiliateCategory;
@@ -203,6 +204,7 @@ public class PostDetailActivity extends AppCompatActivity {
         rvAffiliateProducts    = findViewById(R.id.rvAffiliateProducts);
         pbAffiliate            = findViewById(R.id.pbAffiliate);
         tvAffiliateSeeAll      = findViewById(R.id.tvAffiliateSeeAll);
+        tvAffiliateEmpty       = findViewById(R.id.tvAffiliateEmpty);
 
         affiliateAdapter = new AffiliateProductAdapter(
                 R.layout.item_affiliate_product, this::onAffiliateProductTapped);
@@ -322,10 +324,6 @@ public class PostDetailActivity extends AppCompatActivity {
 
         // ── Claim Section Logic (A7 & B3 Fix) ────────────────────────────────
         boolean isApproved = "approved".equalsIgnoreCase(status);
-        // After a claim is accepted the post moves to matched/claimed; the owner
-        // still needs to act on it (confirm the handover), so treat it as active.
-        boolean isMatchedOrClaimed = "matched".equalsIgnoreCase(status)
-                || "claimed".equalsIgnoreCase(status);
         String currentUserId = SessionManager.getUserId(this);
         String ownerId = post.getAuthorId();
         boolean isOwner = currentUserId != null && currentUserId.equals(ownerId);
@@ -334,7 +332,7 @@ public class PostDetailActivity extends AppCompatActivity {
         acceptedClaimId = null;
         btnConfirmReturned.setVisibility(View.GONE);
 
-        if (isOwner && (isApproved || isMatchedOrClaimed)) {
+        if (isOwner && isApproved) {
             // Chủ bài viết -> Xem danh sách claim (+ chốt trao trả nếu đã chấp nhận)
             layoutClaimSection.setVisibility(View.VISIBLE);
             tvClaimSectionTitle.setText(R.string.claim_review_title);
@@ -362,7 +360,7 @@ public class PostDetailActivity extends AppCompatActivity {
         }
 
         // Affiliate "Gợi ý mua lại" widget — only for the owner of a LOST post.
-        maybeShowAffiliate(post, isOwner, "lost".equals(type));
+        maybeShowAffiliate(post, isOwner, "lost".equals(type) && isApproved);
 
         // Restore submitted state if user already claimed (survives server refresh)
         if (claimSubmitted) {
@@ -683,6 +681,7 @@ public class PostDetailActivity extends AppCompatActivity {
         layoutAffiliateSection.setVisibility(View.VISIBLE);
         pbAffiliate.setVisibility(View.VISIBLE);
         rvAffiliateProducts.setVisibility(View.GONE);
+        if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.GONE);
 
         ApiClient.getService().getAffiliateProducts(category).enqueue(new Callback<List<AffiliateProduct>>() {
             @Override
@@ -697,6 +696,7 @@ public class PostDetailActivity extends AppCompatActivity {
                     affiliateProducts.addAll(list);
                     affiliateAdapter.setProducts(list);
                     rvAffiliateProducts.setVisibility(View.VISIBLE);
+                    if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.GONE);
                     layoutAffiliateSection.setVisibility(View.VISIBLE);
                     maybeHighlightAffiliate();
                 } else {
@@ -729,9 +729,16 @@ public class PostDetailActivity extends AppCompatActivity {
         affiliateProducts.addAll(mock);
         affiliateAdapter.setProducts(mock);
         pbAffiliate.setVisibility(View.GONE);
-        rvAffiliateProducts.setVisibility(View.VISIBLE);
         layoutAffiliateSection.setVisibility(View.VISIBLE);
-        maybeHighlightAffiliate();
+        
+        if (mock.isEmpty()) {
+            rvAffiliateProducts.setVisibility(View.GONE);
+            if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.VISIBLE);
+        } else {
+            rvAffiliateProducts.setVisibility(View.VISIBLE);
+            if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.GONE);
+            maybeHighlightAffiliate();
+        }
     }
 
     /** Builds one mock product (default placeholder image + 0 clicks). */

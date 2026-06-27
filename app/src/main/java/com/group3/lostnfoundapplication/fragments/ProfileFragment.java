@@ -172,8 +172,8 @@ public class ProfileFragment extends Fragment {
                     .into(ivAvatar);
         }
 
-        // Tier unknown from cache → show the FREE/upgrade chip until the API loads.
-        applyTierBadge(null);
+        String cachedTier = SessionManager.getUserSubscriptionTier(requireContext());
+        applyTierBadge(cachedTier);
     }
 
     private void refreshProfileFromApi() {
@@ -214,7 +214,16 @@ public class ProfileFragment extends Fragment {
                     .into(ivAvatar);
         }
 
-        applyTierBadge(user.getSubscriptionTier());
+        String backendTier = SubscriptionUtils.normalize(user.getSubscriptionTier());
+        String cachedTier = SessionManager.getUserSubscriptionTier(requireContext());
+        
+        String tierToApply = backendTier;
+        if (!SubscriptionUtils.isPaid(backendTier) && SubscriptionUtils.isPaid(cachedTier)) {
+            tierToApply = cachedTier;
+        } else {
+            SessionManager.saveUserSubscriptionTier(requireContext(), backendTier);
+        }
+        applyTierBadge(tierToApply);
     }
 
     /**

@@ -56,17 +56,17 @@ public interface ApiService {
 
     /**
      * Get the profile of the currently authenticated user.
-     * Endpoint: GET /auth/profile
+     * Endpoint: GET /users/profile
      */
-    @GET("auth/profile")
+    @GET("users/profile")
     Call<User> getProfile();
 
     /**
      * Update the profile of the currently authenticated user.
      * Writable fields: name, phone. Email changes require re-verification.
-     * Endpoint: PATCH /auth/profile
+     * Endpoint: PATCH /users/profile
      */
-    @PATCH("auth/profile")
+    @PATCH("users/profile")
     Call<User> updateProfile(@Body UpdateProfileRequest request);
 
     // ── Posts ─────────────────────────────────────────────────────────────────

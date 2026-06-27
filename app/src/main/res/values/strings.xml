@@ -532,4 +532,5 @@
     <string name="claim_cancel_keep">Keep claim</string>
     <string name="claim_cancel_success">Claim cancelled</string>
     <string name="claim_cancel_error">Couldn\'t cancel claim (code %1$d)</string>
+    <string name="affiliate_no_products">No affiliate products found.</string>
 </resources>

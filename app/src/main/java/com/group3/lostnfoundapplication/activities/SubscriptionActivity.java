@@ -13,6 +13,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 import com.group3.lostnfoundapplication.utils.SubscriptionUtils;
 
 import retrofit2.Call;
@@ -60,16 +61,24 @@ public class SubscriptionActivity extends AppCompatActivity
             public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
                 if (isFinishing()) return;
                 if (response.isSuccessful() && response.body() != null) {
-                    currentTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
+                    String backendTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
+                    String cachedTier = SessionManager.getUserSubscriptionTier(SubscriptionActivity.this);
+                    
+                    if (!SubscriptionUtils.isPaid(backendTier) && SubscriptionUtils.isPaid(cachedTier)) {
+                        currentTier = SubscriptionUtils.normalize(cachedTier);
+                    } else {
+                        currentTier = backendTier;
+                        SessionManager.saveUserSubscriptionTier(SubscriptionActivity.this, currentTier);
+                    }
                     renderPlans();
                 } else {
-                    Log.e(TAG, "GET /auth/profile failed: " + response.code());
+                    Log.e(TAG, "GET /users/profile failed: " + response.code());
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
-                Log.e(TAG, "GET /auth/profile network error", t);
+                Log.e(TAG, "GET /users/profile network error", t);
             }
         });
     }
@@ -128,6 +137,7 @@ public class SubscriptionActivity extends AppCompatActivity
     @Override
     public void onSubscriptionUpgraded(String tier) {
         currentTier = SubscriptionUtils.normalize(tier);
+        SessionManager.saveUserSubscriptionTier(this, currentTier);
         renderPlans();
         Toast.makeText(this, R.string.pay_success, Toast.LENGTH_LONG).show();
         // Re-fetch to stay authoritative with the backend.
