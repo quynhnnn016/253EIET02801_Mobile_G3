@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    implementation(libs.browser)
 
     // Retrofit2 + Gson Converter
     implementation(libs.retrofit.core)

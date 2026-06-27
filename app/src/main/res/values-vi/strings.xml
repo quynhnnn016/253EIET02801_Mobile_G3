@@ -529,4 +529,5 @@
     <string name="sort_label">Sắp xếp:</string>
     <string name="sort_newest">Mới nhất trước</string>
     <string name="sort_oldest">Cũ nhất trước</string>
+    <string name="affiliate_no_products">Chưa có sản phẩm gợi ý.</string>
 </resources>

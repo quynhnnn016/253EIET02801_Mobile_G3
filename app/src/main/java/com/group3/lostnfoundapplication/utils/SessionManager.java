@@ -19,6 +19,7 @@ public final class SessionManager {
     private static final String KEY_EMAIL     = "user_email";
     private static final String KEY_PHONE     = "user_phone";
     private static final String KEY_PHOTO_URL = "user_photo_url";
+    private static final String KEY_SUBSCRIPTION_TIER = "subscription_tier";
 
     private SessionManager() {}
 
@@ -65,6 +66,14 @@ public final class SessionManager {
 
     public static String getUserPhotoUrl(Context context) {
         return prefs(context).getString(KEY_PHOTO_URL, null);
+    }
+
+    public static String getUserSubscriptionTier(Context context) {
+        return prefs(context).getString(KEY_SUBSCRIPTION_TIER, null);
+    }
+
+    public static void saveUserSubscriptionTier(Context context, String tier) {
+        prefs(context).edit().putString(KEY_SUBSCRIPTION_TIER, tier).apply();
     }
 
     // ── Bulk saves ────────────────────────────────────────────────────────────

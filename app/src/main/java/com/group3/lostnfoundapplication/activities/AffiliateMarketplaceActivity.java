@@ -19,6 +19,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsIntent;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -299,11 +302,25 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
             return;
         }
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(intent);
-        } catch (android.content.ActivityNotFoundException e) {
-            Log.e(TAG, "No app to open " + url, e);
-            Toast.makeText(this, R.string.affiliate_no_browser, Toast.LENGTH_SHORT).show();
+            CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
+            CustomTabColorSchemeParams params = new CustomTabColorSchemeParams.Builder()
+                    .setToolbarColor(ContextCompat.getColor(this, R.color.primary))
+                    .build();
+            builder.setDefaultColorSchemeParams(params);
+            builder.setShowTitle(true);
+            
+            CustomTabsIntent customTabsIntent = builder.build();
+            customTabsIntent.launchUrl(this, Uri.parse(url));
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to open Custom Tabs for " + url, e);
+            // Fallback to standard browser
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                startActivity(intent);
+            } catch (android.content.ActivityNotFoundException ex) {
+                Log.e(TAG, "No app to open " + url, ex);
+                Toast.makeText(this, R.string.affiliate_no_browser, Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }
