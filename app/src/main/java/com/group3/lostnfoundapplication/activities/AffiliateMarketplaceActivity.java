@@ -1,11 +1,19 @@
 package com.group3.lostnfoundapplication.activities;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.LinearInterpolator;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,6 +22,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.AffiliateProductAdapter;
 import com.group3.lostnfoundapplication.models.AffiliateProduct;
@@ -22,6 +32,7 @@ import com.group3.lostnfoundapplication.utils.PostUiHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import retrofit2.Call;
@@ -48,8 +59,27 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
 
     private static final String TAG = "AffiliateMarketplace";
 
-    private TextView tvShopEmpty;
+    /** How long the skeleton placeholder is shown before revealing the grid. */
+    private static final long SKELETON_DURATION_MS = 700L;
+
     private AffiliateProductAdapter adapter;
+
+    private RecyclerView rvProducts;
+    private View skeletonShop;
+    private View emptyShop;
+    private TextView tvShopEmpty;
+    private View btnResetFilter;
+    private EditText etSearch;
+    private ChipGroup chipGroup;
+
+    /** Full, unfiltered list — the source of truth for client-side filtering. */
+    private final List<AffiliateProduct> originalList = new ArrayList<>();
+    /** Selected category chip tag ("all" + backend category keys). */
+    private String selectedCategory = "all";
+    private String searchText = "";
+
+    private ObjectAnimator skeletonAnimator;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,8 +91,13 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
 
         TextView tvSubtitle      = findViewById(R.id.tvShopSubtitle);
         TextView tvBannerCategory = findViewById(R.id.tvBannerCategory);
-        RecyclerView rvProducts  = findViewById(R.id.rvShopProducts);
-        tvShopEmpty              = findViewById(R.id.tvShopEmpty);
+        rvProducts    = findViewById(R.id.rvShopProducts);
+        skeletonShop  = findViewById(R.id.skeletonShop);
+        emptyShop     = findViewById(R.id.emptyShop);
+        tvShopEmpty   = findViewById(R.id.tvShopEmpty);
+        btnResetFilter = findViewById(R.id.btnResetFilter);
+        etSearch      = findViewById(R.id.etShopSearch);
+        chipGroup     = findViewById(R.id.chipGroupCategory);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
@@ -74,8 +109,125 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
         rvProducts.setLayoutManager(new GridLayoutManager(this, 2));
         rvProducts.setAdapter(adapter);
 
-        adapter.setProducts(products);
-        tvShopEmpty.setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
+        originalList.clear();
+        originalList.addAll(products);
+
+        setupFilters();
+
+        // Brief skeleton loading state, then reveal the (already-loaded) grid.
+        showSkeleton();
+        handler.postDelayed(() -> {
+            hideSkeleton();
+            applyFilter();
+        }, SKELETON_DURATION_MS);
+    }
+
+    // ── Filtering (search text + category chip, client-side) ──────────────────
+
+    private void setupFilters() {
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable s) {
+                searchText = s.toString().trim().toLowerCase(Locale.getDefault());
+                applyFilter();
+            }
+        });
+
+        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                // Keep "All" selected so a category is always active.
+                ((Chip) findViewById(R.id.chipAll)).setChecked(true);
+                return;
+            }
+            Chip checked = findViewById(checkedIds.get(0));
+            Object tag = checked != null ? checked.getTag() : null;
+            selectedCategory = tag != null ? tag.toString() : "all";
+            applyFilter();
+        });
+
+        btnResetFilter.setOnClickListener(v -> resetFilters());
+    }
+
+    private void resetFilters() {
+        etSearch.setText("");
+        searchText = "";
+        selectedCategory = "all";
+        ((Chip) findViewById(R.id.chipAll)).setChecked(true);
+        applyFilter();
+    }
+
+    /** Applies the current category chip + search text against {@link #originalList}. */
+    private void applyFilter() {
+        List<AffiliateProduct> filtered = new ArrayList<>();
+        for (AffiliateProduct p : originalList) {
+            if (!matchesCategory(p)) continue;
+            if (!matchesSearch(p)) continue;
+            filtered.add(p);
+        }
+        adapter.setProducts(filtered);
+        updateEmptyState(filtered.isEmpty());
+    }
+
+    private boolean matchesCategory(AffiliateProduct p) {
+        if ("all".equals(selectedCategory)) return true;
+        String cat = p.getCategory();
+        return cat != null && selectedCategory.equalsIgnoreCase(cat.trim());
+    }
+
+    private boolean matchesSearch(AffiliateProduct p) {
+        if (searchText.isEmpty()) return true;
+        String name = p.getName();
+        return name != null && name.toLowerCase(Locale.getDefault()).contains(searchText);
+    }
+
+    private void updateEmptyState(boolean isEmpty) {
+        if (!isEmpty) {
+            emptyShop.setVisibility(View.GONE);
+            rvProducts.setVisibility(View.VISIBLE);
+            return;
+        }
+        rvProducts.setVisibility(View.GONE);
+        emptyShop.setVisibility(View.VISIBLE);
+
+        boolean filterActive = !searchText.isEmpty() || !"all".equals(selectedCategory);
+        tvShopEmpty.setText(filterActive ? R.string.affiliate_empty_search : R.string.affiliate_empty);
+        // The reset button only helps when a filter is hiding results.
+        btnResetFilter.setVisibility(filterActive ? View.VISIBLE : View.GONE);
+    }
+
+    // ── Skeleton loading (animated alpha placeholder) ─────────────────────────
+
+    private void showSkeleton() {
+        rvProducts.setVisibility(View.GONE);
+        emptyShop.setVisibility(View.GONE);
+        skeletonShop.setVisibility(View.VISIBLE);
+
+        skeletonAnimator = ObjectAnimator.ofFloat(skeletonShop, "alpha", 1f, 0.4f);
+        skeletonAnimator.setDuration(650L);
+        skeletonAnimator.setRepeatMode(ValueAnimator.REVERSE);
+        skeletonAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        skeletonAnimator.setInterpolator(new LinearInterpolator());
+        skeletonAnimator.start();
+    }
+
+    private void hideSkeleton() {
+        if (skeletonAnimator != null) {
+            skeletonAnimator.cancel();
+            skeletonAnimator = null;
+        }
+        skeletonShop.setAlpha(1f);
+        skeletonShop.setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (skeletonAnimator != null) {
+            skeletonAnimator.cancel();
+            skeletonAnimator = null;
+        }
+        super.onDestroy();
     }
 
     @SuppressWarnings("unchecked")
