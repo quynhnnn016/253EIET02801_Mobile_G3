@@ -123,6 +123,8 @@ public class PostDetailActivity extends AppCompatActivity {
     private AffiliateProductAdapter affiliateAdapter;
     private final ArrayList<AffiliateProduct> affiliateProducts = new ArrayList<>();
     private String affiliateCategory;
+    /** Keyword used to rank affiliate products by relevance (Smart Suggest). */
+    private String affiliateKeyword;
     /** Requested via {@link #EXTRA_SHOW_AFFILIATE}; pulses the widget once. */
     private boolean showAffiliateRequested = false;
     private boolean affiliateHighlightDone = false;
@@ -679,7 +681,22 @@ public class PostDetailActivity extends AppCompatActivity {
      * The section is hidden entirely when there are no products or the endpoint is
      * unavailable (so the screen degrades gracefully before T3 ships the backend).
      */
+    /**
+     * Ranks the products by relevance to {@link #affiliateKeyword}, flags the top 2
+     * with the "⭐ Phù hợp" badge, and hands them to the adapter. Also refreshes
+     * {@link #affiliateProducts} (in ranked order) so "Xem tất cả" carries the same
+     * ordering into the LNF Shop.
+     */
+    private void applyAffiliateProducts(List<AffiliateProduct> list) {
+        List<AffiliateProduct> sorted = AffiliateUtils.sortByRelevance(list, affiliateKeyword);
+        java.util.Set<String> topIds = AffiliateUtils.topProductIds(sorted, 2);
+        affiliateProducts.clear();
+        affiliateProducts.addAll(sorted);
+        affiliateAdapter.setProducts(sorted, topIds);
+    }
+
     private void loadAffiliateProducts(String category, String keyword) {
+        affiliateKeyword = keyword;
         layoutAffiliateSection.setVisibility(View.VISIBLE);
         pbAffiliate.setVisibility(View.VISIBLE);
         rvAffiliateProducts.setVisibility(View.GONE);
@@ -701,9 +718,7 @@ public class PostDetailActivity extends AppCompatActivity {
 
                 List<AffiliateProduct> list = response.isSuccessful() ? response.body() : null;
                 if (list != null && !list.isEmpty()) {
-                    affiliateProducts.clear();
-                    affiliateProducts.addAll(list);
-                    affiliateAdapter.setProducts(list);
+                    applyAffiliateProducts(list);
                     rvAffiliateProducts.setVisibility(View.VISIBLE);
                     if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.GONE);
                     layoutAffiliateSection.setVisibility(View.VISIBLE);
@@ -734,12 +749,10 @@ public class PostDetailActivity extends AppCompatActivity {
     private void useMockAffiliateProducts(String category) {
         android.util.Log.d("Affiliate", "[Affiliate] using mock data for category: " + category);
         List<AffiliateProduct> mock = getMockAffiliateProducts(category);
-        affiliateProducts.clear();
-        affiliateProducts.addAll(mock);
-        affiliateAdapter.setProducts(mock);
+        applyAffiliateProducts(mock);
         pbAffiliate.setVisibility(View.GONE);
         layoutAffiliateSection.setVisibility(View.VISIBLE);
-        
+
         if (mock.isEmpty()) {
             rvAffiliateProducts.setVisibility(View.GONE);
             if (tvAffiliateEmpty != null) tvAffiliateEmpty.setVisibility(View.VISIBLE);
@@ -840,6 +853,7 @@ public class PostDetailActivity extends AppCompatActivity {
     private void openMarketplace() {
         Intent intent = new Intent(this, AffiliateMarketplaceActivity.class);
         intent.putExtra(AffiliateMarketplaceActivity.EXTRA_CATEGORY, affiliateCategory);
+        intent.putExtra(AffiliateMarketplaceActivity.EXTRA_KEYWORD, affiliateKeyword);
         intent.putExtra(AffiliateMarketplaceActivity.EXTRA_PRODUCTS, new ArrayList<>(affiliateProducts));
         startActivity(intent);
     }

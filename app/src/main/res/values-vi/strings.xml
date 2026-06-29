@@ -304,6 +304,7 @@
     <string name="affiliate_empty">Hiện chưa có gợi ý sản phẩm</string>
     <string name="affiliate_no_url">Không tìm thấy liên kết sản phẩm</string>
     <string name="affiliate_no_browser">Không có ứng dụng để mở liên kết</string>
+    <string name="affiliate_top_pick_badge">⭐ Phù hợp</string>
     <string name="affiliate_search_hint">Tìm sản phẩm…</string>
     <string name="affiliate_filter_all">Tất cả</string>
     <string name="affiliate_empty_search">Không tìm thấy sản phẩm phù hợp</string>
