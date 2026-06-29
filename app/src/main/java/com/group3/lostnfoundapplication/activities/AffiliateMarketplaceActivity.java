@@ -31,12 +31,14 @@ import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.AffiliateProductAdapter;
 import com.group3.lostnfoundapplication.models.AffiliateProduct;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.AffiliateUtils;
 import com.group3.lostnfoundapplication.utils.PostUiHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -59,6 +61,8 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
     public static final String EXTRA_CATEGORY = "affiliate_shop_category";
     /** Serializable {@code ArrayList<AffiliateProduct>} handed over from the widget. */
     public static final String EXTRA_PRODUCTS = "affiliate_shop_products";
+    /** Keyword for relevance ranking (Smart Suggest), carried over from the post. */
+    public static final String EXTRA_KEYWORD = "affiliate_shop_keyword";
 
     private static final String TAG = "AffiliateMarketplace";
 
@@ -80,6 +84,8 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
     /** Selected category chip tag ("all" + backend category keys). */
     private String selectedCategory = "all";
     private String searchText = "";
+    /** Base keyword from the originating post; used for relevance when search is empty. */
+    private String baseKeyword = "";
 
     private ObjectAnimator skeletonAnimator;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -90,6 +96,8 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
         setContentView(R.layout.activity_affiliate_marketplace);
 
         String category = getIntent().getStringExtra(EXTRA_CATEGORY);
+        baseKeyword = getIntent().getStringExtra(EXTRA_KEYWORD);
+        if (baseKeyword == null) baseKeyword = "";
         List<AffiliateProduct> products = extractProducts();
 
         TextView tvSubtitle      = findViewById(R.id.tvShopSubtitle);
@@ -168,8 +176,15 @@ public class AffiliateMarketplaceActivity extends AppCompatActivity
             if (!matchesSearch(p)) continue;
             filtered.add(p);
         }
-        adapter.setProducts(filtered);
-        updateEmptyState(filtered.isEmpty());
+
+        // Rank by relevance: the search box (when typed) takes priority as the
+        // keyword, otherwise fall back to the post's keyword. Top 2 get the badge.
+        String keyword = !searchText.isEmpty() ? searchText : baseKeyword;
+        List<AffiliateProduct> ranked = AffiliateUtils.sortByRelevance(filtered, keyword);
+        Set<String> topIds = AffiliateUtils.topProductIds(ranked, 2);
+
+        adapter.setProducts(ranked, topIds);
+        updateEmptyState(ranked.isEmpty());
     }
 
     private boolean matchesCategory(AffiliateProduct p) {

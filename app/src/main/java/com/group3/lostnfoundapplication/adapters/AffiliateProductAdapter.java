@@ -17,7 +17,10 @@ import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.AffiliateProduct;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Renders affiliate product cards. The same adapter backs both the horizontal
@@ -39,16 +42,29 @@ public class AffiliateProductAdapter
     private final int itemLayoutRes;
     private final OnProductClickListener listener;
     private final List<AffiliateProduct> products = new ArrayList<>();
+    /** Ids of the most-relevant products that should show the "⭐ Phù hợp" badge. */
+    private final Set<String> topProductIds = new HashSet<>();
 
     public AffiliateProductAdapter(@LayoutRes int itemLayoutRes, OnProductClickListener listener) {
         this.itemLayoutRes = itemLayoutRes;
         this.listener = listener;
     }
 
-    /** Replaces the list contents. */
+    /** Replaces the list contents, clearing any relevance badges. */
     public void setProducts(List<AffiliateProduct> newProducts) {
+        setProducts(newProducts, Collections.emptySet());
+    }
+
+    /**
+     * Replaces the list contents and the set of product ids that should display
+     * the relevance badge (typically the top 2 from
+     * {@link com.group3.lostnfoundapplication.utils.AffiliateUtils#sortByRelevance}).
+     */
+    public void setProducts(List<AffiliateProduct> newProducts, Set<String> topIds) {
         products.clear();
         if (newProducts != null) products.addAll(newProducts);
+        topProductIds.clear();
+        if (topIds != null) topProductIds.addAll(topIds);
         notifyDataSetChanged();
     }
 
@@ -62,7 +78,9 @@ public class AffiliateProductAdapter
 
     @Override
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
-        holder.bind(products.get(position), listener);
+        AffiliateProduct product = products.get(position);
+        boolean isTopPick = product.getId() != null && topProductIds.contains(product.getId());
+        holder.bind(product, listener, isTopPick);
     }
 
     @Override
@@ -76,6 +94,7 @@ public class AffiliateProductAdapter
         private final TextView tvName;
         private final TextView tvPrice;
         private final View btnAction;
+        private final TextView tvRelevanceBadge;
 
         ProductViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -83,10 +102,15 @@ public class AffiliateProductAdapter
             tvName    = itemView.findViewById(R.id.tvAffiliateName);
             tvPrice   = itemView.findViewById(R.id.tvAffiliatePrice);
             btnAction = itemView.findViewById(R.id.btnAffiliateAction);
+            tvRelevanceBadge = itemView.findViewById(R.id.tvRelevanceBadge);
         }
 
-        void bind(AffiliateProduct product, OnProductClickListener listener) {
+        void bind(AffiliateProduct product, OnProductClickListener listener, boolean isTopPick) {
             tvName.setText(product.getName());
+
+            if (tvRelevanceBadge != null) {
+                tvRelevanceBadge.setVisibility(isTopPick ? View.VISIBLE : View.GONE);
+            }
 
             String price = product.getPriceDisplay();
             tvPrice.setText(price != null && !price.trim().isEmpty()

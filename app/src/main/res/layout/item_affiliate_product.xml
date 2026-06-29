@@ -17,14 +17,38 @@
         android:orientation="vertical"
         android:padding="8dp">
 
-        <ImageView
-            android:id="@+id/ivAffiliateImage"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:background="#F2F3F5"
-            android:contentDescription="@string/affiliate_section_title"
-            android:scaleType="centerCrop"
-            tools:src="@android:drawable/ic_menu_gallery" />
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/ivAffiliateImage"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:background="#F2F3F5"
+                android:contentDescription="@string/affiliate_section_title"
+                android:scaleType="centerCrop"
+                tools:src="@android:drawable/ic_menu_gallery" />
+
+            <TextView
+                android:id="@+id/tvRelevanceBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_relevance_badge"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="@string/affiliate_top_pick_badge"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvAffiliateName"
