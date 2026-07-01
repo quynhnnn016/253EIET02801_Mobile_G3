@@ -103,6 +103,15 @@ public class ClaimReviewActivity extends AppCompatActivity
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
         adapter = new ClaimReviewAdapter(this);
+        // Tapping a claim card navigates to the linked post detail screen.
+        adapter.setOnClaimItemClickListener(claim -> {
+            String targetPostId = claim.getPostId();
+            if (targetPostId != null && !targetPostId.isEmpty()) {
+                Intent intent = new Intent(ClaimReviewActivity.this, PostDetailActivity.class);
+                intent.putExtra(PostDetailActivity.EXTRA_POST_ID, targetPostId);
+                startActivity(intent);
+            }
+        });
         rvClaims.setLayoutManager(new LinearLayoutManager(this));
         rvClaims.setAdapter(adapter);
 

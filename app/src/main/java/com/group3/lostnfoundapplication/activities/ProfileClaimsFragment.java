@@ -84,6 +84,17 @@ public class ProfileClaimsFragment extends Fragment {
         return view;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Refresh claim list every time the tab is brought back to foreground
+        // (e.g. user submitted a new claim from PostDetailActivity and navigated back).
+        if (isAdded()) {
+            loadClaims();
+            loadTier();
+        }
+    }
+
     private void setupRecyclerView() {
         adapter = new MyClaimAdapter(new MyClaimAdapter.OnClaimClickListener() {
             @Override

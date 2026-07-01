@@ -56,8 +56,8 @@ public class EditPostActivity extends AppCompatActivity {
 
     private RadioGroup rgPostType;
     private RadioButton rbLost, rbFound;
-    private TextInputEditText etTitle, etDescription, etLocation, etColor, etBrand, etDistinctiveMarks, etDate;
-    private AutoCompleteTextView actvCategory;
+    private TextInputEditText etTitle, etDescription, etColor, etBrand, etDistinctiveMarks, etDate;
+    private AutoCompleteTextView actvCategory, actvLocation;
     private MaterialButton btnSelectImages, btnSubmit;
     private LinearLayout llImageContainer;
     private TextView tvImageCount, tvRejectReason;
@@ -67,6 +67,9 @@ public class EditPostActivity extends AppCompatActivity {
     private List<String> existingImageUrls = new ArrayList<>();
 
     private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleMedia;
+
+    private final String[] CATEGORY_KEYS = {"electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
+    private String[] categoryLabels;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -111,7 +114,7 @@ public class EditPostActivity extends AppCompatActivity {
         etTitle = findViewById(R.id.etTitle);
         actvCategory = findViewById(R.id.actvCategory);
         etDescription = findViewById(R.id.etDescription);
-        etLocation = findViewById(R.id.etLocation);
+        actvLocation = findViewById(R.id.actvLocation);
         etColor = findViewById(R.id.etColor);
         etBrand = findViewById(R.id.etBrand);
         etDistinctiveMarks = findViewById(R.id.etDistinctiveMarks);
@@ -123,9 +126,18 @@ public class EditPostActivity extends AppCompatActivity {
         tvImageCount = findViewById(R.id.tvImageCount);
 
         // Setup Categories
-        String[] categories = {"electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, categories);
-        actvCategory.setAdapter(adapter);
+        categoryLabels = new String[CATEGORY_KEYS.length];
+        for (int i = 0; i < CATEGORY_KEYS.length; i++) {
+            categoryLabels[i] = com.group3.lostnfoundapplication.utils.PostUiHelper.categoryDisplayName(this, CATEGORY_KEYS[i]);
+        }
+        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, categoryLabels);
+        actvCategory.setAdapter(catAdapter);
+
+        // Setup Location dropdown (same list as CreatePost, user can also type custom address)
+        String[] locations = getResources().getStringArray(R.array.location_options);
+        ArrayAdapter<String> locAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, locations);
+        actvLocation.setAdapter(locAdapter);
+        actvLocation.setThreshold(1);
     }
 
     private void loadPostData() {
@@ -168,8 +180,8 @@ public class EditPostActivity extends AppCompatActivity {
         // Pre-fill data
         etTitle.setText(currentPost.getTitle());
         etDescription.setText(currentPost.getDescription());
-        actvCategory.setText(currentPost.getCategory(), false);
-        etLocation.setText(currentPost.getLocationAddress());
+        actvCategory.setText(com.group3.lostnfoundapplication.utils.PostUiHelper.categoryDisplayName(this, currentPost.getCategory()), false);
+        actvLocation.setText(currentPost.getLocationAddress());
         etColor.setText(currentPost.getColor());
         etBrand.setText(currentPost.getBrand());
         etDistinctiveMarks.setText(currentPost.getDistinctiveMarks());
@@ -360,10 +372,21 @@ public class EditPostActivity extends AppCompatActivity {
         Map<String, Object> updates = new HashMap<>();
         updates.put("title", etTitle.getText().toString().trim());
         updates.put("description", etDescription.getText().toString().trim());
-        updates.put("category", actvCategory.getText().toString().trim());
+        
+        String selectedLabel = actvCategory.getText().toString().trim();
+        String selectedKey = "others";
+        if (categoryLabels != null) {
+            for (int i = 0; i < categoryLabels.length; i++) {
+                if (categoryLabels[i].equals(selectedLabel)) {
+                    selectedKey = CATEGORY_KEYS[i];
+                    break;
+                }
+            }
+        }
+        updates.put("category", selectedKey);
         
         // Backend UpdatePostDto expects a flat location_text string, NOT a GeoJSON object
-        updates.put("location_text", etLocation.getText().toString().trim());
+        updates.put("location_text", actvLocation.getText().toString().trim());
 
         // Backend UpdatePostDto expects flat metadata fields
         updates.put("color", etColor.getText().toString().trim());

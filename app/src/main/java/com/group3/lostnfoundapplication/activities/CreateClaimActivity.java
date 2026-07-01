@@ -19,7 +19,11 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
+import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SubscriptionUtils;
+
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -89,7 +93,76 @@ public class CreateClaimActivity extends AppCompatActivity {
     private void submit() {
         btnSubmitClaim.setEnabled(false);
         btnSubmitClaim.setText(R.string.claim_processing);
+        // Step 1: guard the claim slot limit before sending the actual request.
+        checkSlotThenSubmit();
+    }
 
+    /**
+     * Fetches the current user's active claim count and subscription tier, then
+     * blocks the submission if they have reached their tier's limit. If the slot
+     * is available (or tier is PREMIUM = unlimited), proceeds to {@link #doSubmit()}.
+     */
+    private void checkSlotThenSubmit() {
+        ApiClient.getService().getMyClaims().enqueue(new Callback<List<Claim>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Claim>> call,
+                                   @NonNull Response<List<Claim>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    List<Claim> myClaims = response.body();
+                    // Count only active (PENDING / UNDER_VERIFICATION) claims.
+                    int activeCount = 0;
+                    for (Claim c : myClaims) {
+                        String st = c.getStatus() != null ? c.getStatus().toUpperCase() : "";
+                        if ("PENDING".equals(st) || "UNDER_VERIFICATION".equals(st)) activeCount++;
+                    }
+                    // Fetch tier to determine limit.
+                    final int finalActiveCount = activeCount;
+                    ApiClient.getService().getProfile().enqueue(new Callback<User>() {
+                        @Override
+                        public void onResponse(@NonNull Call<User> call2,
+                                               @NonNull Response<User> res2) {
+                            String tier = (res2.isSuccessful() && res2.body() != null)
+                                    ? SubscriptionUtils.normalize(res2.body().getSubscriptionTier())
+                                    : SubscriptionUtils.TIER_FREE;
+                            int limit = SubscriptionUtils.claimLimit(tier);
+                            if (limit != SubscriptionUtils.UNLIMITED && finalActiveCount >= limit) {
+                                // BLOCKED — notify user and re-enable button.
+                                resetBtn();
+                                String msg = getString(R.string.claim_slot_limit_reached,
+                                        finalActiveCount, limit, tier);
+                                Toast.makeText(CreateClaimActivity.this, msg, Toast.LENGTH_LONG).show();
+                            } else {
+                                doSubmit();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<User> call2,
+                                              @NonNull Throwable t) {
+                            // Cannot fetch tier — fail safe: allow submit (server will enforce limit).
+                            Log.w(TAG, "Could not fetch tier for slot check — proceeding", t);
+                            doSubmit();
+                        }
+                    });
+                } else {
+                    // Cannot fetch claims — fail safe: proceed (server enforces 409 if over limit).
+                    Log.w(TAG, "Could not fetch my claims for slot check (code: "
+                            + response.code() + ") — proceeding");
+                    doSubmit();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Claim>> call,
+                                  @NonNull Throwable t) {
+                Log.w(TAG, "Network error during slot check — proceeding", t);
+                doSubmit();
+            }
+        });
+    }
+
+    /** The actual claim submission. Called only after the slot guard has passed. */
+    private void doSubmit() {
         CreateClaimRequest request = new CreateClaimRequest(postId);
         String msg = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
         if (!msg.isEmpty()) request.setMessage(msg);

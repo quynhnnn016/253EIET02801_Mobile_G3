@@ -46,8 +46,8 @@ public class CreatePostActivity extends AppCompatActivity {
     private static final String TAG = "CREATE_POST";
 
     private RadioGroup rgPostType;
-    private TextInputEditText etTitle, etDescription, etLocation, etColor, etBrand, etDistinctiveMarks, etDate;
-    private AutoCompleteTextView actvCategory;
+    private TextInputEditText etTitle, etDescription, etColor, etBrand, etDistinctiveMarks, etDate;
+    private AutoCompleteTextView actvCategory, actvLocation;
     private MaterialButton btnSelectImages, btnSubmit;
     private LinearLayout llImageContainer;
     private android.widget.TextView tvImageCount;
@@ -56,6 +56,9 @@ public class CreatePostActivity extends AppCompatActivity {
     private final List<String> uploadedImageUrls = new ArrayList<>();
 
     private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleMedia;
+
+    private final String[] CATEGORY_KEYS = {"electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
+    private String[] categoryLabels;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,7 +79,7 @@ public class CreatePostActivity extends AppCompatActivity {
         etTitle              = findViewById(R.id.etTitle);
         actvCategory         = findViewById(R.id.actvCategory);
         etDescription        = findViewById(R.id.etDescription);
-        etLocation           = findViewById(R.id.etLocation);
+        actvLocation         = findViewById(R.id.actvLocation);
         etColor              = findViewById(R.id.etColor);
         etBrand              = findViewById(R.id.etBrand);
         etDistinctiveMarks   = findViewById(R.id.etDistinctiveMarks);
@@ -86,10 +89,20 @@ public class CreatePostActivity extends AppCompatActivity {
         llImageContainer     = findViewById(R.id.llImageContainer);
         tvImageCount         = findViewById(R.id.tvImageCount);
 
-        String[] categories = {"electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_dropdown_item_1line, categories);
-        actvCategory.setAdapter(adapter);
+        categoryLabels = new String[CATEGORY_KEYS.length];
+        for (int i = 0; i < CATEGORY_KEYS.length; i++) {
+            categoryLabels[i] = com.group3.lostnfoundapplication.utils.PostUiHelper.categoryDisplayName(this, CATEGORY_KEYS[i]);
+        }
+        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, categoryLabels);
+        actvCategory.setAdapter(catAdapter);
+
+        // Location dropdown — preloaded from arrays.xml, but user can also type a custom address.
+        String[] locations = getResources().getStringArray(R.array.location_options);
+        ArrayAdapter<String> locAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, locations);
+        actvLocation.setAdapter(locAdapter);
+        actvLocation.setThreshold(1); // show suggestions after 1 character typed
     }
 
     private void setupPickers() {
@@ -254,10 +267,20 @@ public class CreatePostActivity extends AppCompatActivity {
 
         body.put("title", textOf(etTitle));
         body.put("description", textOf(etDescription));
-        body.put("category", actvCategory.getText().toString().trim());
+        String selectedLabel = actvCategory.getText().toString().trim();
+        String selectedKey = "others";
+        if (categoryLabels != null) {
+            for (int i = 0; i < categoryLabels.length; i++) {
+                if (categoryLabels[i].equals(selectedLabel)) {
+                    selectedKey = CATEGORY_KEYS[i];
+                    break;
+                }
+            }
+        }
+        body.put("category", selectedKey);
 
         // Send location as flat string — backend converts to GeoJSON via location_text
-        String location = textOf(etLocation);
+        String location = actvLocation.getText().toString().trim();
         if (!location.isEmpty()) {
             body.put("location_text", location);
         }
