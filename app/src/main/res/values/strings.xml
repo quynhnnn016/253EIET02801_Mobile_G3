@@ -126,7 +126,8 @@
     <string name="hint_title">Title *</string>
     <string name="hint_category">Category</string>
     <string name="hint_description">Description</string>
-    <string name="hint_location">Location</string>
+    <string name="hint_location">Location (select or type)</string>
+    <string name="hint_location_dropdown">Select a location</string>
     <string name="hint_color">Color</string>
     <string name="hint_brand">Brand</string>
     <string name="hint_distinctive_marks">Distinctive marks</string>
@@ -136,6 +137,9 @@
     <string name="create_image_count">Selected: %1$d/5</string>
     <string name="create_submit">Post</string>
     <string name="create_submitting">Processing…</string>
+    <string name="create_section_basic_info">Basic Information</string>
+    <string name="create_section_location_date">Location &amp; Date</string>
+    <string name="create_section_item_details">Item Details</string>
     <string name="create_error_title_required">Title is required</string>
     <string name="create_error_select_type">Please select a post type</string>
     <string name="create_upload_failed">Image upload failed</string>
@@ -486,6 +490,7 @@
     <string name="pay_invalid">Please fill in all card details</string>
     <string name="claim_slot_banner">%1$s plan • %2$d/%3$d claim slots left</string>
     <string name="claim_slot_unlimited">%1$s plan • Unlimited claim slots</string>
+    <string name="claim_slot_limit_reached">You have used all %2$d claim slots on your %3$s plan (%1$d active). Cancel an existing claim or upgrade your plan to continue.</string>
 
     <!-- Standalone "request return" screen (CreateClaimActivity) -->
     <string name="claim_return_request_btn">Send return request</string>

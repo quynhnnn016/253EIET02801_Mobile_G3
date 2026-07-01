@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Location options for Create/Edit Post dropdown -->
+    <string-array name="location_options">
+        <item>Đại học Bách Khoa TP.HCM</item>
+        <item>Đại học Khoa học Tự nhiên TP.HCM</item>
+        <item>Đại học Khoa học Xã hội và Nhân văn TP.HCM</item>
+        <item>Đại học Công nghệ Thông tin TP.HCM</item>
+        <item>Đại học Kinh tế - Luật TP.HCM</item>
+        <item>Đại học Quốc tế TP.HCM</item>
+        <item>Đại học Sư phạm TP.HCM</item>
+        <item>Đại học Tôn Đức Thắng</item>
+        <item>Đại học Văn Lang</item>
+        <item>Đại học Hutech</item>
+        <item>Đại học FPT TP.HCM</item>
+        <item>Quận 1 - TP.HCM</item>
+        <item>Quận 3 - TP.HCM</item>
+        <item>Quận 5 - TP.HCM</item>
+        <item>Quận 7 - TP.HCM (Phú Mỹ Hưng)</item>
+        <item>Quận 9 - TP.HCM</item>
+        <item>Quận 10 - TP.HCM</item>
+        <item>Bình Thạnh - TP.HCM</item>
+        <item>Gò Vấp - TP.HCM</item>
+        <item>Thủ Đức - TP.HCM</item>
+    </string-array>
+</resources>

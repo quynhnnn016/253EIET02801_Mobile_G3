@@ -357,6 +357,14 @@ public class PostDetailActivity extends AppCompatActivity {
             tvClaimDescription.setVisibility(View.VISIBLE);
             btnClaimAction.setVisibility(View.VISIBLE);
             btnViewClaims.setVisibility(View.GONE);
+
+            // Restore submitted state from memory first (fast path),
+            // then verify against the server to catch cross-session re-entries.
+            if (claimSubmitted) {
+                markClaimSubmitted();
+            } else {
+                checkUserAlreadyClaimed();
+            }
         } else {
             // Bài chưa duyệt (PENDING_SYSTEM) hoặc đã đóng (RETURNED, REJECTED)
             layoutClaimSection.setVisibility(View.GONE);
@@ -364,11 +372,6 @@ public class PostDetailActivity extends AppCompatActivity {
 
         // Affiliate "Gợi ý mua lại" widget — only for the owner of a LOST post.
         maybeShowAffiliate(post, isOwner, "lost".equals(type) && isApproved);
-
-        // Restore submitted state if user already claimed (survives server refresh)
-        if (claimSubmitted) {
-            markClaimSubmitted();
-        }
     }
 
     // -------------------------------------------------------------------------
@@ -561,6 +564,39 @@ public class PostDetailActivity extends AppCompatActivity {
         btnClaimAction.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#888888")));
         btnClaimAction.setEnabled(false);
         tvClaimDescription.setText(R.string.claim_request_sent_desc);
+    }
+
+    /**
+     * Fetches the current user's claim list from the server and checks whether
+     * any active (non-CANCELLED) claim already targets this post. If so, disables
+     * the Claim button immediately — this ensures the button stays hidden even
+     * when the user revisits the screen in a new app session.
+     */
+    private void checkUserAlreadyClaimed() {
+        if (currentPostId == null || currentPostId.isEmpty()) return;
+        ApiClient.getService().getMyClaims().enqueue(new Callback<java.util.List<Claim>>() {
+            @Override
+            public void onResponse(@NonNull Call<java.util.List<Claim>> call,
+                                   @NonNull Response<java.util.List<Claim>> response) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                for (Claim c : response.body()) {
+                    String postId = c.getPostId();
+                    String status = c.getStatus() != null ? c.getStatus().toUpperCase() : "";
+                    // Any non-cancelled claim on this post means user already submitted.
+                    if (currentPostId.equals(postId) && !"CANCELLED".equals(status)) {
+                        markClaimSubmitted();
+                        return;
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<java.util.List<Claim>> call,
+                                  @NonNull Throwable t) {
+                // Network failure — leave button enabled so user isn't falsely blocked.
+                android.util.Log.w("PostDetail", "checkUserAlreadyClaimed: network error", t);
+            }
+        });
     }
 
     // -------------------------------------------------------------------------

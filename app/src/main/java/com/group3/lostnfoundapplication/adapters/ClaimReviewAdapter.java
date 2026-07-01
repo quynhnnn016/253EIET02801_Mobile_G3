@@ -40,11 +40,22 @@ public class ClaimReviewAdapter extends RecyclerView.Adapter<ClaimReviewAdapter.
         void onReject(Claim claim);
     }
 
+    /** Callback fired when the poster taps the claim card body (navigate to the post). */
+    public interface OnClaimItemClickListener {
+        void onClaimClick(Claim claim);
+    }
+
     private final List<Claim> claims = new ArrayList<>();
     private final OnClaimActionListener listener;
+    private OnClaimItemClickListener itemClickListener;
 
     public ClaimReviewAdapter(OnClaimActionListener listener) {
         this.listener = listener;
+    }
+
+    /** Optional: set to enable tapping a claim card to open the linked post. */
+    public void setOnClaimItemClickListener(OnClaimItemClickListener itemClickListener) {
+        this.itemClickListener = itemClickListener;
     }
 
     @NonNull
@@ -57,7 +68,7 @@ public class ClaimReviewAdapter extends RecyclerView.Adapter<ClaimReviewAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull ClaimViewHolder holder, int position) {
-        holder.bind(claims.get(position), listener);
+        holder.bind(claims.get(position), listener, itemClickListener);
     }
 
     @Override
@@ -99,7 +110,15 @@ public class ClaimReviewAdapter extends RecyclerView.Adapter<ClaimReviewAdapter.
             btnReject      = itemView.findViewById(R.id.btnRejectClaim);
         }
 
-        void bind(Claim claim, OnClaimActionListener listener) {
+        void bind(Claim claim, OnClaimActionListener listener,
+                   OnClaimItemClickListener itemClickListener) {
+            // Tapping the card body navigates to the linked post (if postId is available).
+            if (itemClickListener != null) {
+                itemView.setOnClickListener(v -> itemClickListener.onClaimClick(claim));
+            } else {
+                itemView.setOnClickListener(null);
+            }
+
             // Claimant name — falls back gracefully if the backend didn't populate it.
             String name = claim.getClaimantName();
             tvClaimantName.setText(name != null && !name.trim().isEmpty()
