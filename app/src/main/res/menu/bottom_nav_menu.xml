@@ -5,10 +5,6 @@
         android:icon="@drawable/ic_home"
         android:title="@string/tab_home" />
     <item
-        android:id="@+id/nav_search"
-        android:icon="@drawable/ic_search"
-        android:title="@string/tab_search" />
-    <item
         android:id="@+id/nav_create"
         android:icon="@drawable/ic_add_circle"
         android:title="@string/tab_create" />
@@ -17,7 +13,11 @@
         android:icon="@drawable/ic_assignment"
         android:title="@string/tab_manage" />
     <item
-        android:id="@+id/nav_profile"
-        android:icon="@drawable/ic_person"
-        android:title="@string/tab_profile" />
+        android:id="@+id/nav_matching"
+        android:icon="@drawable/ic_match"
+        android:title="@string/tab_matching" />
+    <item
+        android:id="@+id/nav_chat"
+        android:icon="@drawable/ic_chat"
+        android:title="@string/tab_chat" />
 </menu>

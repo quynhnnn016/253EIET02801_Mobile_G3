@@ -419,11 +419,13 @@
     <!-- ===== Bổ sung bản dịch VI còn thiếu (đồng bộ với values/strings.xml) ===== -->
 
     <!-- Bottom navigation -->
-    <string name="tab_home">Trang chủ</string>
+    <string name="tab_home">Trang chủ &amp; Tìm kiếm</string>
     <string name="tab_search">Tìm kiếm</string>
     <string name="tab_create">Đăng tin</string>
     <string name="tab_manage">Quản lý</string>
     <string name="tab_profile">Cá nhân</string>
+    <string name="tab_matching">Ghép đôi</string>
+    <string name="tab_chat">Trò chuyện</string>
 
     <!-- Auth guard (yêu cầu đăng nhập) -->
     <string name="auth_guard_title">Cần đăng nhập</string>

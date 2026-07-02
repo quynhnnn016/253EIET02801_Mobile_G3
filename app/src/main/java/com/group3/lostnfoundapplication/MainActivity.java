@@ -19,9 +19,9 @@ import com.group3.lostnfoundapplication.activities.CreatePostActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.activities.NotificationActivity;
 import com.group3.lostnfoundapplication.fragments.ManageFragment;
-import com.group3.lostnfoundapplication.fragments.HomeFragment;
-import com.group3.lostnfoundapplication.fragments.ProfileFragment;
 import com.group3.lostnfoundapplication.fragments.SearchFragment;
+import com.group3.lostnfoundapplication.fragments.ChatFragment;
+import com.group3.lostnfoundapplication.fragments.MatchingFragment;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
@@ -50,9 +50,9 @@ public class MainActivity extends AppCompatActivity {
 
     // Fragment tags for show/hide management
     private static final String TAG_HOME       = "frag_home";
-    private static final String TAG_SEARCH     = "frag_search";
     private static final String TAG_MANAGE     = "frag_manage";
-    private static final String TAG_PROFILE    = "frag_profile";
+    private static final String TAG_MATCHING   = "frag_matching";
+    private static final String TAG_CHAT       = "frag_chat";
 
     private BottomNavigationView bottomNavigation;
     private TextView tvBadgeCount;
@@ -129,21 +129,21 @@ public class MainActivity extends AppCompatActivity {
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction ft = fm.beginTransaction();
 
-        HomeFragment homeFragment = new HomeFragment();
-        SearchFragment searchFragment = new SearchFragment();
+        SearchFragment homeFragment = new SearchFragment();
         ManageFragment manageFragment = new ManageFragment();
-        ProfileFragment profileFragment = new ProfileFragment();
+        MatchingFragment matchingFragment = new MatchingFragment();
+        ChatFragment chatFragment = new ChatFragment();
 
-        ft.add(R.id.fragmentContainer, homeFragment,     TAG_HOME);
-        ft.add(R.id.fragmentContainer, searchFragment,   TAG_SEARCH);
-        ft.add(R.id.fragmentContainer, manageFragment,   TAG_MANAGE);
-        ft.add(R.id.fragmentContainer, profileFragment,  TAG_PROFILE);
+        ft.add(R.id.fragmentContainer, homeFragment,      TAG_HOME);
+        ft.add(R.id.fragmentContainer, manageFragment,    TAG_MANAGE);
+        ft.add(R.id.fragmentContainer, matchingFragment,  TAG_MATCHING);
+        ft.add(R.id.fragmentContainer, chatFragment,      TAG_CHAT);
 
         // Show Home, hide rest
         ft.show(homeFragment);
-        ft.hide(searchFragment);
         ft.hide(manageFragment);
-        ft.hide(profileFragment);
+        ft.hide(matchingFragment);
+        ft.hide(chatFragment);
 
         ft.commit();
         activeFragmentTag = TAG_HOME;
@@ -171,9 +171,6 @@ public class MainActivity extends AppCompatActivity {
             if (itemId == R.id.nav_home) {
                 previousTabId = itemId;
                 switchFragment(TAG_HOME);
-            } else if (itemId == R.id.nav_search) {
-                previousTabId = itemId;
-                switchFragment(TAG_SEARCH);
             } else if (itemId == R.id.nav_manage) {
                 // Only track previousTabId if the user is actually logged in
                 if (!SessionManager.isLoggedIn(this)) {
@@ -182,9 +179,12 @@ public class MainActivity extends AppCompatActivity {
                 }
                 previousTabId = itemId;
                 switchFragment(TAG_MANAGE);
-            } else if (itemId == R.id.nav_profile) {
+            } else if (itemId == R.id.nav_matching) {
                 previousTabId = itemId;
-                switchFragment(TAG_PROFILE);
+                switchFragment(TAG_MATCHING);
+            } else if (itemId == R.id.nav_chat) {
+                previousTabId = itemId;
+                switchFragment(TAG_CHAT);
             }
 
             return true;
@@ -221,7 +221,7 @@ public class MainActivity extends AppCompatActivity {
      */
     private void restoreFragmentVisibility() {
         FragmentManager fm = getSupportFragmentManager();
-        String[] allTags = {TAG_HOME, TAG_SEARCH, TAG_MANAGE, TAG_PROFILE};
+        String[] allTags = {TAG_HOME, TAG_MANAGE, TAG_MATCHING, TAG_CHAT};
         FragmentTransaction ft = fm.beginTransaction();
         boolean anyTransaction = false;
         for (String tag : allTags) {

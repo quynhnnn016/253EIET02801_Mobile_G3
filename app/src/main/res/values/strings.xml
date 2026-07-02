@@ -362,11 +362,13 @@
     <string name="matches_connect_error">Connection error. Please try again.</string>
 
     <!-- Bottom Navigation tabs -->
-    <string name="tab_home">Home</string>
+    <string name="tab_home">Home &amp; Search</string>
     <string name="tab_search">Search</string>
     <string name="tab_create">Create</string>
     <string name="tab_manage">Manage</string>
     <string name="tab_profile">Profile</string>
+    <string name="tab_matching">Matching</string>
+    <string name="tab_chat">Chat</string>
 
     <!-- QR Handover — Finder side -->
     <string name="qr_screen_title">Your QR Code</string>
