@@ -48,4 +48,12 @@
     <color name="notification_unread_bg">#E8EAF6</color>
     <color name="badge_red">#F44336</color>
     <color name="notification_new_badge">#FF6D00</color>
+
+    <!-- Navigation drawer -->
+    <color name="drawer_banner">#3B8FE0</color>
+    <color name="drawer_icon_bg">#E4F0FB</color>
+    <color name="drawer_icon_tint">#2F80DD</color>
+    <color name="drawer_text">#2B3A45</color>
+    <color name="drawer_chevron">#B7C2CC</color>
+    <color name="drawer_subtitle">#8A97A2</color>
 </resources>

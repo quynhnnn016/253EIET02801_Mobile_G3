@@ -542,4 +542,21 @@
     <string name="claim_cancel_success">Claim cancelled</string>
     <string name="claim_cancel_error">Couldn\'t cancel claim (code %1$d)</string>
     <string name="affiliate_no_products">No affiliate products found.</string>
+
+    <!-- Navigation drawer -->
+    <string name="drawer_open">Open menu</string>
+    <string name="drawer_close">Close menu</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_my_posts">My Posts</string>
+    <string name="nav_notifications">Notifications</string>
+    <string name="nav_subscription">Subscription</string>
+    <string name="nav_header_guest">Guest</string>
+    <string name="nav_header_login_hint">Tap to sign in</string>
+    <string name="drawer_section_menu">Menu</string>
+    <string name="drawer_hello">Hello, %1$s</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_my_claims">My Claims</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_matching">Matching</string>
+    <string name="nav_activity_log">Activity Log</string>
 </resources>
