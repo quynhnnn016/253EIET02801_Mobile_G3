@@ -534,4 +534,21 @@
     <string name="sort_newest">Mới nhất trước</string>
     <string name="sort_oldest">Cũ nhất trước</string>
     <string name="affiliate_no_products">Chưa có sản phẩm gợi ý.</string>
+
+    <!-- Ngăn điều hướng (navigation drawer) -->
+    <string name="drawer_open">Mở menu</string>
+    <string name="drawer_close">Đóng menu</string>
+    <string name="nav_profile">Trang cá nhân</string>
+    <string name="nav_my_posts">Bài đăng của tôi</string>
+    <string name="nav_notifications">Thông báo</string>
+    <string name="nav_subscription">Gói dịch vụ</string>
+    <string name="nav_header_guest">Khách</string>
+    <string name="nav_header_login_hint">Nhấn để đăng nhập</string>
+    <string name="drawer_section_menu">Menu</string>
+    <string name="drawer_hello">Xin chào, %1$s</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_my_claims">Yêu cầu của tôi</string>
+    <string name="nav_chat">Trò chuyện</string>
+    <string name="nav_matching">Ghép đôi</string>
+    <string name="nav_activity_log">Nhật ký hoạt động</string>
 </resources>

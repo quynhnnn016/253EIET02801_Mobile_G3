@@ -4,25 +4,35 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.group3.lostnfoundapplication.activities.CreatePostActivity;
 import com.group3.lostnfoundapplication.activities.LoginActivity;
+import com.group3.lostnfoundapplication.activities.ManageProfileActivity;
+import com.group3.lostnfoundapplication.activities.MyPostsActivity;
 import com.group3.lostnfoundapplication.activities.NotificationActivity;
+import com.group3.lostnfoundapplication.activities.SubscriptionActivity;
 import com.group3.lostnfoundapplication.fragments.ManageFragment;
 import com.group3.lostnfoundapplication.fragments.SearchFragment;
 import com.group3.lostnfoundapplication.fragments.ChatFragment;
 import com.group3.lostnfoundapplication.fragments.MatchingFragment;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
+import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 
@@ -31,18 +41,22 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Main Activity with Bottom Navigation Bar (5 tabs).
- * Uses Fragment show/hide approach to avoid recreating fragments when switching tabs,
- * preserving scroll state and preventing flicker.
+ * Main Activity: a {@link DrawerLayout} hosting a top toolbar, a fragment container
+ * and a Bottom Navigation Bar. Fragments use a show/hide approach to avoid recreation
+ * when switching tabs, preserving scroll state and preventing flicker.
  *
- * <p>Tabs:
+ * <p>Bottom navigation tabs:
  * <ol>
- *   <li>Home — feed of posts</li>
- *   <li>Search — keyword + filter search</li>
+ *   <li>Home — feed / search ({@link SearchFragment})</li>
  *   <li>Create — opens CreatePostActivity (not a fragment)</li>
- *   <li>My Claims — reuses ProfileClaimsFragment</li>
- *   <li>Profile — full profile with ViewPager2 tabs</li>
+ *   <li>Manage — My Posts + My Claims ({@link ManageFragment})</li>
+ *   <li>Matching — match suggestions ({@link MatchingFragment})</li>
+ *   <li>Chat — messaging ({@link ChatFragment})</li>
  * </ol>
+ *
+ * <p>The hamburger in the toolbar opens a left navigation drawer whose header shows the
+ * signed-in user (avatar / name / email) and whose menu links to Profile, My Posts,
+ * Notifications, Subscription and Logout. Protected destinations are gated behind login.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -57,6 +71,13 @@ public class MainActivity extends AppCompatActivity {
     private BottomNavigationView bottomNavigation;
     private TextView tvBadgeCount;
     private View layoutBellIcon;
+
+    // Navigation drawer
+    private DrawerLayout drawerLayout;
+    private ImageView ivDrawerAvatar;
+    private TextView tvDrawerName;
+    private TextView tvDrawerSubtitle;
+    private TextView tvDrawerHello;
 
     /** Tracks which fragment tag is currently active (visible). */
     private String activeFragmentTag = TAG_HOME;
@@ -87,6 +108,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // Navigation drawer (hamburger, header, menu, back-press handling)
+        setupNavigationDrawer();
+
         // Setup fragments (only on first creation, not on config change)
         if (savedInstanceState == null) {
             setupFragments();
@@ -115,6 +139,11 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         // Poll unread count when app resumes
         fetchUnreadCount();
+        // Refresh the drawer header (login state may have changed while away)
+        bindDrawerHeaderFromSession();
+        if (SessionManager.isLoggedIn(this)) {
+            refreshDrawerHeaderFromApi();
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -238,6 +267,184 @@ public class MainActivity extends AppCompatActivity {
         if (anyTransaction) {
             ft.commitAllowingStateLoss();
         }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Navigation drawer
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Binds the custom drawer (white header + blue banner + menu list), wires the
+     * hamburger toggle, the close button, quick actions and menu rows, and makes the
+     * back button close the drawer when it is open.
+     */
+    private void setupNavigationDrawer() {
+        drawerLayout = findViewById(R.id.drawerLayout);
+
+        ivDrawerAvatar   = findViewById(R.id.ivDrawerAvatar);
+        tvDrawerName     = findViewById(R.id.tvDrawerName);
+        tvDrawerSubtitle = findViewById(R.id.tvDrawerSubtitle);
+        tvDrawerHello    = findViewById(R.id.tvDrawerHello);
+
+        // Hamburger (toolbar) opens, ✕ (drawer header) closes
+        findViewById(R.id.btnDrawerToggle).setOnClickListener(
+                v -> drawerLayout.openDrawer(GravityCompat.START));
+        findViewById(R.id.btnDrawerClose).setOnClickListener(
+                v -> drawerLayout.closeDrawer(GravityCompat.START));
+
+        // Tapping the header row opens the full profile (or login when signed out)
+        findViewById(R.id.layoutDrawerHeader).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, ManageProfileActivity.class))));
+
+        // Quick actions (blue banner)
+        findViewById(R.id.qaProfile).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, ManageProfileActivity.class))));
+        findViewById(R.id.qaSubscription).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, SubscriptionActivity.class))));
+        findViewById(R.id.qaNotifications).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, NotificationActivity.class))));
+        findViewById(R.id.qaLogout).setOnClickListener(v -> {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            if (SessionManager.isLoggedIn(this)) confirmLogout();
+            else showLoginDialog();
+        });
+
+        // Menu rows
+        findViewById(R.id.rowHome).setOnClickListener(v -> {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            bottomNavigation.setSelectedItemId(R.id.nav_home);
+        });
+        findViewById(R.id.rowMyPosts).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, MyPostsActivity.class))));
+        findViewById(R.id.rowMyClaims).setOnClickListener(v -> {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            checkLoginAndRun(() -> bottomNavigation.setSelectedItemId(R.id.nav_manage));
+        });
+        findViewById(R.id.rowChat).setOnClickListener(v -> {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            bottomNavigation.setSelectedItemId(R.id.nav_chat);
+        });
+        findViewById(R.id.rowMatching).setOnClickListener(v -> {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            bottomNavigation.setSelectedItemId(R.id.nav_matching);
+        });
+        findViewById(R.id.rowActivityLog).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, NotificationActivity.class))));
+
+        // Back button closes the drawer first (callback only enabled while it is open)
+        OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                drawerLayout.closeDrawer(GravityCompat.START);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+        drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerOpened(@NonNull View drawerView) {
+                backCallback.setEnabled(true);
+            }
+
+            @Override
+            public void onDrawerClosed(@NonNull View drawerView) {
+                backCallback.setEnabled(false);
+            }
+        });
+
+        bindDrawerHeaderFromSession();
+    }
+
+    /** Closes the drawer, then runs {@code action} behind the login guard. */
+    private void openFromDrawer(Runnable action) {
+        drawerLayout.closeDrawer(GravityCompat.START);
+        checkLoginAndRun(action);
+    }
+
+    /** Fills the drawer header from the cached session (instant, no network wait). */
+    private void bindDrawerHeaderFromSession() {
+        if (tvDrawerName == null) return; // drawer not bound yet
+
+        if (SessionManager.isLoggedIn(this)) {
+            String name  = nonEmpty(SessionManager.getUserName(this), getString(R.string.profile_name_unknown));
+            String email = SessionManager.getUserEmail(this);
+            String photo = SessionManager.getUserPhotoUrl(this);
+
+            tvDrawerName.setText(name);
+            tvDrawerSubtitle.setText(nonEmpty(email, getString(R.string.profile_no_email)));
+            tvDrawerHello.setText(getString(R.string.drawer_hello, firstName(name)));
+            loadDrawerAvatar(photo);
+        } else {
+            tvDrawerName.setText(getString(R.string.nav_header_guest));
+            tvDrawerSubtitle.setText(getString(R.string.nav_header_login_hint));
+            tvDrawerHello.setText(getString(R.string.drawer_hello, getString(R.string.nav_header_guest)));
+            ivDrawerAvatar.setImageResource(android.R.drawable.ic_menu_myplaces);
+        }
+    }
+
+    /** Refreshes the drawer header once GET /users/profile responds. */
+    private void refreshDrawerHeaderFromApi() {
+        ApiClient.getService().getProfile().enqueue(new Callback<User>() {
+            @Override
+            public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
+                if (isFinishing() || tvDrawerName == null) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    User user = response.body();
+                    String name = nonEmpty(user.getDisplayName(), getString(R.string.profile_name_unknown));
+                    tvDrawerName.setText(name);
+                    tvDrawerSubtitle.setText(nonEmpty(user.getEmail(), getString(R.string.profile_no_email)));
+                    tvDrawerHello.setText(getString(R.string.drawer_hello, firstName(name)));
+                    loadDrawerAvatar(user.getPhotoUrl());
+                    SessionManager.saveUserProfile(MainActivity.this,
+                            user.getDisplayName(), user.getEmail(), user.getPhone(), user.getPhotoUrl());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
+                Log.e(TAG, "Drawer profile refresh failed: " + t.getMessage());
+            }
+        });
+    }
+
+    /** Returns the first whitespace-delimited token of a display name (for "Hello, X"). */
+    private static String firstName(String fullName) {
+        if (fullName == null) return "";
+        String trimmed = fullName.trim();
+        int space = trimmed.indexOf(' ');
+        return space > 0 ? trimmed.substring(0, space) : trimmed;
+    }
+
+    private void loadDrawerAvatar(String photoUrl) {
+        if (photoUrl != null && !photoUrl.isEmpty()) {
+            Glide.with(this)
+                    .load(photoUrl)
+                    .apply(RequestOptions.circleCropTransform())
+                    .placeholder(android.R.drawable.ic_menu_myplaces)
+                    .into(ivDrawerAvatar);
+        } else {
+            ivDrawerAvatar.setImageResource(android.R.drawable.ic_menu_myplaces);
+        }
+    }
+
+    private static String nonEmpty(String value, String fallback) {
+        return (value != null && !value.isEmpty()) ? value : fallback;
+    }
+
+    private void confirmLogout() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.logout_confirm_title)
+                .setMessage(R.string.logout_confirm_message)
+                .setNegativeButton(R.string.auth_guard_cancel_btn, null)
+                .setPositiveButton(R.string.action_logout, (d, w) -> performLogout())
+                .show();
+    }
+
+    private void performLogout() {
+        SessionManager.clear(this);
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     // ─────────────────────────────────────────────────────────────────────────

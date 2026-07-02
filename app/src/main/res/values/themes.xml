@@ -59,4 +59,32 @@
         <item name="android:minHeight">54dp</item>
         <item name="backgroundTint">@color/white</item>
     </style>
+
+    <!-- Navigation drawer menu row (icon + label + chevron) -->
+    <style name="DrawerMenuRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="DrawerMenuRowLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:textColor">@color/drawer_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="DrawerMenuRowChevron">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:tint">@color/drawer_chevron</item>
+    </style>
 </resources>
