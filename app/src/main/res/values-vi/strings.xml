@@ -48,6 +48,9 @@
 
     <!-- Main feed -->
     <string name="main_subtitle">Khám phá và tìm kiếm tin đăng quanh bạn</string>
+    <string name="home_greeting">Xin chào, %1$s 👋</string>
+    <string name="home_tab_lost">MẤT</string>
+    <string name="home_tab_found">NHẶT ĐƯỢC</string>
     <string name="cd_search">Tìm kiếm</string>
     <string name="cd_my_posts">Bài đăng của tôi</string>
     <string name="action_logout">Đăng xuất</string>
