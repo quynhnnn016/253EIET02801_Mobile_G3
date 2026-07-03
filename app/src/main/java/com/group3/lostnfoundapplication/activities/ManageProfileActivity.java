@@ -23,6 +23,8 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.fragments.OrdersFragment;
+import com.group3.lostnfoundapplication.fragments.SubscriptionFragment;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
 import com.group3.lostnfoundapplication.utils.SessionManager;
@@ -45,8 +47,8 @@ import retrofit2.Response;
  * <ul>
  *   <li><b>My Posts</b> — {@link ProfilePostsFragment}: filter by status + sort by time.</li>
  *   <li><b>My Claims</b> — {@link ProfileClaimsFragment}: filter by claim status.</li>
- *   <li><b>Subscription</b> — placeholder (grey tab).</li>
- *   <li><b>Orders</b> — placeholder (grey tab).</li>
+ *   <li><b>Subscription</b> — {@link SubscriptionFragment}: current plan + upgrade.</li>
+ *   <li><b>Orders</b> — {@link OrdersFragment}: local mock-order history.</li>
  * </ul>
  *
  * <h3>Settings</h3>
@@ -281,28 +283,9 @@ public class ManageProfileActivity extends AppCompatActivity {
             switch (position) {
                 case 0:  return new ProfilePostsFragment();
                 case 1:  return new ProfileClaimsFragment();
-                default: return new PlaceholderFragment();
+                case 2:  return new SubscriptionFragment();
+                default: return new OrdersFragment();
             }
-        }
-    }
-
-    /**
-     * Placeholder fragment for future tabs (Subscription, Orders).
-     * Shows a "Coming soon" message.
-     */
-    public static class PlaceholderFragment extends Fragment {
-        @Nullable
-        @Override
-        public android.view.View onCreateView(@NonNull android.view.LayoutInflater inflater,
-                                              @Nullable android.view.ViewGroup container,
-                                              @Nullable Bundle savedInstanceState) {
-            android.widget.TextView tv = new android.widget.TextView(requireContext());
-            tv.setText(requireContext().getString(R.string.profile_coming_soon));
-            tv.setTextColor(0xFF888888);
-            tv.setTextSize(15);
-            tv.setGravity(android.view.Gravity.CENTER);
-            tv.setPadding(48, 96, 48, 48);
-            return tv;
         }
     }
 }

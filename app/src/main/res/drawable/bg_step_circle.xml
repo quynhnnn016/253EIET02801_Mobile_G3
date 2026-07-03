@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Circular node for the order-progress stepper; tinted per state in code
+     (primary when reached, light gray when still pending). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#BDBDBD" />
+</shape>
