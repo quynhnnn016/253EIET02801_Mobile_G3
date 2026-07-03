@@ -457,6 +457,19 @@
         <item quantity="other">%d orders</item>
     </plurals>
 
+    <!-- Order detail + progress timeline -->
+    <string name="order_detail_title">Order details</string>
+    <string name="order_detail_missing">Order not found</string>
+    <string name="order_detail_id">Order ID: %1$s</string>
+    <string name="order_detail_progress_title">Order progress</string>
+    <string name="order_step_placed">Placed</string>
+    <string name="order_step_confirmed">Confirmed</string>
+    <string name="order_step_shipping">Shipping</string>
+    <string name="order_step_completed">Completed</string>
+    <string name="order_detail_desc_pending">Your order has been placed and is awaiting confirmation.</string>
+    <string name="order_detail_desc_processing">Your order is confirmed and on its way to you.</string>
+    <string name="order_detail_desc_delivered">Your order has been delivered. Enjoy!</string>
+
     <!-- Subscription / Mock payment -->
     <string name="sub_title">Upgrade account</string>
     <string name="sub_headline">Unlock more with a plan</string>

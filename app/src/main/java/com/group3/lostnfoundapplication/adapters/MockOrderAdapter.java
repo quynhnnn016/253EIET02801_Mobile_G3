@@ -21,6 +21,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.activities.OrderDetailActivity;
 import com.group3.lostnfoundapplication.models.MockOrder;
 
 import java.util.ArrayList;
@@ -99,6 +100,13 @@ public class MockOrderAdapter extends RecyclerView.Adapter<MockOrderAdapter.Orde
 
             // "Buy again" — reopen the product's affiliate URL in an external store/browser.
             btnRebuy.setOnClickListener(v -> openAffiliateUrl(v.getContext(), order.getAffiliateUrl()));
+
+            // Tapping the card opens the full order detail + progress timeline.
+            itemView.setOnClickListener(v -> {
+                Intent intent = new Intent(v.getContext(), OrderDetailActivity.class);
+                intent.putExtra(OrderDetailActivity.EXTRA_ORDER, order);
+                v.getContext().startActivity(intent);
+            });
         }
 
         private void openAffiliateUrl(Context ctx, String url) {

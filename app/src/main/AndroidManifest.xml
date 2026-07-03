@@ -138,6 +138,12 @@
             android:exported="false"
             android:label="@string/affiliate_shop_title" />
 
+        <!-- Order detail + progress timeline (mock orders) -->
+        <activity
+            android:name=".activities.OrderDetailActivity"
+            android:exported="false"
+            android:label="@string/order_detail_title" />
+
         <!-- Subscription plans -->
         <activity
             android:name=".activities.SubscriptionActivity"

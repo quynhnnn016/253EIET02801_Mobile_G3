@@ -332,6 +332,19 @@
         <item quantity="other">%d đơn hàng</item>
     </plurals>
 
+    <!-- Chi tiết đơn hàng + tiến trình -->
+    <string name="order_detail_title">Chi tiết đơn hàng</string>
+    <string name="order_detail_missing">Không tìm thấy đơn hàng</string>
+    <string name="order_detail_id">Mã đơn: %1$s</string>
+    <string name="order_detail_progress_title">Tiến trình đơn hàng</string>
+    <string name="order_step_placed">Đặt hàng</string>
+    <string name="order_step_confirmed">Xác nhận</string>
+    <string name="order_step_shipping">Đang giao</string>
+    <string name="order_step_completed">Hoàn tất</string>
+    <string name="order_detail_desc_pending">Đơn hàng của bạn đã được đặt và đang chờ xác nhận.</string>
+    <string name="order_detail_desc_processing">Đơn hàng đã được xác nhận và đang trên đường giao đến bạn.</string>
+    <string name="order_detail_desc_delivered">Đơn hàng đã được giao thành công. Chúc bạn hài lòng!</string>
+
     <!-- Nâng cấp gói / Thanh toán mô phỏng -->
     <string name="sub_title">Nâng cấp tài khoản</string>
     <string name="sub_headline">Mở khóa thêm nhiều đặc quyền</string>
