@@ -28,7 +28,7 @@ import com.group3.lostnfoundapplication.activities.MyPostsActivity;
 import com.group3.lostnfoundapplication.activities.NotificationActivity;
 import com.group3.lostnfoundapplication.activities.SubscriptionActivity;
 import com.group3.lostnfoundapplication.fragments.ManageFragment;
-import com.group3.lostnfoundapplication.fragments.SearchFragment;
+import com.group3.lostnfoundapplication.fragments.HomeFragment;
 import com.group3.lostnfoundapplication.fragments.ChatFragment;
 import com.group3.lostnfoundapplication.fragments.MatchingFragment;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
@@ -47,7 +47,7 @@ import retrofit2.Response;
  *
  * <p>Bottom navigation tabs:
  * <ol>
- *   <li>Home — feed / search ({@link SearchFragment})</li>
+ *   <li>Home — feed / search ({@link HomeFragment})</li>
  *   <li>Create — opens CreatePostActivity (not a fragment)</li>
  *   <li>Manage — My Posts + My Claims ({@link ManageFragment})</li>
  *   <li>Matching — match suggestions ({@link MatchingFragment})</li>
@@ -158,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction ft = fm.beginTransaction();
 
-        SearchFragment homeFragment = new SearchFragment();
+        HomeFragment homeFragment = new HomeFragment();
         ManageFragment manageFragment = new ManageFragment();
         MatchingFragment matchingFragment = new MatchingFragment();
         ChatFragment chatFragment = new ChatFragment();

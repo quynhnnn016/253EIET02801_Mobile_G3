@@ -55,6 +55,9 @@
 
     <!-- Main feed -->
     <string name="main_subtitle">Discover and search posts around you</string>
+    <string name="home_greeting">Hi, %1$s 👋</string>
+    <string name="home_tab_lost">LOST</string>
+    <string name="home_tab_found">FOUND</string>
     <string name="cd_search">Search</string>
     <string name="cd_my_posts">My posts</string>
     <string name="action_logout">Logout</string>

@@ -23,4 +23,17 @@
         <item>Gò Vấp - TP.HCM</item>
         <item>Thủ Đức - TP.HCM</item>
     </string-array>
+
+    <!-- Category filter keys (backend values) shown as chips on the merged Home screen.
+         Order matches the chip icons wired in CategoryUtils. -->
+    <string-array name="category_items">
+        <item>all</item>
+        <item>electronics</item>
+        <item>clothing</item>
+        <item>documents</item>
+        <item>keys</item>
+        <item>pets</item>
+        <item>wallets</item>
+        <item>other</item>
+    </string-array>
 </resources>
