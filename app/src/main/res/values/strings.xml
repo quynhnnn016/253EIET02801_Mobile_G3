@@ -382,6 +382,9 @@
     <string name="chat_online">Online</string>
     <string name="chat_offline">Offline</string>
     <string name="chat_detail_title">Chat</string>
+    <string name="chat_post_share_fallback_title">Post</string>
+    <string name="chat_post_share_hint">Tap to view post</string>
+    <string name="chat_cannot_start">Couldn\'t start a chat with this user.</string>
 
     <!-- QR Handover — Finder side -->
     <string name="qr_screen_title">Your QR Code</string>

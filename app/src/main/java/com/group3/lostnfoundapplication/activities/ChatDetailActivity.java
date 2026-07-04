@@ -52,6 +52,10 @@ public class ChatDetailActivity extends AppCompatActivity {
     public static final String EXTRA_CONVERSATION_ID = "extra_conversation_id";
     public static final String EXTRA_OTHER_USER_ID = "extra_other_user_id";
     public static final String EXTRA_OTHER_USER_NAME = "extra_other_user_name";
+    /** Optional: when opened from PostDetailActivity's "Text with the poster" button,
+     *  auto-shares this post into the conversation (see {@link #maybeSendPostContextMessage}). */
+    public static final String EXTRA_SHARE_POST_ID = "extra_share_post_id";
+    public static final String EXTRA_SHARE_POST_TITLE = "extra_share_post_title";
 
     private RecyclerView rvMessages;
     private ProgressBar progressBar;
@@ -68,6 +72,8 @@ public class ChatDetailActivity extends AppCompatActivity {
     private String otherUserId;
     private String otherUserName;
     private String currentUserId;
+    private String sharePostId;
+    private String sharePostTitle;
 
     private final Emitter.Listener onNewMessageListener = args -> {
         if (args.length == 0) return;
@@ -89,6 +95,8 @@ public class ChatDetailActivity extends AppCompatActivity {
         conversationId = getIntent().getStringExtra(EXTRA_CONVERSATION_ID);
         otherUserId    = getIntent().getStringExtra(EXTRA_OTHER_USER_ID);
         otherUserName  = getIntent().getStringExtra(EXTRA_OTHER_USER_NAME);
+        sharePostId    = getIntent().getStringExtra(EXTRA_SHARE_POST_ID);
+        sharePostTitle = getIntent().getStringExtra(EXTRA_SHARE_POST_TITLE);
         currentUserId  = SessionManager.getUserId(this);
 
         bindViews();
@@ -141,12 +149,15 @@ public class ChatDetailActivity extends AppCompatActivity {
     private void sendMessage() {
         String content = etMessage.getText().toString().trim();
         if (content.isEmpty()) return;
+        etMessage.setText("");
+        sendMessageContent(content);
+    }
+
+    private void sendMessageContent(String content) {
         if (conversationId == null) {
             Toast.makeText(this, R.string.chat_send_failed, Toast.LENGTH_SHORT).show();
             return;
         }
-
-        etMessage.setText("");
 
         Map<String, String> body = new HashMap<>();
         body.put("messageType", ChatMessage.TYPE_TEXT);
@@ -236,6 +247,7 @@ public class ChatDetailActivity extends AppCompatActivity {
                     }
                     connectRealtime();
                     ApiClient.getService().markConversationRead(conversationId).enqueue(new NoopCallback());
+                    maybeSendPostContextMessage(messages);
                 } else {
                     Log.e(TAG, "getMessages failed. Code: " + response.code());
                     Toast.makeText(ChatDetailActivity.this, R.string.chat_messages_load_error, Toast.LENGTH_SHORT).show();
@@ -250,6 +262,33 @@ public class ChatDetailActivity extends AppCompatActivity {
                 Toast.makeText(ChatDetailActivity.this, R.string.chat_messages_load_error, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    /**
+     * Mirrors the web client's {@code maybeSendPostContextMessage()}: when this
+     * chat was opened from a post's "Text with the poster" button, auto-sends
+     * a "[Bài đang trao đổi] {title}: {url}" message once per post — skipped if
+     * the just-loaded history already mentions this post (e.g. reopening the
+     * same chat/post pair) so it isn't spammed on every visit.
+     */
+    private void maybeSendPostContextMessage(@Nullable List<ChatMessage> existingMessages) {
+        if (sharePostId == null || sharePostId.trim().isEmpty()) return;
+
+        String marker = "/items/" + sharePostId;
+        if (existingMessages != null) {
+            for (ChatMessage m : existingMessages) {
+                if (ChatMessage.TYPE_TEXT.equals(m.getMessageType())
+                        && m.getContent() != null && m.getContent().contains(marker)) {
+                    return;
+                }
+            }
+        }
+
+        String title = (sharePostTitle != null && !sharePostTitle.trim().isEmpty())
+                ? sharePostTitle.trim()
+                : getString(R.string.chat_post_share_fallback_title);
+        String url = ApiClient.getServerBaseUrl() + "items/" + sharePostId;
+        sendMessageContent("[Bài đang trao đổi] " + title + ": " + url);
     }
 
     private void connectRealtime() {

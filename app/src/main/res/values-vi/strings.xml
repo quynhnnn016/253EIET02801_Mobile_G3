@@ -452,6 +452,9 @@
     <string name="chat_online">Đang hoạt động</string>
     <string name="chat_offline">Ngoại tuyến</string>
     <string name="chat_detail_title">Trò chuyện</string>
+    <string name="chat_post_share_fallback_title">Bài đăng</string>
+    <string name="chat_post_share_hint">Nhấn để xem bài đăng</string>
+    <string name="chat_cannot_start">Không thể bắt đầu trò chuyện với người này.</string>
 
     <!-- Auth guard (yêu cầu đăng nhập) -->
     <string name="auth_guard_title">Cần đăng nhập</string>
