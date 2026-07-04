@@ -373,6 +373,16 @@
     <string name="tab_matching">Matching</string>
     <string name="tab_chat">Chat</string>
 
+    <!-- Chat -->
+    <string name="chat_empty">No conversations yet</string>
+    <string name="chat_load_error">Couldn\'t load conversations</string>
+    <string name="chat_messages_load_error">Couldn\'t load messages</string>
+    <string name="chat_message_hint">Type a message…</string>
+    <string name="chat_send_failed">Message failed to send. Check your connection.</string>
+    <string name="chat_online">Online</string>
+    <string name="chat_offline">Offline</string>
+    <string name="chat_detail_title">Chat</string>
+
     <!-- QR Handover — Finder side -->
     <string name="qr_screen_title">Your QR Code</string>
     <string name="qr_countdown_label">This code expires in</string>

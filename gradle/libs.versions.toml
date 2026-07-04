@@ -15,6 +15,8 @@ glide = "4.16.0"
 zxingAndroidEmbedded = "4.3.0"
 # Browser
 browser = "1.8.0"
+# Socket.IO client (chat realtime)
+socketIoClient = "2.1.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -34,6 +36,8 @@ glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", versi
 zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingAndroidEmbedded" }
 # Browser
 browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
+# Socket.IO client (chat realtime)
+socket-io-client = { group = "io.socket", name = "socket.io-client", version.ref = "socketIoClient" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

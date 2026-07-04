@@ -70,6 +70,17 @@ public class ApiClient {
         }
     }
 
+    /**
+     * The bare server origin (no "/api/" suffix), e.g. "http://10.0.2.2:3000/".
+     * Used by {@link com.group3.lostnfoundapplication.network.SocketManager} to
+     * connect to the Socket.IO "/chat" namespace, which lives outside the
+     * NestJS global "api" HTTP prefix.
+     */
+    public static String getServerBaseUrl() {
+        String apiUrl = getBaseUrl();
+        return apiUrl.endsWith("api/") ? apiUrl.substring(0, apiUrl.length() - 4) : apiUrl;
+    }
+
     private ApiClient() {}
 
     /** Must be called once in Application.onCreate() or MainActivity.onCreate(). */

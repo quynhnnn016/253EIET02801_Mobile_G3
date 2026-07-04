@@ -146,6 +146,13 @@
             android:exported="false"
             android:label="@string/sub_title" />
 
+        <!-- Chat window (REST history + Socket.IO realtime) -->
+        <activity
+            android:name=".activities.ChatDetailActivity"
+            android:exported="false"
+            android:label="@string/chat_detail_title"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Persists the EN/VI choice made via LocaleUtils.setLanguage() across app
              restarts on API < 33 (API 33+ uses the OS per-app language setting). -->
         <service
