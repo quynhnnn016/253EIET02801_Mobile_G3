@@ -94,6 +94,11 @@ dependencies {
     // ZXing Android Embedded (QR / barcode scanner)
     implementation(libs.zxing.android.embedded)
 
+    // Socket.IO client (chat realtime)
+    implementation(libs.socket.io.client) {
+        exclude(group = "org.json", module = "json")
+    }
+
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

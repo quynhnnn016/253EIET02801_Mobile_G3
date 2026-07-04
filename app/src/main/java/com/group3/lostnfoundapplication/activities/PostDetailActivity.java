@@ -83,7 +83,7 @@ public class PostDetailActivity extends AppCompatActivity {
     private TextView tvDetailDescription, tvDetailAddress, tvDetailAuthorName;
     private TextView tvPostInfoDate, tvClaimDescription, tvClaimSectionTitle;
     private LinearLayout layoutClaimSection;
-    private MaterialButton btnClaimAction, btnCallContact, btnViewClaims, btnConfirmReturned;
+    private MaterialButton btnClaimAction, btnCallContact, btnViewClaims, btnConfirmReturned, btnTextWithPoster;
 
     /** Id of the claim under verification — needed to complete the handover. */
     private String acceptedClaimId = null;
@@ -111,6 +111,9 @@ public class PostDetailActivity extends AppCompatActivity {
 
     private String currentPostId;
     private String phoneNumber;
+    private String postAuthorId;
+    private String postAuthorName;
+    private String postTitle;
     private boolean claimSubmitted = false;
 
     // ── Affiliate "Gợi ý mua lại" widget (LOST + owner only) ─────────────────
@@ -196,6 +199,7 @@ public class PostDetailActivity extends AppCompatActivity {
         layoutClaimSection  = findViewById(R.id.layoutClaimSection);
         btnClaimAction      = findViewById(R.id.btnClaimAction);
         btnCallContact      = findViewById(R.id.btnCallContact);
+        btnTextWithPoster   = findViewById(R.id.btnTextWithPoster);
         btnViewClaims       = findViewById(R.id.btnViewClaims);
         btnConfirmReturned  = findViewById(R.id.btnConfirmReturned);
         tvClaimSectionTitle = findViewById(R.id.tvClaimSectionTitle);
@@ -231,6 +235,8 @@ public class PostDetailActivity extends AppCompatActivity {
                 }
             });
         });
+
+        btnTextWithPoster.setOnClickListener(v -> checkLoginAndRun(this::openChatWithPoster));
 
         btnClaimAction.setOnClickListener(v -> {
             checkLoginAndRun(() -> {
@@ -283,6 +289,24 @@ public class PostDetailActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Opens a 1:1 chat with the post's author and (once the chat window resolves
+     * the conversation) auto-shares this post into it — mirroring the web
+     * client's "share post to chat" behavior (see ChatDetailActivity).
+     */
+    private void openChatWithPoster() {
+        if (postAuthorId == null || postAuthorId.trim().isEmpty()) {
+            Toast.makeText(this, R.string.chat_cannot_start, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(this, ChatDetailActivity.class);
+        intent.putExtra(ChatDetailActivity.EXTRA_OTHER_USER_ID, postAuthorId);
+        intent.putExtra(ChatDetailActivity.EXTRA_OTHER_USER_NAME, postAuthorName);
+        intent.putExtra(ChatDetailActivity.EXTRA_SHARE_POST_ID, currentPostId);
+        intent.putExtra(ChatDetailActivity.EXTRA_SHARE_POST_TITLE, postTitle);
+        startActivity(intent);
+    }
+
     private void bindPostData(Post post) {
         tvDetailTitle.setText(post.getTitle());
         tvDetailDescription.setText(post.getDescription());
@@ -316,6 +340,10 @@ public class PostDetailActivity extends AppCompatActivity {
                 formatDisplayDate(post.getUpdatedAt()),
                 author));
 
+        postAuthorId = post.getAuthorId();
+        postAuthorName = author;
+        postTitle = post.getTitle();
+
         bindImages(post.getImageUrls());
 
         // Localized type + status badges (labels/colors come from PostUiHelper).
@@ -330,6 +358,9 @@ public class PostDetailActivity extends AppCompatActivity {
         String currentUserId = SessionManager.getUserId(this);
         String ownerId = post.getAuthorId();
         boolean isOwner = currentUserId != null && currentUserId.equals(ownerId);
+
+        // Can't message yourself about your own post.
+        btnTextWithPoster.setVisibility(isOwner ? View.GONE : View.VISIBLE);
 
         // Reset handover state each load; re-derived from the claim list below.
         acceptedClaimId = null;

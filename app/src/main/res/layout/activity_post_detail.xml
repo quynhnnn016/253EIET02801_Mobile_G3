@@ -741,7 +741,7 @@
                 tools:text="Date posted: —" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCallContact"
+                android:id="@+id/btnTextWithPoster"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:backgroundTint="#27AE60"

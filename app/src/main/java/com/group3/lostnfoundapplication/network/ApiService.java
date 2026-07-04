@@ -2,6 +2,11 @@ package com.group3.lostnfoundapplication.network;
 
 import com.group3.lostnfoundapplication.models.AffiliateProduct;
 import com.group3.lostnfoundapplication.models.Claim;
+import com.group3.lostnfoundapplication.models.ConversationsResponse;
+import com.group3.lostnfoundapplication.models.DirectConversationResponse;
+import com.group3.lostnfoundapplication.models.MarkReadResponse;
+import com.group3.lostnfoundapplication.models.MessagesPageResponse;
+import com.group3.lostnfoundapplication.models.SendMessageResponse;
 import com.group3.lostnfoundapplication.models.CreateClaimRequest;
 import com.group3.lostnfoundapplication.models.GenerateQrResponse;
 import com.group3.lostnfoundapplication.models.LoginRequest;
@@ -252,4 +257,52 @@ public interface ApiService {
      */
     @POST("subscriptions/upgrade")
     Call<User> upgradeSubscription(@Body UpgradeSubscriptionRequest request);
+
+    // ── Chat (see backend src/chat/chat.controller.ts) ──────────────────────
+    //
+    // Messages can be created two ways: this REST endpoint, or the
+    // "sendMessage" Socket.IO event in chat.gateway.ts. Both persist via the
+    // same ChatService.sendMessage() and both broadcast "newMessage" to the
+    // sender's and receiver's socket rooms, so ChatDetailActivity sends over
+    // REST and relies on the SocketManager "newMessage" listener (deduped by
+    // messageId) to render it — no separate optimistic UI path needed.
+
+    /** GET /chat/conversations — list the signed-in user's conversations. */
+    @GET("chat/conversations")
+    Call<ConversationsResponse> getConversations();
+
+    /**
+     * POST /chat/conversations/direct — get (or lazily create) the 1:1
+     * conversation with {@code targetUserId}. Returns {@code conversationId}.
+     */
+    @POST("chat/conversations/direct")
+    Call<DirectConversationResponse> getOrCreateDirectConversation(@Body Map<String, String> body);
+
+    /** GET /chat/conversations/:id/messages?page&limit — paginated message history. */
+    @GET("chat/conversations/{id}/messages")
+    Call<MessagesPageResponse> getMessages(
+            @Path("id") String conversationId,
+            @Query("page") Integer page,
+            @Query("limit") Integer limit
+    );
+
+    /** POST /chat/conversations/:id/messages — send a message; body: { messageType, content, imageUrl }. */
+    @POST("chat/conversations/{id}/messages")
+    Call<SendMessageResponse> sendMessage(
+            @Path("id") String conversationId,
+            @Body Map<String, String> body
+    );
+
+    /** PATCH /chat/conversations/:id/read — mark all unread messages in the conversation as read. */
+    @PATCH("chat/conversations/{id}/read")
+    Call<MarkReadResponse> markConversationRead(@Path("id") String conversationId);
+
+    /** POST /chat/upload-image — upload a chat image to Cloudinary, returns { url, publicId }. */
+    @Multipart
+    @POST("chat/upload-image")
+    Call<UploadResponse> uploadChatImage(@Part MultipartBody.Part file);
+
+    /** POST /chat/n8n-chatbot — ask the support chatbot a question. */
+    @POST("chat/n8n-chatbot")
+    Call<Map<String, Object>> askChatbot(@Body Map<String, String> body);
 }
