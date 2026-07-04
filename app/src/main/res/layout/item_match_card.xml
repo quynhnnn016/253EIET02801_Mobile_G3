@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardMatch"
+    style="@style/Widget.LostFound.MaterialCard.Outline"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="12dp"
@@ -10,11 +11,7 @@
     android:layout_marginTop="6dp"
     android:layout_marginBottom="6dp"
     android:clickable="true"
-    android:focusable="true"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#E8E8E8"
-    app:strokeWidth="1dp">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -49,7 +46,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/match_score_label"
-                    android:textColor="#333333"
+                    android:textColor="@color/color_text_medium_gray"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -57,7 +54,7 @@
                     android:id="@+id/tvMatchMeta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#888888"
+                    android:textColor="@color/color_text_muted"
                     android:textSize="12sp"
                     tools:text="Cách 3.2 km · 2 ngày trước" />
             </LinearLayout>
@@ -85,7 +82,7 @@
             android:layout_height="1dp"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="10dp"
-            android:background="#EEEEEE" />
+            android:background="@color/color_divider" />
 
         <!-- ── Your post ──────────────────────────────────────────────── -->
         <TextView
