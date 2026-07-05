@@ -121,9 +121,14 @@ public class CreateClaimActivity extends AppCompatActivity {
                         @Override
                         public void onResponse(@NonNull Call<User> call2,
                                                @NonNull Response<User> res2) {
-                            String tier = (res2.isSuccessful() && res2.body() != null)
+                            String backendTier = (res2.isSuccessful() && res2.body() != null)
                                     ? SubscriptionUtils.normalize(res2.body().getSubscriptionTier())
                                     : SubscriptionUtils.TIER_FREE;
+                            String cachedTier = com.group3.lostnfoundapplication.utils.SessionManager.getUserSubscriptionTier(CreateClaimActivity.this);
+                            String tier = backendTier;
+                            if (!SubscriptionUtils.isPaid(backendTier) && SubscriptionUtils.isPaid(cachedTier)) {
+                                tier = cachedTier;
+                            }
                             int limit = SubscriptionUtils.claimLimit(tier);
                             if (limit != SubscriptionUtils.UNLIMITED && finalActiveCount >= limit) {
                                 // BLOCKED — notify user and re-enable button.

@@ -169,11 +169,15 @@ public class ChatDetailActivity extends AppCompatActivity {
                     public void onResponse(Call<com.group3.lostnfoundapplication.models.SendMessageResponse> call,
                                             Response<com.group3.lostnfoundapplication.models.SendMessageResponse> response) {
                         if (isFinishing()) return;
-                        if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                            // Usually already rendered by the "newMessage" socket echo;
-                            // this covers the case where the socket delivers it late (or not at all).
-                            int position = adapter.appendMessageIfAbsent(response.body().getData());
-                            if (position >= 0) rvMessages.scrollToPosition(position);
+                        if (response.isSuccessful()) {
+                            if (response.body() != null && response.body().getData() != null) {
+                                // Usually already rendered by the "newMessage" socket echo;
+                                // this covers the case where the socket delivers it late (or not at all).
+                                int position = adapter.appendMessageIfAbsent(response.body().getData());
+                                if (position >= 0) rvMessages.scrollToPosition(position);
+                            }
+                            // If getData() is null, the backend might have returned the unwrapped ChatMessage directly.
+                            // We still consider the send successful and rely on the socket echo.
                         } else {
                             Log.e(TAG, "sendMessage failed. Code: " + response.code());
                             trySendOverSocketFallback(content);

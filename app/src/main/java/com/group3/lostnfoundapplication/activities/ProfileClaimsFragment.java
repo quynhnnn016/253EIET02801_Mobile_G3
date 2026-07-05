@@ -212,7 +212,14 @@ public class ProfileClaimsFragment extends Fragment {
             public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
-                    currentTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
+                    String backendTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
+                    String cachedTier = com.group3.lostnfoundapplication.utils.SessionManager.getUserSubscriptionTier(requireContext());
+                    
+                    if (!SubscriptionUtils.isPaid(backendTier) && SubscriptionUtils.isPaid(cachedTier)) {
+                        currentTier = cachedTier;
+                    } else {
+                        currentTier = backendTier;
+                    }
                     updateSlotBanner();
                 }
             }
