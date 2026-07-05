@@ -69,7 +69,14 @@ public class SubscriptionFragment extends Fragment {
             public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
-                    render(SubscriptionUtils.normalize(response.body().getSubscriptionTier()));
+                    String backendTier = SubscriptionUtils.normalize(response.body().getSubscriptionTier());
+                    String cachedTier = com.group3.lostnfoundapplication.utils.SessionManager.getUserSubscriptionTier(requireContext());
+                    
+                    String tierToRender = backendTier;
+                    if (!SubscriptionUtils.isPaid(backendTier) && SubscriptionUtils.isPaid(cachedTier)) {
+                        tierToRender = cachedTier;
+                    }
+                    render(tierToRender);
                 }
             }
 

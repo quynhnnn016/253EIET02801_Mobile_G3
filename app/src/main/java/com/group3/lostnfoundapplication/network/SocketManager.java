@@ -4,9 +4,11 @@ import android.content.Context;
 import android.util.Log;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.group3.lostnfoundapplication.models.ChatMessage;
 import com.group3.lostnfoundapplication.utils.SessionManager;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.net.URISyntaxException;
 import java.util.HashMap;
@@ -87,9 +89,13 @@ public final class SocketManager {
     /** Joins the Socket.IO room for a conversation so this client receives its events. */
     public void joinRoom(String conversationId) {
         if (socket == null) return;
-        JsonObject payload = new JsonObject();
-        payload.addProperty("conversationId", conversationId);
-        socket.emit("joinRoom", payload);
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("conversationId", conversationId);
+            socket.emit("joinRoom", payload);
+        } catch (JSONException e) {
+            Log.e(TAG, "JSON Error in joinRoom", e);
+        }
     }
 
     /** Sends a text message; delivery/echo comes back via the "newMessage" listener. */
@@ -98,19 +104,27 @@ public final class SocketManager {
             Log.w(TAG, "sendTextMessage called while disconnected.");
             return;
         }
-        JsonObject payload = new JsonObject();
-        if (conversationId != null) payload.addProperty("conversationId", conversationId);
-        if (receiverId != null) payload.addProperty("receiverId", receiverId);
-        payload.addProperty("messageType", "TEXT");
-        payload.addProperty("content", content);
-        socket.emit("sendMessage", payload);
+        try {
+            JSONObject payload = new JSONObject();
+            if (conversationId != null) payload.put("conversationId", conversationId);
+            if (receiverId != null) payload.put("receiverId", receiverId);
+            payload.put("messageType", "TEXT");
+            payload.put("content", content);
+            socket.emit("sendMessage", payload);
+        } catch (JSONException e) {
+            Log.e(TAG, "JSON Error in sendTextMessage", e);
+        }
     }
 
     public void markAsRead(String conversationId) {
         if (socket == null) return;
-        JsonObject payload = new JsonObject();
-        payload.addProperty("conversationId", conversationId);
-        socket.emit("markAsRead", payload);
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("conversationId", conversationId);
+            socket.emit("markAsRead", payload);
+        } catch (JSONException e) {
+            Log.e(TAG, "JSON Error in markAsRead", e);
+        }
     }
 
     /** Registers a listener for incoming messages. Callback runs on the socket's own thread. */

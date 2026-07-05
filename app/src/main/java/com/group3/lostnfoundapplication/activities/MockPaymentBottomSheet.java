@@ -198,8 +198,9 @@ public class MockPaymentBottomSheet extends BottomSheetDialogFragment {
                 if (!isAdded()) return;
                 setLoading(false);
                 if (response.isSuccessful()) {
-                    String newTier = response.body() != null && response.body().getSubscriptionTier() != null
-                            ? response.body().getSubscriptionTier()
+                    String backendTier = response.body() != null ? response.body().getSubscriptionTier() : null;
+                    String newTier = (backendTier != null && com.group3.lostnfoundapplication.utils.SubscriptionUtils.isPaid(backendTier)) 
+                            ? backendTier 
                             : tier;
                     notifyHost(newTier);
                     dismissAllowingStateLoss();
