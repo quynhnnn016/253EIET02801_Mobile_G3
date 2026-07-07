@@ -65,14 +65,18 @@
     <string name="badge_found">NHẶT ĐƯỢC</string>
     <string name="card_category">Danh mục: %1$s</string>
 
-    <!-- Categories -->
+    <!-- Categories (nhãn hiển thị; GIÁ TRỊ lưu/lọc là chuỗi canonical trong R.array.category_items) -->
     <string name="cat_electronics">Thiết bị điện tử</string>
-    <string name="cat_clothing">Quần áo &amp; Phụ kiện</string>
-    <string name="cat_documents">Giấy tờ tùy thân</string>
+    <string name="cat_wallets">Ví tiền</string>
+    <string name="cat_documents">Giấy tờ</string>
     <string name="cat_keys">Chìa khóa</string>
-    <string name="cat_pets">Thú cưng</string>
-    <string name="cat_wallets">Ví &amp; Bóp tiền</string>
+    <string name="cat_bags">Túi xách &amp; Hành lý</string>
+    <string name="cat_jewelry">Trang sức &amp; Phụ kiện</string>
+    <string name="cat_sports">Thể thao &amp; Ngoài trời</string>
     <string name="cat_other">Khác</string>
+    <!-- Nhãn cũ (danh mục không còn dùng, giữ để bài đăng cũ vẫn hiển thị) -->
+    <string name="cat_clothing">Quần áo &amp; Phụ kiện</string>
+    <string name="cat_pets">Thú cưng</string>
 
     <!-- Status badges -->
     <string name="status_approved">Đang mở</string>
@@ -420,6 +424,13 @@
     <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
     <string name="lang_option_english">English</string>
     <string name="lang_option_vietnamese">Tiếng Việt</string>
+    <!-- Cài đặt (drawer): giao diện + ngôn ngữ -->
+    <string name="nav_settings">Cài đặt</string>
+    <string name="settings_item_theme">Giao diện</string>
+    <string name="theme_dialog_title">Chọn giao diện</string>
+    <string name="theme_option_system">Theo hệ thống</string>
+    <string name="theme_option_light">Sáng</string>
+    <string name="theme_option_dark">Tối</string>
     <string name="lang_restart_title">Yêu cầu Khởi động lại</string>
     <string name="lang_restart_message">Ngôn ngữ đã được thay đổi. Bạn có muốn khởi động lại ứng dụng ngay để áp dụng cài đặt mới không?</string>
     <string name="lang_restart_button">Khởi động lại</string>

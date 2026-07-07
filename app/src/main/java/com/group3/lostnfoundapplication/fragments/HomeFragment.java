@@ -287,7 +287,7 @@ public class HomeFragment extends Fragment implements FilterBottomSheetFragment.
         Post p1 = new Post();
         p1.setId("mock_id_001");
         p1.setTitle("Thất lạc ví da màu nâu chứa CCCD và bằng lái xe");
-        p1.setCategory("wallets");
+        p1.setCategory("Ví tiền");
         p1.setType("LOST");
         p1.setStatus("open");
         p1.setCreatedAt(java.time.Instant.now().minusSeconds(7200).toString());
@@ -303,7 +303,7 @@ public class HomeFragment extends Fragment implements FilterBottomSheetFragment.
         Post p2 = new Post();
         p2.setId("mock_id_002");
         p2.setTitle("Nhặt được chìa khóa xe máy Honda Smartkey kèm móc khóa gấu bông");
-        p2.setCategory("keys");
+        p2.setCategory("Chìa khóa");
         p2.setType("FOUND");
         p2.setStatus("open");
         p2.setCreatedAt(java.time.Instant.now().minusSeconds(18000).toString());
@@ -319,7 +319,7 @@ public class HomeFragment extends Fragment implements FilterBottomSheetFragment.
         Post p3 = new Post();
         p3.setId("mock_id_003");
         p3.setTitle("Tìm kiếm mèo Anh lông ngắn màu xám, bị lạc ở khu vực Thủ Đức");
-        p3.setCategory("pets");
+        p3.setCategory("Khác");
         p3.setType("LOST");
         p3.setStatus("matched");
         p3.setCreatedAt(java.time.Instant.now().minusSeconds(86400).toString());
@@ -335,7 +335,7 @@ public class HomeFragment extends Fragment implements FilterBottomSheetFragment.
         Post p4 = new Post();
         p4.setId("mock_id_004");
         p4.setTitle("Nhặt được iPhone 13 Pro Max màu vàng rơi ở công viên");
-        p4.setCategory("electronics");
+        p4.setCategory("Thiết bị điện tử");
         p4.setType("FOUND");
         p4.setStatus("claimed");
         p4.setCreatedAt(java.time.Instant.now().minusSeconds(172800).toString());

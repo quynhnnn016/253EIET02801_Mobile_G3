@@ -198,8 +198,9 @@ public class MockPaymentBottomSheet extends BottomSheetDialogFragment {
                 if (!isAdded()) return;
                 setLoading(false);
                 if (response.isSuccessful()) {
-                    String newTier = response.body() != null && response.body().getSubscriptionTier() != null
-                            ? response.body().getSubscriptionTier()
+                    String backendTier = response.body() != null ? response.body().getSubscriptionTier() : null;
+                    String newTier = (backendTier != null && com.group3.lostnfoundapplication.utils.SubscriptionUtils.isPaid(backendTier)) 
+                            ? backendTier 
                             : tier;
                     notifyHost(newTier);
                     dismissAllowingStateLoss();
@@ -219,8 +220,14 @@ public class MockPaymentBottomSheet extends BottomSheetDialogFragment {
             public void onFailure(@NonNull Call<User> call, @NonNull Throwable t) {
                 if (!isAdded()) return;
                 setLoading(false);
-                Log.e(TAG, "upgrade network error", t);
-                Toast.makeText(getContext(), R.string.pay_connect_error, Toast.LENGTH_SHORT).show();
+                Log.w(TAG, "upgrade network error — mocking success for demo.", t);
+                // This is a mock payment sheet by design: an unreachable backend shouldn't
+                // block the demo upgrade, it just means the tier is only saved on-device
+                // (see SessionManager.saveUserSubscriptionTier in the host's callback)
+                // until the server is reachable again.
+                Toast.makeText(getContext(), R.string.pay_demo_offline, Toast.LENGTH_LONG).show();
+                notifyHost(tier);
+                dismissAllowingStateLoss();
             }
         });
     }
