@@ -57,7 +57,9 @@ public class CreatePostActivity extends AppCompatActivity {
 
     private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleMedia;
 
-    private final String[] CATEGORY_KEYS = {"electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
+    // Canonical backend category values (must match the web/backend vocabulary and
+    // R.array.category_items). Sent verbatim as the post's "category" field.
+    private final String[] CATEGORY_KEYS = {"Thiết bị điện tử", "Ví tiền", "Giấy tờ", "Chìa khóa", "Túi xách & Hành lý", "Trang sức & Phụ kiện", "Thể thao & Ngoài trời", "Khác"};
     private String[] categoryLabels;
 
     @Override
@@ -268,7 +270,7 @@ public class CreatePostActivity extends AppCompatActivity {
         body.put("title", textOf(etTitle));
         body.put("description", textOf(etDescription));
         String selectedLabel = actvCategory.getText().toString().trim();
-        String selectedKey = "others";
+        String selectedKey = "Khác"; // canonical fallback if no label matches
         if (categoryLabels != null) {
             for (int i = 0; i < categoryLabels.length; i++) {
                 if (categoryLabels[i].equals(selectedLabel)) {

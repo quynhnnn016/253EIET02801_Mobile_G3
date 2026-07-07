@@ -443,6 +443,33 @@
                     android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
 
+            <!-- Settings (language + theme) -->
+            <LinearLayout
+                android:id="@+id/rowSettings"
+                style="@style/DrawerMenuRow">
+
+                <FrameLayout
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_circle_icon">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_settings"
+                        app:tint="@color/drawer_icon_tint" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/DrawerMenuRowLabel"
+                    android:text="@string/nav_settings" />
+
+                <ImageView
+                    style="@style/DrawerMenuRowChevron"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 

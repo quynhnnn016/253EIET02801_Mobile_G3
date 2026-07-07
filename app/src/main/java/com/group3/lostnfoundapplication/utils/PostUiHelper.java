@@ -21,20 +21,22 @@ public final class PostUiHelper {
 
     private PostUiHelper() { }
 
-    /** Maps a backend category key to a localized display label. */
+    /** Maps a backend category value to a localized display label. The switch is keyed on the
+     *  canonical backend strings (see R.array.category_items); legacy English keys from older
+     *  app builds are still recognised. Unknown values are shown verbatim. */
     public static String categoryDisplayName(Context ctx, String category) {
         if (category == null) return ctx.getString(R.string.cat_other);
-        switch (category.toLowerCase().trim()) {
-            case "electronics": return ctx.getString(R.string.cat_electronics);
-            case "clothing":    return ctx.getString(R.string.cat_clothing);
-            case "documents":   return ctx.getString(R.string.cat_documents);
-            case "keys":        return ctx.getString(R.string.cat_keys);
-            case "pets":        return ctx.getString(R.string.cat_pets);
-            case "wallets":     return ctx.getString(R.string.cat_wallets);
-            case "others":
-            case "other":       return ctx.getString(R.string.cat_other);
+        switch (category.trim()) {
+            case "Thiết bị điện tử":      case "electronics": return ctx.getString(R.string.cat_electronics);
+            case "Ví tiền":               case "wallets":     return ctx.getString(R.string.cat_wallets);
+            case "Giấy tờ":               case "documents":   return ctx.getString(R.string.cat_documents);
+            case "Chìa khóa":             case "keys":        return ctx.getString(R.string.cat_keys);
+            case "Túi xách & Hành lý":                        return ctx.getString(R.string.cat_bags);
+            case "Trang sức & Phụ kiện":  case "clothing":    return ctx.getString(R.string.cat_jewelry);
+            case "Thể thao & Ngoài trời":                     return ctx.getString(R.string.cat_sports);
+            case "Khác":                  case "other": case "others": return ctx.getString(R.string.cat_other);
             default:
-                return category.substring(0, 1).toUpperCase() + category.substring(1);
+                return category; // unknown/legacy value — display as stored
         }
     }
 

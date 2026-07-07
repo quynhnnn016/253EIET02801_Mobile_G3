@@ -72,14 +72,19 @@
     <string name="badge_found">FOUND</string>
     <string name="card_category">Category: %1$s</string>
 
-    <!-- Categories -->
+    <!-- Categories (display labels; the stored/queried VALUES are the canonical Vietnamese
+         strings in R.array.category_items, matching the web/backend vocabulary) -->
     <string name="cat_electronics">Electronics</string>
-    <string name="cat_clothing">Clothing &amp; Accessories</string>
-    <string name="cat_documents">ID &amp; Documents</string>
+    <string name="cat_wallets">Wallet</string>
+    <string name="cat_documents">Documents</string>
     <string name="cat_keys">Keys</string>
-    <string name="cat_pets">Pets</string>
-    <string name="cat_wallets">Wallets</string>
+    <string name="cat_bags">Bags &amp; Luggage</string>
+    <string name="cat_jewelry">Jewelry &amp; Accessories</string>
+    <string name="cat_sports">Sports &amp; Outdoors</string>
     <string name="cat_other">Other</string>
+    <!-- Legacy labels (categories no longer offered, kept so older posts still render) -->
+    <string name="cat_clothing">Clothing &amp; Accessories</string>
+    <string name="cat_pets">Pets</string>
 
     <!-- Status badges -->
     <string name="status_approved">Open</string>
@@ -560,6 +565,13 @@
     <string name="settings_language_dialog_title">Choose language</string>
     <string name="lang_option_english">English</string>
     <string name="lang_option_vietnamese">Tiếng Việt</string>
+    <!-- Settings (drawer): theme + language -->
+    <string name="nav_settings">Settings</string>
+    <string name="settings_item_theme">Theme</string>
+    <string name="theme_dialog_title">Choose theme</string>
+    <string name="theme_option_system">System default</string>
+    <string name="theme_option_light">Light</string>
+    <string name="theme_option_dark">Dark</string>
     <string name="lang_restart_title">Restart Required</string>
     <string name="lang_restart_message">The language has been changed. Do you want to restart the application now to apply the new settings?</string>
     <string name="lang_restart_button">Restart App</string>

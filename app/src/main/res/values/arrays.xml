@@ -24,16 +24,21 @@
         <item>Thủ Đức - TP.HCM</item>
     </string-array>
 
-    <!-- Category filter keys (backend values) shown as chips on the merged Home screen.
-         Order matches the chip icons wired in CategoryUtils. -->
+    <!-- Category filter values shown as chips on the merged Home screen.
+         These are the EXACT canonical values the web/backend stores (see
+         client-site category-metadata.config.ts). They are sent verbatim as the
+         ?category= query param, which the backend regex-matches, so they must not
+         be translated. "all" is a client-only sentinel for the unfiltered chip.
+         Display labels are localized separately via PostUiHelper/CategoryUtils. -->
     <string-array name="category_items">
         <item>all</item>
-        <item>electronics</item>
-        <item>clothing</item>
-        <item>documents</item>
-        <item>keys</item>
-        <item>pets</item>
-        <item>wallets</item>
-        <item>other</item>
+        <item>Thiết bị điện tử</item>
+        <item>Ví tiền</item>
+        <item>Giấy tờ</item>
+        <item>Chìa khóa</item>
+        <item>Túi xách &amp; Hành lý</item>
+        <item>Trang sức &amp; Phụ kiện</item>
+        <item>Thể thao &amp; Ngoài trời</item>
+        <item>Khác</item>
     </string-array>
 </resources>

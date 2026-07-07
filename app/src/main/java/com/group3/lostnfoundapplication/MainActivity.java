@@ -34,7 +34,9 @@ import com.group3.lostnfoundapplication.fragments.MatchingFragment;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.LocaleUtils;
 import com.group3.lostnfoundapplication.utils.SessionManager;
+import com.group3.lostnfoundapplication.utils.ThemeUtils;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -352,6 +354,10 @@ public class MainActivity extends AppCompatActivity {
         });
         findViewById(R.id.rowActivityLog).setOnClickListener(
                 v -> openFromDrawer(() -> startActivity(new Intent(this, NotificationActivity.class))));
+        findViewById(R.id.rowSettings).setOnClickListener(v -> {
+            drawerLayout.closeDrawer(GravityCompat.START);
+            showSettingsDialog();
+        });
 
         // Back button closes the drawer first (callback only enabled while it is open)
         OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
@@ -380,6 +386,58 @@ public class MainActivity extends AppCompatActivity {
     private void openFromDrawer(Runnable action) {
         drawerLayout.closeDrawer(GravityCompat.START);
         checkLoginAndRun(action);
+    }
+
+    // ── Settings (language + theme) ───────────────────────────────────────────
+
+    /** Top-level settings chooser opened from the drawer's Settings row. */
+    private void showSettingsDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.nav_settings)
+                .setItems(new CharSequence[]{
+                        getString(R.string.settings_language_item),
+                        getString(R.string.settings_item_theme)
+                }, (dialog, which) -> {
+                    if (which == 0) showLanguageDialog();
+                    else            showThemeDialog();
+                })
+                .show();
+    }
+
+    /** EN/VI language chooser. Applying a change recreates the activity automatically. */
+    private void showLanguageDialog() {
+        boolean english = LocaleUtils.isEnglish();
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_language_dialog_title)
+                .setSingleChoiceItems(new CharSequence[]{
+                        getString(R.string.lang_option_english),
+                        getString(R.string.lang_option_vietnamese)
+                }, english ? 0 : 1, (dialog, which) -> {
+                    dialog.dismiss();
+                    boolean pickEnglish = (which == 0);
+                    if (pickEnglish != english) {
+                        LocaleUtils.setLanguage(pickEnglish ? LocaleUtils.LANG_EN : LocaleUtils.LANG_VI);
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    /** System / Light / Dark theme chooser. Applying a change recreates the activity automatically. */
+    private void showThemeDialog() {
+        int current = ThemeUtils.getSavedMode(this);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.theme_dialog_title)
+                .setSingleChoiceItems(new CharSequence[]{
+                        getString(R.string.theme_option_system),
+                        getString(R.string.theme_option_light),
+                        getString(R.string.theme_option_dark)
+                }, current, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which != current) ThemeUtils.setMode(this, which);
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     /** Fills the drawer header from the cached session (instant, no network wait). */

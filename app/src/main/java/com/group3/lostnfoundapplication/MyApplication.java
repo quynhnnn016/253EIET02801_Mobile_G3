@@ -11,6 +11,8 @@ public class MyApplication extends Application {
     public void onCreate() {
         super.onCreate();
         appContext = getApplicationContext();
+        // Re-apply the saved light/dark theme before any activity is created.
+        com.group3.lostnfoundapplication.utils.ThemeUtils.applySaved(this);
         com.group3.lostnfoundapplication.network.ApiClient.init(this);
     }
 
