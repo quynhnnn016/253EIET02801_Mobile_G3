@@ -62,6 +62,11 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
 
+    /** Optional intent extra: a {@code R.id.nav_*} id to select on launch/resume
+     *  (e.g. used by ChatDetailActivity's back button to land on the Chat tab
+     *  instead of whatever screen — often a post — originally opened the chat). */
+    public static final String EXTRA_OPEN_TAB = "extra_open_tab";
+
     // Fragment tags for show/hide management
     private static final String TAG_HOME       = "frag_home";
     private static final String TAG_MANAGE     = "frag_manage";
@@ -125,6 +130,23 @@ public class MainActivity extends AppCompatActivity {
 
         // Setup bottom navigation
         setupBottomNavigation();
+
+        applyOpenTabExtra(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        applyOpenTabExtra(intent);
+    }
+
+    /** Selects the tab requested via {@link #EXTRA_OPEN_TAB}, if present. */
+    private void applyOpenTabExtra(Intent intent) {
+        int tabId = intent.getIntExtra(EXTRA_OPEN_TAB, -1);
+        if (tabId != -1) {
+            bottomNavigation.setSelectedItemId(tabId);
+        }
     }
 
     @Override

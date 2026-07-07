@@ -18,10 +18,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.activities.ChatDetailActivity;
+import com.group3.lostnfoundapplication.activities.LoginActivity;
 import com.group3.lostnfoundapplication.adapters.ConversationAdapter;
 import com.group3.lostnfoundapplication.models.Conversation;
 import com.group3.lostnfoundapplication.models.ConversationsResponse;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.utils.SessionManager;
 
 import java.util.List;
 
@@ -36,6 +38,7 @@ public class ChatFragment extends Fragment {
 
     private RecyclerView rvConversations;
     private LinearLayout llEmptyState;
+    private LinearLayout layoutLoginPrompt;
     private ProgressBar progressBar;
     private ConversationAdapter adapter;
 
@@ -46,9 +49,16 @@ public class ChatFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_chat, container, false);
 
-        rvConversations = view.findViewById(R.id.rvConversations);
-        llEmptyState    = view.findViewById(R.id.llEmptyState);
-        progressBar     = view.findViewById(R.id.progressBar);
+        rvConversations   = view.findViewById(R.id.rvConversations);
+        llEmptyState      = view.findViewById(R.id.llEmptyState);
+        layoutLoginPrompt = view.findViewById(R.id.layoutLoginPrompt);
+        progressBar       = view.findViewById(R.id.progressBar);
+
+        view.findViewById(R.id.btnLoginPrompt).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), LoginActivity.class);
+            intent.putExtra("is_from_protected_action", true);
+            startActivity(intent);
+        });
 
         adapter = new ConversationAdapter(conversation -> {
             Intent intent = new Intent(requireContext(), ChatDetailActivity.class);
@@ -62,7 +72,7 @@ public class ChatFragment extends Fragment {
         rvConversations.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvConversations.setAdapter(adapter);
 
-        loadConversations();
+        updateLoginState();
 
         return view;
     }
@@ -70,10 +80,21 @@ public class ChatFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Refresh unread counts / previews whenever the tab regains focus.
-        if (adapter != null && adapter.getItemCount() > 0) {
-            loadConversations();
+        // Refresh login state (and unread counts / previews) whenever the tab regains focus.
+        updateLoginState();
+    }
+
+    private void updateLoginState() {
+        if (!SessionManager.isLoggedIn(requireContext())) {
+            layoutLoginPrompt.setVisibility(View.VISIBLE);
+            rvConversations.setVisibility(View.GONE);
+            llEmptyState.setVisibility(View.GONE);
+            progressBar.setVisibility(View.GONE);
+            return;
         }
+        layoutLoginPrompt.setVisibility(View.GONE);
+        rvConversations.setVisibility(View.VISIBLE);
+        loadConversations();
     }
 
     private void loadConversations() {

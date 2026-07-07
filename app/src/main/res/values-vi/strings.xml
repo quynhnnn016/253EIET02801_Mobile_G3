@@ -380,6 +380,7 @@
     <string name="pay_success">Nâng cấp thành công!</string>
     <string name="pay_error">Thanh toán thất bại (mã %1$d)</string>
     <string name="pay_connect_error">Lỗi kết nối. Vui lòng thử lại.</string>
+    <string name="pay_demo_offline">Không kết nối được máy chủ — đã nâng cấp ở chế độ demo (chỉ lưu trên máy này).</string>
     <string name="pay_invalid">Vui lòng nhập đầy đủ thông tin thẻ</string>
     <string name="claim_slot_banner">Gói %1$s • Còn %2$d/%3$d lượt yêu cầu</string>
     <string name="claim_slot_unlimited">Gói %1$s • Lượt yêu cầu không giới hạn</string>

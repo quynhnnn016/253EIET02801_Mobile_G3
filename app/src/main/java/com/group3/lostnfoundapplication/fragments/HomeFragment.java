@@ -201,9 +201,19 @@ public class HomeFragment extends Fragment implements FilterBottomSheetFragment.
     @Override
     public void onFilterApplied(Map<String, String> filters) {
         extraFilters.clear();
-        // Only keep date-range keys; type/category are already driven by the tab and chips.
         if (filters.containsKey("fromDate")) extraFilters.put("fromDate", filters.get("fromDate"));
         if (filters.containsKey("toDate")) extraFilters.put("toDate", filters.get("toDate"));
+
+        // Type/category picked in the dialog override the tab/chip selection so the
+        // dialog isn't silently ignored; keep the tab and chips in sync with the result.
+        if (filters.containsKey("type")) {
+            currentType = filters.get("type");
+            applyTabStyles();
+        }
+        if (filters.containsKey("category")) {
+            currentCategory = filters.get("category");
+            categoryAdapter.setSelectedCategory(currentCategory);
+        }
         performSearch();
     }
 

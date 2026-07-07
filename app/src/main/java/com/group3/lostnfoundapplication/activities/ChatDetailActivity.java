@@ -1,5 +1,6 @@
 package com.group3.lostnfoundapplication.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -10,11 +11,13 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.group3.lostnfoundapplication.MainActivity;
 import com.group3.lostnfoundapplication.R;
 import com.group3.lostnfoundapplication.adapters.MessageAdapter;
 import com.group3.lostnfoundapplication.models.ChatMessage;
@@ -103,6 +106,7 @@ public class ChatDetailActivity extends AppCompatActivity {
         setupToolbar();
         setupMessageList();
         setupSendBar();
+        setupBackNavigation();
 
         if (conversationId != null) {
             loadMessages();
@@ -124,7 +128,31 @@ public class ChatDetailActivity extends AppCompatActivity {
         etMessage            = findViewById(R.id.etMessage);
         btnSend              = findViewById(R.id.btnSend);
 
-        btnBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> goToChatList());
+    }
+
+    /**
+     * Chat is often opened from a post ("Text with the poster"), so a plain
+     * {@code finish()} would return to that post instead of the conversation
+     * list — surprising for a messaging screen. Both the toolbar back arrow and
+     * the system back gesture instead land on the Chat tab, like a normal
+     * chat app's "back to inbox" behavior.
+     */
+    private void goToChatList() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_OPEN_TAB, R.id.nav_chat);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
+    private void setupBackNavigation() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                goToChatList();
+            }
+        });
     }
 
     private void setupToolbar() {

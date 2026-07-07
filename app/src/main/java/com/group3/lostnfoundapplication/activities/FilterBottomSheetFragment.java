@@ -16,7 +16,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.group3.lostnfoundapplication.R;
+import com.group3.lostnfoundapplication.utils.CategoryUtils;
 
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +34,11 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     private AutoCompleteTextView actvFilterCategory;
     private TextInputEditText etFromDate, etToDate;
     private MaterialButton btnApply;
+
+    // Canonical backend keys (res/values/arrays.xml) kept in step with the localized
+    // labels shown in the dropdown, so applying the filter sends the key, not the label.
+    private String[] categoryKeys;
+    private String[] categoryLabels;
 
     public void setFilterListener(FilterListener listener) {
         this.listener = listener;
@@ -64,10 +71,11 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
             if (checkedId == R.id.rbLost) filters.put("type", "LOST");
             else if (checkedId == R.id.rbFound) filters.put("type", "FOUND");
 
-            // Category
-            String category = actvFilterCategory.getText().toString();
-            if (!category.isEmpty() && !category.equals(getString(R.string.filter_all))) {
-                filters.put("category", category);
+            // Category — map the displayed (localized) label back to its backend key
+            String categoryLabel = actvFilterCategory.getText().toString();
+            int labelIndex = categoryLabels != null ? Arrays.asList(categoryLabels).indexOf(categoryLabel) : -1;
+            if (labelIndex > 0) { // index 0 is "all" = no filter
+                filters.put("category", categoryKeys[labelIndex]);
             }
 
             // Date range
@@ -85,8 +93,15 @@ public class FilterBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void setupCategoryDropdown() {
-        String[] categories = {getString(R.string.filter_all), "electronics", "clothing", "documents", "keys", "pets", "wallets", "others"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, categories);
+        // Reuse the same category keys as the Home screen's chips so values always match
+        // what's actually stored on posts (see res/values/arrays.xml), but display the
+        // localized label the same way the chips do.
+        categoryKeys = getResources().getStringArray(R.array.category_items);
+        categoryLabels = new String[categoryKeys.length];
+        for (int i = 0; i < categoryKeys.length; i++) {
+            categoryLabels[i] = CategoryUtils.labelFor(requireContext(), categoryKeys[i]);
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, categoryLabels);
         actvFilterCategory.setAdapter(adapter);
     }
 

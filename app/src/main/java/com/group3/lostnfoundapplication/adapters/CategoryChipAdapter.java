@@ -75,6 +75,17 @@ public class CategoryChipAdapter extends RecyclerView.Adapter<CategoryChipAdapte
         return categories.size();
     }
 
+    /** Selects the given category from an external source (e.g. the filter dialog) and re-renders. */
+    public void setSelectedCategory(String category) {
+        if (category.equalsIgnoreCase(selectedCategory)) return;
+        String previous = selectedCategory;
+        selectedCategory = category;
+        int previousIndex = categories.indexOf(previous);
+        if (previousIndex >= 0) notifyItemChanged(previousIndex);
+        int newIndex = categories.indexOf(category);
+        if (newIndex >= 0) notifyItemChanged(newIndex);
+    }
+
     static class ChipViewHolder extends RecyclerView.ViewHolder {
         final ImageView icon;
         final TextView label;
