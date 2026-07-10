@@ -337,6 +337,8 @@ public class ProfileFragment extends Fragment {
     }
 
     private void performLogout() {
+        // Gỡ FCM token khỏi user trên server trước khi xoá session (cần JWT)
+        com.group3.lostnfoundapplication.utils.FcmUtils.unregisterDeviceToken(requireContext());
         SessionManager.clear(requireContext());
         Intent intent = new Intent(requireContext(), LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

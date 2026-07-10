@@ -601,4 +601,29 @@
     <string name="nav_chat">Chat</string>
     <string name="nav_matching">Matching</string>
     <string name="nav_activity_log">Activity Log</string>
+
+    <!-- FCM broadcast -->
+    <string name="fcm_channel_name">Announcements</string>
+    <string name="fcm_channel_desc">Marketing and system-wide announcements</string>
+    <string name="nav_broadcast">Send Broadcast</string>
+    <string name="broadcast_title">Send Broadcast</string>
+    <string name="broadcast_subtitle">Push a notification to customer devices (FCM)</string>
+    <string name="broadcast_field_title">Notification title</string>
+    <string name="broadcast_field_message">Notification message</string>
+    <string name="broadcast_target_all">All customers</string>
+    <string name="broadcast_target_selected">Selected customers</string>
+    <string name="broadcast_recipient_hint">Select recipients below</string>
+    <string name="broadcast_send_btn">Send broadcast</string>
+    <string name="broadcast_error_title_empty">Please enter a title</string>
+    <string name="broadcast_error_message_empty">Please enter a message</string>
+    <string name="broadcast_error_no_recipient">Select at least one recipient</string>
+    <string name="broadcast_confirm_all_title">Send to ALL customers?</string>
+    <string name="broadcast_confirm_all_message">This notification will be pushed to every customer device.</string>
+    <string name="broadcast_confirm_selected_title">Send to %1$d selected customer(s)?</string>
+    <string name="broadcast_sent_ok">Broadcast sent (%1$d delivered, %2$d failed)</string>
+    <string name="broadcast_sent_fcm_disabled">Broadcast recorded — server has no Firebase key yet, push skipped</string>
+    <string name="broadcast_send_failed">Broadcast failed: %1$s</string>
+    <string name="broadcast_load_customers_failed">Could not load customer list</string>
+    <string name="broadcast_devices_fmt">%1$d device(s)</string>
+    <string name="action_send">Send</string>
 </resources>

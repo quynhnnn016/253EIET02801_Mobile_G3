@@ -592,4 +592,36 @@
     <string name="nav_chat">Trò chuyện</string>
     <string name="nav_matching">Ghép đôi</string>
     <string name="nav_activity_log">Nhật ký hoạt động</string>
+
+    <!-- Bổ sung các key còn thiếu bản dịch -->
+    <string name="hint_location_dropdown">Chọn địa điểm</string>
+    <string name="create_section_basic_info">Thông tin cơ bản</string>
+    <string name="create_section_location_date">Địa điểm &amp; Thời gian</string>
+    <string name="create_section_item_details">Chi tiết đồ vật</string>
+    <string name="claim_slot_limit_reached">Bạn đã dùng hết %2$d lượt yêu cầu của gói %3$s (%1$d đang hoạt động). Hủy một yêu cầu hiện có hoặc nâng cấp gói để tiếp tục.</string>
+
+    <!-- FCM broadcast -->
+    <string name="fcm_channel_name">Thông báo chung</string>
+    <string name="fcm_channel_desc">Thông báo marketing và thông báo toàn hệ thống</string>
+    <string name="nav_broadcast">Gửi thông báo</string>
+    <string name="broadcast_title">Gửi thông báo</string>
+    <string name="broadcast_subtitle">Gửi push notification tới thiết bị khách hàng (FCM)</string>
+    <string name="broadcast_field_title">Tiêu đề thông báo</string>
+    <string name="broadcast_field_message">Nội dung thông báo</string>
+    <string name="broadcast_target_all">Tất cả khách hàng</string>
+    <string name="broadcast_target_selected">Khách hàng được chọn</string>
+    <string name="broadcast_recipient_hint">Chọn người nhận bên dưới</string>
+    <string name="broadcast_send_btn">Gửi thông báo</string>
+    <string name="broadcast_error_title_empty">Vui lòng nhập tiêu đề</string>
+    <string name="broadcast_error_message_empty">Vui lòng nhập nội dung</string>
+    <string name="broadcast_error_no_recipient">Chọn ít nhất một người nhận</string>
+    <string name="broadcast_confirm_all_title">Gửi tới TẤT CẢ khách hàng?</string>
+    <string name="broadcast_confirm_all_message">Thông báo sẽ được đẩy tới mọi thiết bị khách hàng.</string>
+    <string name="broadcast_confirm_selected_title">Gửi tới %1$d khách hàng đã chọn?</string>
+    <string name="broadcast_sent_ok">Đã gửi broadcast (%1$d thành công, %2$d thất bại)</string>
+    <string name="broadcast_sent_fcm_disabled">Đã ghi nhận broadcast — server chưa có Firebase key, push bị bỏ qua</string>
+    <string name="broadcast_send_failed">Gửi thất bại: %1$s</string>
+    <string name="broadcast_load_customers_failed">Không tải được danh sách khách hàng</string>
+    <string name="broadcast_devices_fmt">%1$d thiết bị</string>
+    <string name="action_send">Gửi</string>
 </resources>

@@ -175,7 +175,13 @@ public class LoginActivity extends AppCompatActivity {
                                 lr.getUser().getEmail(),
                                 lr.getUser().getPhone(),
                                 lr.getUser().getPhotoUrl());
+                        // Role gates the ADMIN-only Broadcast screen
+                        SessionManager.setUserRole(LoginActivity.this, lr.getUser().getRole());
                     }
+                    // Register this device's FCM token for the signed-in user
+                    // (no-op when the build has no google-services.json)
+                    com.group3.lostnfoundapplication.utils.FcmUtils
+                            .registerDeviceToken(LoginActivity.this);
                     navigateToMain();
                 } else {
                     String msg = response.code() == 401

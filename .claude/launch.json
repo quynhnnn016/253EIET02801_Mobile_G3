@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "admin-site",
+      "runtimeExecutable": "C:\\Users\\Huong\\AppData\\Local\\Temp\\claude\\D--final-mobile-253EIET02801-Mobile-G3\\7933d94f-b8e1-444b-bed6-ed6db0d674fc\\scratchpad\\serve-admin.cmd",
+      "runtimeArgs": [],
+      "port": 4200
+    }
+  ]
+}

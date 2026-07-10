@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Android 13+ runtime permission to show push notifications (FCM broadcast) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".MyApplication"
@@ -152,6 +154,27 @@
             android:exported="false"
             android:label="@string/chat_detail_title"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Broadcast push composer — visible only to ADMIN (leader/CEO) -->
+        <activity
+            android:name=".activities.AdminBroadcastActivity"
+            android:exported="false"
+            android:label="@string/broadcast_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- FCM: receives broadcast push messages + token rotation callbacks -->
+        <service
+            android:name=".services.LnfFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Default channel for FCM notifications delivered while app is in background -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="broadcast" />
 
         <!-- Persists the EN/VI choice made via LocaleUtils.setLanguage() across app
              restarts on API < 33 (API 33+ uses the OS per-app language setting). -->
