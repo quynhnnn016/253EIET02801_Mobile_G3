@@ -443,6 +443,35 @@
                     android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
 
+            <!-- Send Broadcast (ADMIN / leader / CEO only — hidden by default,
+                 MainActivity makes it visible when the signed-in role is ADMIN) -->
+            <LinearLayout
+                android:id="@+id/rowBroadcast"
+                style="@style/DrawerMenuRow"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_circle_icon">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_send"
+                        app:tint="@color/drawer_icon_tint" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/DrawerMenuRowLabel"
+                    android:text="@string/nav_broadcast" />
+
+                <ImageView
+                    style="@style/DrawerMenuRowChevron"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
             <!-- Settings (language + theme) -->
             <LinearLayout
                 android:id="@+id/rowSettings"

@@ -133,6 +133,12 @@ public class RegisterActivity extends AppCompatActivity {
                         Toast.makeText(RegisterActivity.this, R.string.register_success, Toast.LENGTH_SHORT).show();
                         String userId = (lr.getUser() != null) ? lr.getUser().getUid() : null;
                         SessionManager.saveSession(RegisterActivity.this, token, userId);
+                        if (lr.getUser() != null) {
+                            SessionManager.setUserRole(RegisterActivity.this, lr.getUser().getRole());
+                        }
+                        // Đăng ký FCM token cho tài khoản mới (no-op nếu build không có Firebase)
+                        com.group3.lostnfoundapplication.utils.FcmUtils
+                                .registerDeviceToken(RegisterActivity.this);
                         navigateToMain();
                     } else {
                         // Nhánh 2: Trả về Success -> Về Login

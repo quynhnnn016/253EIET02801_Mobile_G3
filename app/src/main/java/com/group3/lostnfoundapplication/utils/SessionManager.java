@@ -20,6 +20,7 @@ public final class SessionManager {
     private static final String KEY_PHONE     = "user_phone";
     private static final String KEY_PHOTO_URL = "user_photo_url";
     private static final String KEY_SUBSCRIPTION_TIER = "subscription_tier";
+    private static final String KEY_ROLE      = "user_role";
 
     private SessionManager() {}
 
@@ -74,6 +75,22 @@ public final class SessionManager {
 
     public static void saveUserSubscriptionTier(Context context, String tier) {
         prefs(context).edit().putString(KEY_SUBSCRIPTION_TIER, tier).apply();
+    }
+
+    // ── Role ──────────────────────────────────────────────────────────────────
+
+    /** @return backend role ("ADMIN" | "USER"), or null if unknown. */
+    public static String getUserRole(Context context) {
+        return prefs(context).getString(KEY_ROLE, null);
+    }
+
+    public static void setUserRole(Context context, String role) {
+        if (role != null) prefs(context).edit().putString(KEY_ROLE, role).apply();
+    }
+
+    /** True when the signed-in user is an ADMIN (leader/CEO — may send broadcasts). */
+    public static boolean isAdmin(Context context) {
+        return "ADMIN".equalsIgnoreCase(getUserRole(context));
     }
 
     // ── Bulk saves ────────────────────────────────────────────────────────────

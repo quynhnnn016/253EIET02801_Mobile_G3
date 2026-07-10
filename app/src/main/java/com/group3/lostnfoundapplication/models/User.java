@@ -28,6 +28,10 @@ public class User {
     @SerializedName("phone")
     private String phone;
 
+    /** Backend role: "ADMIN" | "USER". Gates the in-app Broadcast screen. */
+    @SerializedName("role")
+    private String role;
+
     /**
      * Subscription tier: "FREE" | "PRO" | "PREMIUM". Added by T3's subscription
      * backend (Phase 3); absent → treat as FREE (see
@@ -70,6 +74,9 @@ public class User {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 
     public String getSubscriptionTier() { return subscriptionTier; }
     public void setSubscriptionTier(String subscriptionTier) { this.subscriptionTier = subscriptionTier; }

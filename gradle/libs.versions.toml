@@ -17,6 +17,9 @@ zxingAndroidEmbedded = "4.3.0"
 browser = "1.8.0"
 # Socket.IO client (chat realtime)
 socketIoClient = "2.1.1"
+# Firebase (Cloud Messaging)
+googleServices = "4.4.4"
+firebaseBom = "34.4.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -38,7 +41,11 @@ zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embe
 browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 # Socket.IO client (chat realtime)
 socket-io-client = { group = "io.socket", name = "socket.io-client", version.ref = "socketIoClient" }
+# Firebase (Cloud Messaging) — versions managed by the BoM
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 

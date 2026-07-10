@@ -34,6 +34,8 @@ import com.group3.lostnfoundapplication.fragments.MatchingFragment;
 import com.group3.lostnfoundapplication.models.UnreadCountResponse;
 import com.group3.lostnfoundapplication.models.User;
 import com.group3.lostnfoundapplication.network.ApiClient;
+import com.group3.lostnfoundapplication.activities.AdminBroadcastActivity;
+import com.group3.lostnfoundapplication.utils.FcmUtils;
 import com.group3.lostnfoundapplication.utils.LocaleUtils;
 import com.group3.lostnfoundapplication.utils.SessionManager;
 import com.group3.lostnfoundapplication.utils.ThemeUtils;
@@ -134,6 +136,20 @@ public class MainActivity extends AppCompatActivity {
         setupBottomNavigation();
 
         applyOpenTabExtra(getIntent());
+
+        // Android 13+: xin quyền hiển thị notification (FCM broadcast)
+        requestNotificationPermissionIfNeeded();
+    }
+
+    /** Android 13+ requires the POST_NOTIFICATIONS runtime permission for push. */
+    private void requestNotificationPermissionIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && androidx.core.content.ContextCompat.checkSelfPermission(
+                        this, android.Manifest.permission.POST_NOTIFICATIONS)
+                   != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(
+                    this, new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1001);
+        }
     }
 
     @Override
@@ -359,6 +375,10 @@ public class MainActivity extends AppCompatActivity {
             showSettingsDialog();
         });
 
+        // Send Broadcast — chỉ hiện với ADMIN (leader/CEO); bind ở bindDrawerHeaderFromSession()
+        findViewById(R.id.rowBroadcast).setOnClickListener(
+                v -> openFromDrawer(() -> startActivity(new Intent(this, AdminBroadcastActivity.class))));
+
         // Back button closes the drawer first (callback only enabled while it is open)
         OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
             @Override
@@ -459,6 +479,14 @@ public class MainActivity extends AppCompatActivity {
             tvDrawerHello.setText(getString(R.string.drawer_hello, getString(R.string.nav_header_guest)));
             ivDrawerAvatar.setImageResource(android.R.drawable.ic_menu_myplaces);
         }
+
+        // Broadcast row: chỉ ADMIN (leader/CEO) thấy
+        View rowBroadcast = findViewById(R.id.rowBroadcast);
+        if (rowBroadcast != null) {
+            rowBroadcast.setVisibility(
+                    SessionManager.isLoggedIn(this) && SessionManager.isAdmin(this)
+                            ? View.VISIBLE : View.GONE);
+        }
     }
 
     /** Refreshes the drawer header once GET /users/profile responds. */
@@ -520,6 +548,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void performLogout() {
+        // Gỡ FCM token khỏi user trên server trước khi xoá session (cần JWT)
+        FcmUtils.unregisterDeviceToken(this);
         SessionManager.clear(this);
         Intent intent = new Intent(this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

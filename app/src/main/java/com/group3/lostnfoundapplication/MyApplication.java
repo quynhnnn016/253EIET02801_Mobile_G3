@@ -14,6 +14,10 @@ public class MyApplication extends Application {
         // Re-apply the saved light/dark theme before any activity is created.
         com.group3.lostnfoundapplication.utils.ThemeUtils.applySaved(this);
         com.group3.lostnfoundapplication.network.ApiClient.init(this);
+        // FCM: notification channel + subscribe topic broadcast-all.
+        // Both silently no-op when the build has no google-services.json.
+        com.group3.lostnfoundapplication.utils.FcmUtils.ensureNotificationChannel(this);
+        com.group3.lostnfoundapplication.utils.FcmUtils.subscribeToBroadcastTopic(this);
     }
 
     public static Context getAppContext() {

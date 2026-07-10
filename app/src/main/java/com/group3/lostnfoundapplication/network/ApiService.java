@@ -1,6 +1,9 @@
 package com.group3.lostnfoundapplication.network;
 
 import com.group3.lostnfoundapplication.models.AffiliateProduct;
+import com.group3.lostnfoundapplication.models.BroadcastCustomersResponse;
+import com.group3.lostnfoundapplication.models.BroadcastRequest;
+import com.group3.lostnfoundapplication.models.BroadcastSendResponse;
 import com.group3.lostnfoundapplication.models.Claim;
 import com.group3.lostnfoundapplication.models.ConversationsResponse;
 import com.group3.lostnfoundapplication.models.DirectConversationResponse;
@@ -29,6 +32,8 @@ import okhttp3.MultipartBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.HTTP;
+import retrofit2.http.Header;
 import retrofit2.http.Multipart;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
@@ -305,4 +310,31 @@ public interface ApiService {
     /** POST /chat/n8n-chatbot — ask the support chatbot a question. */
     @POST("chat/n8n-chatbot")
     Call<Map<String, Object>> askChatbot(@Body Map<String, String> body);
+
+    // ── FCM device token (push notifications) ────────────────────────────────
+
+    /** POST /me/device-token — register this device's FCM token for the signed-in user. */
+    @POST("me/device-token")
+    Call<Map<String, Object>> registerDeviceToken(@Body Map<String, String> body);
+
+    /**
+     * DELETE /me/device-token — remove this device's FCM token on logout.
+     * The Authorization header is passed explicitly because SessionManager may
+     * already be cleared by the time this async call executes.
+     */
+    @HTTP(method = "DELETE", path = "me/device-token", hasBody = true)
+    Call<Map<String, Object>> unregisterDeviceToken(
+            @Header("Authorization") String bearerToken,
+            @Body Map<String, String> body
+    );
+
+    // ── Broadcast (ADMIN only — leader/CEO sends marketing/notification push) ─
+
+    /** POST /admin/broadcast — send push to ALL customers or SELECTED userIds. */
+    @POST("admin/broadcast")
+    Call<BroadcastSendResponse> sendBroadcast(@Body BroadcastRequest request);
+
+    /** GET /admin/broadcast/users — customers (role USER) selectable as recipients. */
+    @GET("admin/broadcast/users")
+    Call<BroadcastCustomersResponse> getBroadcastCustomers();
 }

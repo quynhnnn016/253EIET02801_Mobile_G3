@@ -6,6 +6,14 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Chỉ apply google-services khi đã có file cấu hình Firebase (google-services.json).
+// Nhờ đó project vẫn build được khi teammate chưa tải file này về.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("google-services.json not found in app/ — Firebase (FCM) will be disabled in this build.")
+}
+
 fun getLocalIpAddress(): String {
     try {
         val interfaces = NetworkInterface.getNetworkInterfaces()
@@ -98,6 +106,10 @@ dependencies {
     implementation(libs.socket.io.client) {
         exclude(group = "org.json", module = "json")
     }
+
+    // Firebase Cloud Messaging (push notification broadcast)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     // Tests
     testImplementation(libs.junit)
